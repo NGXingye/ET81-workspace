@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-11 23:00 UTC+8
-> 版本号：1.24.0
+> 最新修改时间：2026-11-13 20:52 UTC+8
+> 版本号：1.26.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中 SkillSync / 转化 / 提交原料或配置时读取）
 
@@ -29,7 +29,7 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
   | `SkillPipelineCollisionBuff.cs` | 碰撞 Buff 命中汇总；伤害 Buff 的挂点只留黄帧窗口，时长是这段帧数/30 秒；`AppendHits`/`Success` 看 `HasHardError`，`Errors` 里「提示：」不算硬失败 |
   | `SkillPipelineShapeSign.cs` | 把形状位置 Y 乘回正，再调用 Boxes 的挂点局部烘焙 |
 
-- 输出按钮：导出碰撞体、构建源数据、预检叠入在同一行（导出在最左，未验证）。下面是转包围盒、转技能树、转轨迹、取消等待、全量转技能树。主页没有调整 Timeline。提交配置仍在预检之后。只转轨迹先由共享引擎重采样并落盘 BallisticCopy；飞行时间写入 `Copy.Time`、水平距离写入 `Copy.Distance` 由 `SkillPipelineBridgeLaunch` 在其后完成。`animDistance` 已删除，采样不再写它，也不再按它跳过。共享引擎整次转化仍用 Time×速度写 Distance，只转轨迹再覆盖这两项。
+- 输出按钮：导出碰撞体、构建源数据、预检叠入在同一行（导出在最左，未验证）。下面是转包围盒、转技能树、转轨迹、取消等待、全量转技能树。主页没有调整 Timeline。提交配置仍在预检之后。只转轨迹先由共享引擎重采样并落盘 BallisticCopy。登记弹道时不走共享字典：这次转化按列表当前格建下标，读的时候再取那一格，结束就丢。别的转化模式仍走原来的字典。不改共享 GlobalConfig。飞行时间写入 `Copy.Time`、水平距离写入 `Copy.Distance` 由 `SkillPipelineBridgeLaunch` 在其后完成。`animDistance` 已删除，采样不再写它，也不再按它跳过。共享引擎整次转化仍用 Time×速度写 Distance，只转轨迹再覆盖这两项。
 - trunk 落盘：Buff 与 Spell 同在 `Config/Spell/{id}-名/`（没有 `Config/Buff`）；SpellShape 由 Buff YAML 的 `spellShapesId` 反查；只有 Directional 才有 `Spell/Ballistics/BallisticCopy{id}.asset`；弹体碰撞落 `SpellUnit/{id}_{prefab}.asset`。Damage 的盒子是 SpellShape，位移在 buff 的 LaunchPointConfig。
 - 本地转出 Buff **描述语义**跟结构走（勿写「本地技能树 / 客户端表象 / 服务器逻辑」）：`技能主树`；挂点伤害（逻辑形状，Buff 加在施法者身上）；阶段单位；事件形状（Buff 加在发射物身上，停在当时坐标）。边界见 `skill_tree`。多段时主树写成 `技能主树 · 第N段 · {动画 common}`（转化器尚未按段拆多份主 Buff 时只标到第 1 段；日后 01/02/03 同格式套第 n 段）。`BTTimeWaitViewAsync` 的 **NodeTitle 保持「表现异步等待」**，不要改成「视图异步等待」。
 - 本地写出树的**首个**表现异步等待勾上 `AlignToLogicStart=true`；仍非整树权威时间轴，重转覆盖。见 `skill_spec` 补丁行。
@@ -46,6 +46,8 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - 同号已有目录时，正式名优先。名字是 skill_{id}、skill、new 或纯数字的占位目录不能当正式目录。枚举的第一个常是占位目录，再转会写进去，已入库的正式目录不动（2000182，用户核对）。
 - 「全量转技能树」不再拉取共享 SpellConversion。勾选后只处理当前技能号：已入库目录先 svn revert -R，再删其中文件，目录留下；未入库目录直接删，然后转。转化前不提交。未勾选不回退、不清空。转包围盒不因勾选清空目录（用户核对）。
 - 改或建弹道 Key 前先 `svn update` SkillEditor 的 globalconfig.asset，只改索引那一行，由预检同笔提交；转行为树前在 EditorAssetsComm 拉同一份。预检看发射点上有没有弹道 Key，不看主页是不是弹道类型。有 Key 就提交对应轨迹和索引并拉到中转；启用随机弹道时，这只怪物磁盘上的 Key 一并提交。没有 Key 不提交这两处。
+- 只转轨迹不要用 `ballisticConfigs.tryGetValue` 判断 Key 在不在。字典会留下空引用或另一份弹道，索引里已有的 Key 会被报成没有。按 `items` 当前格建下标，读的时候再取 Value，结束就丢。别的模式仍走原来的字典。不改共享 `GlobalConfig.cs`。（白名单尚未在转化里核对）
+- 发射物行为不再写成命中加 Buff。事件条绑了有 Buff 号的事件 Key 时，逻辑单位的等待轨迹走完挂在 OnEachLaunchChildren，阶段仍挂在阶段单位的 Children。载体无不写服务器 Id，预制体只进这发的客户端树。（事件条界面用户已核对；转出的树未验证）
 - 顺序固定：原料 → 转化 → 配置 → 对齐 ConfigET。转化必须在预检成功之后；原料仍有 diff 时配置钮禁用；ConfigET 只在配置提交成功后对齐，不与 trunk 同批提交。
 - 预检会对磁盘已删的旧变体做 `svn delete`；Headless 只按精确后缀导入 `skill_{id}` 与 `skill_{id}_N`，避免长 ID 前缀误伤。
 - 本地专用以 `targets/SkillEditor.json`、`targets/BridgeEditor.json` 的 `local_only` 为准；`etctl sync-ignores` 把名字同步进本机 svn global-ignores（TortoiseSVN 同读），机检对不上会警告。新加本地工具文件：同单补进对应 `local_only`，再跑 `etctl sync-ignores`；`svn status --no-ignore` 显示 `I` 才算生效。`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。

@@ -1,77 +1,76 @@
 {
-    "task_id":  "t065",
-    "phase": "implement",
+  "task_id": "t077",
+  "phase": "implement",
   "implement_round": 2,
-    "scope_revision":  3,
-    "intent":  "bug",
-    "size":  "small",
-    "route":  "normal",
-    "target_id":  "trunk",
-    "profile_id":  "spell_unit_phase",
-    "seed_paths":  [
-                       "Unity/Assets/Config/Spell/2000182-扶不扶机器人-转圈电磁/2000182.asset",
-                       "Unity/Assets/Config/Spell/2000182-扶不扶机器人-转圈电磁/200018200.asset",
-                       "Unity/Assets/Config/RootMotion/100283_attack.asset"
-                   ],
-    "read_paths":  [
-                       "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/SpellHelper.cs",
-                       "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/UnitSystem.cs",
-                       "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.cs",
-                       "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/AI_MonsterReturnHandler.cs",
-                       "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Move/MoveHelper.cs",
-                       "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/AnimatorComponentSystem.Locomotion.cs",
-                       "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/RootMotionComponentSystem.cs",
-                       "Unity/Assets/Scripts/Editor/SkillHitboxDebugDraw.cs",
-                       "Unity/Assets/Config/Spell/2000182-扶不扶机器人-转圈电磁/200018201.asset",
-                       "Unity/Assets/Config/Spell/2000182-扶不扶机器人-转圈电磁/200018203.asset",
-                       "Unity/Assets/Config/RootMotion/100283_attack2.asset",
-                       "Unity/Assets/Config/AI/monster_c_100283_ai.asset"
-                   ],
-    "write_paths":  [
-                        "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/SpellHelper.cs",
-                        "Unity/Assets/Scripts/Editor/SkillHitboxDebugDraw.cs"
-                    ],
-    "editor_md_paths":  [
-
-                        ],
-    "evidence":  [
-                     {
-                         "path":  "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/UnitSystem.cs",
-                         "note":  "出手姿势维持到主 Buff 结束只把 UState.Attack 留到 200018200 实体失效，不进位移锁。位移锁只有 Charging 与 Jumping。施法令牌被取消时，落下 Attack 的语句到不了。正常 Buff 到期不取消这颗令牌。",
-                         "status":  "observed"
-                     },
-                     {
-                         "path":  "Unity/Assets/Config/RootMotion/100283_attack.asset",
-                         "note":  "循环段根运动时长 2 秒，后摇 Attack2 时长 2.03 秒，和后摇 Buff 2033 毫秒对齐。游标走到时长就自己结束。后摇已经播完时，这根游标不该还占着移动。移除 Buff 不调用 EndRootMotion，只说明拆 Buff 那一帧没有额外取消，不能解释后摇结束后仍卡在返回。",
-                         "status":  "stale"
-                     },
-                     {
-                         "path":  "Unity/Assets/Config/AI/monster_c_100283_ai.asset",
-                         "note":  "选择顺序是警戒、巡逻、返回、追击。施法只挂在追击下。返回检查为真时不再放 2000182。全库只有 2000182 的 AttackPoseFollowsBuff 为 true。返回节点不落 Attack。怪物转向在 Attack 且 CanTurnTracking 为 false 时直接返回，朝向等待没有别的出口。",
-                         "status":  "observed"
-                     },
-                     {
-                         "path":  "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/AnimatorComponentSystem.Locomotion.cs",
-                         "note":  "客户端把 MoveInputType 不是空当成正在移动。返回寻路已提交且攻击门已关时，把速度写成 1、Upper 层权重写成 1，并硬切跑步。这和技能 0、状态返回、Upper 有权重、人不动一致。攻击门还在时这条会把 Upper 权重写成 0，对不上这张图。",
-                         "status":  "observed"
-                     }
-                 ],
-    "risks":  [
-                  "宠物门禁的可写目录不含移动系统和根运动。要改寻路让权或游标退场，需另建或借用门禁。",
-                  "Attack 还在时，怪物转向更新直接返回，返回里的朝向出生点等不到。这发生在寻路之前，不会单独播跑步。头顶同一行若还有攻击，才走这条。"
-              ],
-    "uncertain":  [
-                      "未在编辑器里复现。若返回开始时单位已经朝向出生点，朝向等待会直接返回，随后寻路在 FightState 下改用走路速度；走路速度为 0 时寻路等待同样不结束。"
-                  ],
-    "validation":  [
-                       "2000182 主 Buff 拆掉或施法令牌取消后，服务器上 Attack 为假，返回能转向并朝出生点移动。",
-                       "GM 头顶服务器节点行在返回时若 Attack 仍在，同一行能看见攻击。追击中的转向锁不改。"
-                   ],
-    "plan":  [
-                 "SpellHelper.HandleSpellCastSuccess：置过 Attack 的每个出口都落下，含令牌取消和单位丢失。出手姿势这条等待结束时，若攻击根运动游标还在，由这次施法结束它。后来的施法已换令牌则不动。返回协程不写 UState。",
-                 "SkillHitboxDebugDraw 服务器节点行：列出该单位当前 UState，返回时也显示 Attack。同一行补上根游标或寻路/朝向，以及跑速、走速。不新开客户端状态行。"
-             ],
-    "verify_feedback":  [
-                            "截图为返回 | 返回 无敌，技能 0，没有攻击。返回协程仍停在等待里。Attack 已落下，不是这次卡住的原因。"
-                        ]
+  "scope_revision": 1,
+  "intent": "feature",
+  "size": "small",
+  "route": "normal",
+  "edit_ops": ["in_place"],
+  "target_id": "trunk",
+  "profile_id": "climbing_tower",
+  "seed_paths": [
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerWinViewComponentSystem.cs"
+  ],
+  "read_paths": [
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerWinViewComponentSystem.cs",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/TowerWinViewComponent.cs",
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerFloorQuestUnlockHelper.cs",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/TowerWinViewComponentGen.cs"
+  ],
+  "write_paths": [
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerWinViewComponentSystem.cs"
+  ],
+  "editor_md_paths": [],
+  "evidence": [
+    {
+      "path": "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerWinViewComponentSystem.cs",
+      "note": "胜利倒计时 10 秒，归零固定走离开并发送离开。下一层三闸通过时同时显示离开和下一层，否则只显示单独离开。点奖励会暂停且不恢复。体力不够时下一层按钮只弹提示，不关界面。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerFloorQuestUnlockHelper.cs",
+      "note": "下一层可进与按钮显隐同一口径：前置层、前置主线、前置任务三闸。体力不在这道闸里。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/TowerWinViewComponent.cs",
+      "note": "倒计时剩余秒和暂停都在视图上。注释写明数字由预制体格式拼进离开按钮，暂停后只留「离开」。",
+      "status": "observed"
+    },
+    {
+      "path": "user",
+      "note": "急任务。t076 勾回候选。胜利界面倒计时结束时，下一层可进则默认进入下一层。",
+      "status": "observed"
+    },
+    {
+      "path": "user",
+      "note": "倒计时和下一层按钮都不进下一层，胜利窗还在。发出挑战前清掉已触发层号，主界面立刻又打开胜利窗。",
+      "status": "observed"
+    }
+  ],
+  "risks": [
+    "倒计时数字仍在离开按钮上，归零却进下一层，玩家会以为到点是离开。",
+    "体力不足时归零停在胜利界面并提示，不再自动离开。",
+    "GM 预览走同一条倒计时，下一层开着时归零也会发进入下一层。"
+  ],
+  "uncertain": [
+    "预制体里倒计时文本是否只绑在离开按钮上。Res 未读，只按代码注释。",
+    "体力不足时用户是否仍希望归零改回离开。本单按可进等于三闸通过。"
+  ],
+  "validation": [
+    "下一层三闸通过时，胜利倒计时归零进入下一层，不发离开。",
+    "下一层不可进时，归零仍离开。",
+    "点奖励暂停后不恢复，归零不会自动进层或离开。",
+    "体力不够时沿用下一层按钮的提示，界面留着。"
+  ],
+  "verify_feedback": [
+    "倒计时和下一层按钮都停在胜利窗口。发出下一层前把已触发层号清成 0，主界面立刻又打开胜利窗。"
+  ],
+  "plan": [
+    "TowerWinViewComponentSystem.cs：倒计时归零时，下一层三闸已过、会显示下一层按钮，就走现有的进入下一层；否则仍离开。点奖励暂停后不恢复。体力不足沿用下一层按钮的提示，不改成离开。该文件约 917 行，只改归零分支，不拆。",
+    "倒计时数字仍用现有离开倒计时绑定，不改预制体。两个按钮都在时数字还在离开上。",
+    "要改的脚本在 climbing_tower 允许前缀内，不放宽门禁。",
+    "本次不推进 standards/skill_spec.md，不新增约定或补丁；归零去向留在胜利界面。"
+  ]
 }

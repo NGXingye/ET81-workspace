@@ -1,11 +1,11 @@
-> 最新修改时间：2026-11-11 14:45 UTC+8
-> 版本号：1.22.0
+> 最新修改时间：2026-11-19 22:38 UTC+8
+> 版本号：1.23.0
 > 文档状态：生效
 > 读取等级：L1（查找开工契约时读取）
 
 # 0. 职责定位
 
-本文件是 `contracts/` 的目录索引。活卡只有一张（`current.md` + `current_scope.json`）。未开工分析可停在 `candidates/`（最多 2），不是第二张活契约，不能 `/implement`，不能改 trunk。
+本文件是 `contracts/` 的目录索引。活卡只有一张（`current.md` + `current_scope.json`）。未开工分析可停在 `candidates/`（平时 3，超过 5 拒绝），不是第二张活契约，不能 `/implement`，不能改 trunk。
 
 # 1. 文件索引
 
@@ -15,9 +15,6 @@
 - [`_template_scope.json`](./_template_scope.json)  
   职责：分析阶段数据包模板（intent/size/route/路径/证据/`plan`）。  
   读取时机：进入 discovery 或填写 `current_scope.json` 前。
-- [`_template_interrupt.json`](./_template_interrupt.json)  
-  职责：热插队分析包模板（新号 + `parent_task_id` + trivial/fast）。  
-  读取时机：活卡占用时写插队候选，再 `etctl interrupt`。
 - [`_template_commit_plan.json`](./_template_commit_plan.json)  
   职责：活动提交计划模板。笔数以 10 为参考；一笔最多 8 个 `.cs`。  
   读取时机：`/harvests` 写活动槽 `commit_plan.json` 前。
@@ -37,14 +34,14 @@
   职责：机读范围（phase、路径、证据、`plan`、`editor_md_paths`）。implement 工作令由 `etctl begin-implement` / `packet` 从此导出。  
   读取时机：与 `current.md` 同时；`/implement` 只消费命令 stdout，不要为开工手改本文件；同 target+profile 且用户明确继续本卡时按 `implement.md`「补活卡」追加（goal 可概括改写）。
 - [`candidates/_index.md`](./candidates/_index.md)  
-  职责：未开工分析包（最多 2）。活卡 idle 后用户点名 `etctl promote <task_id>`。热插队由 `etctl interrupt` 把活卡勾进本目录（可含 implement）。  
+  职责：未开工分析包（平时 3，超过 5 拒绝）。活卡 idle 后用户点名 `etctl promote <task_id>`。插队由 `etctl interrupt` 把活卡勾进本目录（可含 implement），新任务升成活卡。  
   读取时机：活卡占用时新开分析窗口。
 
 # 2. 版本历史
 
+- 1.23.0（2026-11-19）：插队改为换卡；删掉热修模板。候选平时 3，超过 5 拒绝。
 - 1.22.0（2026-11-11）：held 不收 local_only，只收这轮不交、以后还能交的文件。
 - 1.21.0（2026-11-09）：未登记工作副本分开编号；`--fill` 遇暂留相交退出码 1。
 - 1.20.0（2026-11-09）：hold 合并保留阻碍；提交成功后才核销；符号相交只报告。
 - 1.19.0（2026-11-07）：对话点名直接改 held 模块；hold-plan 只收整单不交。
-- 1.18.0（2026-11-07）：held 改为模块索引；t059 原件留档。
 

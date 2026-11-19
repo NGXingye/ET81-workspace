@@ -1,4 +1,4 @@
-# Non-entry. Invoked by etctl.ps1 interrupt. Parks live card, promotes interrupt packet. No SVN.
+﻿# Non-entry. Invoked by etctl.ps1 interrupt. Parks the live card and raises the new one. No SVN.
 param([Parameter(Mandatory = $true)][string]$TaskId)
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
@@ -63,15 +63,16 @@ function Convert-FromObj($Obj, [string[]]$Skip) {
     }
     return $o
 }
-function Test-PathHarvested([string]$Write, [object[]]$Set) {
-    $wn = ($Write -replace '\\', '/')
-    foreach ($h in $Set) {
-        $hn = ([string]$h -replace '\\', '/')
-        if ($wn -eq $hn) { return $true }
-        if ($hn -and $wn.EndsWith('/' + $hn.TrimStart('/'))) { return $true }
-        if ($wn -and $hn.EndsWith('/' + $wn.TrimStart('/'))) { return $true }
+function Remove-MdField([string]$Text, [string]$Name) {
+    $prefix = '- ' + $script:HelperBt + $Name + $script:HelperBt + $script:HelperColon
+    $nl = "`n"
+    if ($Text.Contains("`r`n")) { $nl = "`r`n" }
+    $kept = [System.Collections.Generic.List[string]]::new()
+    foreach ($line in ($Text -split "`r?`n", -1)) {
+        if ($line.StartsWith($prefix)) { continue }
+        [void]$kept.Add($line)
     }
-    return $false
+    return ($kept -join $nl)
 }
 
 if ([string]::IsNullOrWhiteSpace($TaskId) -or $TaskId -eq 'none') { Write-InterruptError 'task_id required' }
@@ -91,75 +92,57 @@ if ($liveId -eq 'none' -or [string]$contract['contract_status'] -eq 'idle' -or $
 if (@('discovery', 'awaiting_scope', 'implement', 'awaiting_verify') -notcontains $livePhase) {
     Write-InterruptError ('cannot interrupt phase ' + $livePhase)
 }
-if ($scope.PSObject.Properties.Name -contains 'parent_task_id' -or $scope.PSObject.Properties.Name -contains 'resume_task_id') {
-    Write-InterruptError 'already interrupting'
-}
 
 $cand = Get-Content -LiteralPath $candPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ([string]$cand.task_id -ne $TaskId) { Write-InterruptError 'candidate task_id mismatch file' }
 if (@('discovery', 'awaiting_scope') -notcontains [string]$cand.phase) { Write-InterruptError 'candidate phase cannot interrupt' }
 $goal = [string]$cand.goal
 if (-not $goal) { Write-InterruptError 'candidate goal required' }
-if ([string]$cand.size -ne 'trivial' -or [string]$cand.route -ne 'fast' -or @('bug', 'feature') -notcontains [string]$cand.intent) {
-    Write-InterruptError 'interrupt must be trivial fast bug/feature'
-}
-$ops = @($cand.edit_ops)
-if ($ops.Count -eq 0 -or ($ops | Where-Object { $_ -ne 'in_place' })) { Write-InterruptError 'interrupt edit_ops must be in_place only' }
-$writes = @()
-if ($cand.PSObject.Properties.Name -contains 'write_paths') { $writes = @($cand.write_paths) }
-if ($writes.Count -lt 1 -or $writes.Count -gt 2) { Write-InterruptError 'interrupt write_paths must be 1..2' }
-$planN = 0
-if ($cand.PSObject.Properties.Name -contains 'plan' -and $null -ne $cand.plan) { $planN = @($cand.plan).Count }
-if ($planN -eq 0) { Write-InterruptError 'interrupt plan required' }
-$parentId = ''
-if ($cand.PSObject.Properties.Name -contains 'parent_task_id') { $parentId = [string]$cand.parent_task_id }
-if (-not $parentId -or $parentId -eq 'none') { Write-InterruptError 'parent_task_id required' }
-if ($parentId -eq $TaskId) { Write-InterruptError 'must not reuse parent number' }
-if ($parentId -eq $liveId) { Write-InterruptError 'parent cannot be the live card' }
-
-$outcomesPath = Join-Path $WorkspaceRoot 'standards/records/task_outcomes.jsonl'
-if (-not (Test-Path -LiteralPath $outcomesPath)) { Write-InterruptError 'missing task_outcomes.jsonl' }
-$parentRec = $null
-foreach ($line in (Get-Content -LiteralPath $outcomesPath -Encoding UTF8)) {
-    if (-not $line.Trim()) { continue }
-    $row = $line | ConvertFrom-Json
-    if ([string]$row.task_id -eq $parentId) { $parentRec = $row }
-}
-if (-not $parentRec) { Write-InterruptError ('parent ' + $parentId + ' not harvested') }
-$harvested = @()
-if ($parentRec.PSObject.Properties.Name -contains 'changed_paths') { $harvested = @($parentRec.changed_paths) }
-if ($harvested.Count -eq 0) { Write-InterruptError ('parent ' + $parentId + ' has no changed_paths') }
-foreach ($w in $writes) {
-    if (-not (Test-PathHarvested $w $harvested)) { Write-InterruptError ('write_paths not in parent changed_paths: ' + $w) }
-}
-$targets = @()
-if ($parentRec.PSObject.Properties.Name -contains 'changed_targets') { $targets = @($parentRec.changed_targets) }
-$tid = [string]$cand.target_id
-if ($targets.Count -eq 0 -or -not $tid -or ($targets -notcontains $tid)) { Write-InterruptError 'target_id must match parent changed_targets' }
-
-$liveWrites = @()
-if ($scope.PSObject.Properties.Name -contains 'write_paths') { $liveWrites = @($scope.write_paths) }
-foreach ($w in $writes) {
-    if ($liveWrites.Count -gt 0 -and (Test-PathHarvested $w $liveWrites)) { Write-InterruptError ('write overlap with live ' + $liveId) }
-}
 
 $parkPath = Join-Path $WorkspaceRoot ('contracts/candidates/' + $liveId + '.json')
 if (Test-Path -LiteralPath $parkPath) { Write-InterruptError ('park dest exists candidates/' + $liveId + '.json') }
 $candDir = Join-Path $WorkspaceRoot 'contracts/candidates'
 $others = @(Get-ChildItem -LiteralPath $candDir -Filter '*.json' -File | Where-Object { $_.BaseName -ne $TaskId })
-if (($others.Count + 1) -gt 2) { Write-InterruptError 'candidates would exceed 2 after park' }
+$after = $others.Count + 1
+# 平时 3 份。4 和 5 只留给这次勾回，超过 5 才拒绝。
+if ($after -gt 5) { Write-InterruptError 'candidates would exceed 5 after park' }
 
 $liveGoal = [string]$contract['goal']
 if (-not $liveGoal) { Write-InterruptError 'live goal missing' }
 
+$planPath = Join-Path $WorkspaceRoot 'contracts/commit_plan.json'
+$resetPlan = $false
+if (Test-Path -LiteralPath $planPath) {
+    $plan = Get-Content -LiteralPath $planPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $units = @()
+    if ($plan.PSObject.Properties.Name -contains 'units' -and $null -ne $plan.units) { $units = @($plan.units) }
+    $pending = @()
+    foreach ($u in $units) {
+        if ([string]$u.status -ne 'committed') {
+            $uid = [string]$u.id
+            if (-not $uid) { $uid = '?' }
+            $pending += $uid
+        }
+    }
+    # 未交笔不在这里自动暂留，避免还没决定的提交被收进 held。
+    if ($pending.Count -gt 0) { Write-InterruptError ('active commit plan pending: ' + ($pending -join ', ') + '; etctl hold-plan to defer, or commit first') }
+    $planTid = [string]$plan.task_id
+    # 别人的提交计划不自动清掉，新卡不能带着上一单的窗口开工。
+    if ($planTid -and $planTid -ne 'none' -and $planTid -ne $liveId) {
+        Write-InterruptError ('active commit plan belongs to ' + $planTid + ', not live card ' + $liveId)
+    }
+    if (-not ($planTid -eq 'none' -and $units.Count -eq 0)) { $resetPlan = $true }
+}
+
 $stamp = Get-Stamp
-$park = Convert-FromObj $scope @('goal', 'parked', 'parked_by', 'parent_task_id', 'resume_task_id')
+# 返回链留在被勾回的卡上。活卡只指向刚打断的那张，收口才不会一次跳回最早的任务。
+$park = Convert-FromObj $scope @('goal', 'parked', 'parked_by', 'parent_task_id')
 $park['goal'] = $liveGoal
 $park['parked'] = $true
 $park['parked_by'] = $TaskId
 Write-Utf8 $parkPath (Convert-ScopeJson $park)
 
-$live = Convert-FromObj $cand @('goal', 'parked', 'parked_by', 'implement_round', 'verify_feedback', 'resume_task_id')
+$live = Convert-FromObj $cand @('goal', 'parked', 'parked_by', 'implement_round', 'verify_feedback', 'resume_task_id', 'parent_task_id')
 $live['resume_task_id'] = $liveId
 Write-Utf8 $scopePath (Convert-ScopeJson $live)
 
@@ -167,6 +150,10 @@ $contractText = Read-Utf8 $contractPath
 $contractText = Set-MdField $contractText 'task_id' $TaskId
 $contractText = Set-MdField $contractText 'contract_status' 'discovery'
 $contractText = Set-MdField $contractText 'goal' $goal
+# 新卡停在发现，不能留着上一张开工卡的验收和门禁。
+foreach ($drop in @('profile_ref', 'source_root_mode', 'acceptance', 'allowed_write', 'workspace_writes', 'out_of_scope', 'unblock')) {
+    $contractText = Remove-MdField $contractText $drop
+}
 $contractText = Set-HeaderTime $contractText $stamp
 Write-Utf8 $contractPath $contractText
 
@@ -190,7 +177,13 @@ if (Test-Path -LiteralPath $targetPath) {
 $cursorText = Set-HeaderTime $cursorText $stamp
 Write-Utf8 $cursorPath $cursorText
 
+if ($resetPlan) {
+    Write-Utf8 $planPath "{`n  `"task_id`": `"none`",`n  `"summary`": `"`",`n  `"units`": []`n}`n"
+}
+
 Remove-Item -LiteralPath $candPath
 Update-CandidateIndex $WorkspaceRoot $stamp
-[ordered]@{ ok = $true; task_id = $TaskId; parked = $liveId; parent_task_id = $parentId; phase = [string]$cand.phase } | ConvertTo-Json -Compress:$false
+$out = [ordered]@{ ok = $true; task_id = $TaskId; parked = $liveId; phase = [string]$cand.phase; candidate_count = $after }
+if ($after -gt 3) { $out['warning'] = ('candidates above 3: ' + $after) }
+$out | ConvertTo-Json -Compress:$false
 exit 0

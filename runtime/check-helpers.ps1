@@ -187,21 +187,13 @@ function Test-CurrentScopeJson([hashtable]$State, [string]$Rel, $Obj, $ContractF
         if ($r -lt 1 -or $r -gt 3) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' implement_round must be 1..3') }
         if (@('implement', 'awaiting_verify', 'blocked', 'harvest') -notcontains $phase) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' implement_round only after implement') }
     }
-    $hasParent = ($Obj.PSObject.Properties.Name -contains 'parent_task_id' -and [string]$Obj.parent_task_id)
     $hasResume = ($Obj.PSObject.Properties.Name -contains 'resume_task_id' -and [string]$Obj.resume_task_id)
-    if ($hasParent) {
-        if ([string]$Obj.parent_task_id -eq [string]$Obj.task_id) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' must not reuse parent_task_id') }
-        if ([string]$Obj.size -ne 'trivial' -or [string]$Obj.route -ne 'fast') { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' interrupt must be trivial fast') }
-        $wn = @($Obj.write_paths).Count
-        if ($wn -lt 1 -or $wn -gt 2) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' interrupt write_paths must be 1..2') }
-        if ($ContractFields) {
-            if (-not $hasResume) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' live interrupt needs resume_task_id') }
-            elseif ([string]$Obj.resume_task_id -eq [string]$Obj.task_id) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' resume_task_id must not be self') }
-        } elseif ($hasResume) {
-            Add-CheckError $State 'SCOPE_JSON' ($Rel + ' candidate must not have resume_task_id')
-        }
-    } elseif ($hasResume) {
-        Add-CheckError $State 'SCOPE_JSON' ($Rel + ' resume_task_id requires parent_task_id')
+    if ($hasResume -and [string]$Obj.resume_task_id -eq [string]$Obj.task_id) {
+        Add-CheckError $State 'SCOPE_JSON' ($Rel + ' resume_task_id must not be self')
+    }
+    $parkedHere = ($Obj.PSObject.Properties.Name -contains 'parked' -and [bool]$Obj.parked)
+    if ($hasResume -and -not $ContractFields -and -not $parkedHere) {
+        Add-CheckError $State 'SCOPE_JSON' ($Rel + ' candidate must not have resume_task_id')
     }
     if ($ContractFields -and $Obj.PSObject.Properties.Name -contains 'parked') {
         Add-CheckError $State 'SCOPE_JSON' ($Rel + ' parked not on live card')

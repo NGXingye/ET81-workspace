@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-11 14:45 UTC+8
-> 版本号：1.16.0
+> 最新修改时间：2026-11-19 22:38 UTC+8
+> 版本号：1.17.0
 > 文档状态：生效
 > 读取等级：L1（路径发现或登记变更时读取）
 
@@ -7,7 +7,7 @@
 
 本文件是 ET81-workspace 受管理文档的唯一导航表，只登记本 workspace 内文件的位置和读取时机。
 
-任务状态只写入 `project_cursor.md`。活卡范围只写入 `contracts/current_scope.json`。未开工分析写入 `contracts/candidates/`（最多 2）。活动提交计划与本地未交模块索引在 `contracts/`，细则见该目录索引。
+任务状态只写入 `project_cursor.md`。活卡范围只写入 `contracts/current_scope.json`。未开工分析写入 `contracts/candidates/`（平时 3，最多 5）。活动提交计划与本地未交模块索引在 `contracts/`，细则见该目录索引。
 
 # 1. 读取等级
 
@@ -29,7 +29,7 @@
 # 3. 受管理目录
 
 - [`global_rules/_index.md`](./global_rules/_index.md) — 文档法、键值预算、代码门禁、运行时写法。
-- [`contracts/_index.md`](./contracts/_index.md) — 唯一活卡与 scope、最多 2 个候选分析包、活动提交计划 `commit_plan.json`。`held_commit_plan.json` 只收不在 `local_only`、且这轮不交的文件。
+- [`contracts/_index.md`](./contracts/_index.md) — 唯一活卡与 scope、候选分析包平时 3 份最多 5 份、活动提交计划 `commit_plan.json`。`held_commit_plan.json` 只收不在 `local_only`、且这轮不交的文件。
 - [`profiles/_index.md`](./profiles/_index.md) — 模块写入门禁（脚本读）；行为知识在 `standards/`。
 - [`targets/_index.md`](./targets/_index.md) — 编辑目标 JSON。提交工单号在 `hook_tasks`，不提交的路径在 `local_only`。
 - [`standards/_index.md`](./standards/_index.md) — 模块知识卡（关键词路由 + 跨模块的坑）、收口账与 trunk 文档授权审计。
@@ -52,7 +52,7 @@
         ▼
    discovery     必须写出分析包（含 plan）
         │
-        ├─ 活卡被占且不是本卡 ──► 候选（最多 2）；idle 后你点名才 promote
+        ├─ 活卡被占且不是本卡 ──► 候选（平时 3，最多 5）；idle 后你点名才 promote
         │
         ├─ 模型标 route=fast，你同意 ──► 改 write_paths（不必 /implement）
         │                                      │
@@ -66,7 +66,7 @@
         │                      │                      └─ 失败 ──► 仍 implement
         │                      ├─ 你改配置/表 ──► 验证后 /harvests
         │                      └─ 目标或门禁变了 ──► 新开候选，不在本卡里换
-        ├─ 要插队 ──► /interrupt（原卡勾回候选）
+        ├─ 要插队 ──► /interrupt（原卡勾回候选，新任务升活卡）
         └─ 继续提问 ──► 留在 discovery
 ```
 
@@ -74,8 +74,8 @@
 
 # 6. 版本历史
 
+- 1.17.0（2026-11-19）：插队只换卡。候选平时 3，最多 5。
 - 1.16.0（2026-11-11）：held 不收 local_only，只收这轮不交、以后还能交的文件。
 - 1.15.0（2026-11-09）：补上活动提交计划、held 模块索引、etctl 与收口后的提交窗口。
 - 1.14.0（2026-10-15）：并入用户流程图（原 project_pipeline.md）；知识卡收回 `standards/`。
 - 1.13.0（2026-10-14）：登记 `cards/` 知识层与 `archive/`；profiles 降为脚本门禁。
-- 1.12.0（2026-10-13）：登记 `.cursor/hooks.json` 源码写入拦截。

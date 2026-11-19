@@ -1,5 +1,5 @@
-> 最新修改时间：2026-10-13 15:20 UTC+8
-> 版本号：1.12.0
+> 最新修改时间：2026-11-19 22:38 UTC+8
+> 版本号：1.13.0
 > 文档状态：草案
 > 读取等级：L2（重置 current.md 时对照）
 
@@ -31,12 +31,12 @@
 
 可选（有信息才写）：`allowed_write`、`workspace_writes`、`out_of_scope`、`unblock`。
 
-分析包复制 [`_template_scope.json`](./_template_scope.json)。热插队复制 [`_template_interrupt.json`](./_template_interrupt.json)。
+分析包和插队都复制 [`_template_scope.json`](./_template_scope.json)，再填 goal。
 
 # 2. 版本历史
 
+- 1.13.0（2026-11-19）：插队与分析包共用范围模板。
 - 1.12.0（2026-10-13）：删去口令与拆分规则，改链到口令文件。
 - 1.11.0（2026-10-09）：`/harvest` 不停卡；`/harvests` 才收回空闲。
 - 1.10.0（2026-09-23）：Trunk 大文件加行为，分析拆组件。
 - 1.9.0（2026-09-23）：插队可勾住 implement；不读活卡。
-- 1.8.0（2026-09-23）：热插队模板；经 `etctl interrupt`。

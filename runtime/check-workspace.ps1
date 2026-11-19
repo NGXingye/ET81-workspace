@@ -11,7 +11,7 @@ $RequiredFiles = @(
     'global_rules/_index.md', 'global_rules/md_governance.md', 'global_rules/kv_budget.md',
     'global_rules/code_governance.md', 'global_rules/runtime_code.md',
     'contracts/_index.md', 'contracts/_template.md', 'contracts/_template_scope.json',
-    'contracts/_template_interrupt.json', 'contracts/_template_commit_plan.json',
+    'contracts/_template_commit_plan.json',
     'contracts/commit_plan.json', 'contracts/held_commit_plan.json',
     'contracts/current.md', 'contracts/current_scope.json', 'contracts/candidates/_index.md',
     'profiles/_index.md', 'profiles/_template.md', 'profiles/control.md',
@@ -145,6 +145,14 @@ if (Test-Path -LiteralPath $ContractPath) {
         $prof = [string]$scopeObj.profile_id
         if (-not $prof -or $prof -eq 'none') { $prof = [string]$cursorFields['active_profile'] }
         if ([string]$scopeObj.phase -ne 'idle' -and $prof -and $prof -ne 'none') { Test-ProfileMenu $State $WorkspaceRoot $scopeObj $prof }
+        $planObj = Get-JsonObject (Join-Path $WorkspaceRoot 'contracts/commit_plan.json')
+        if ($planObj -and [string]$scopeObj.phase -ne 'idle') {
+            $planTid = [string]$planObj.task_id
+            $liveTidPlan = [string]$scopeObj.task_id
+            if ($planTid -and $planTid -ne 'none' -and $planTid -ne $liveTidPlan) {
+                Add-CheckError $State 'COMMIT_PLAN' ('task_id ' + $planTid + ' is not live card ' + $liveTidPlan)
+            }
+        }
     }
 }
 
@@ -153,24 +161,20 @@ Test-StandardsIndex $State $WorkspaceRoot
 $candDir = Join-Path $WorkspaceRoot 'contracts/candidates'
 if (Test-Path -LiteralPath $candDir) {
     $candFiles = @(Get-ChildItem -LiteralPath $candDir -Filter '*.json' -File)
-    if ($candFiles.Count -gt 2) { Add-CheckError $State 'CANDIDATE' ('max 2 files, got ' + $candFiles.Count) }
+    if ($candFiles.Count -gt 5) { Add-CheckError $State 'CANDIDATE' ('max 5 files, got ' + $candFiles.Count) }
+    elseif ($candFiles.Count -gt 3) { Add-CheckWarning $State 'CANDIDATE' ('above 3 files, got ' + $candFiles.Count) }
     $liveTid = 'none'
-    $liveObj = $null
     $livePath = Join-Path $WorkspaceRoot 'contracts/current_scope.json'
     if (Test-Path -LiteralPath $livePath) {
         $liveObj = Get-JsonObject $livePath
         if ($liveObj) { $liveTid = [string]$liveObj.task_id }
     }
-    $parentHits = 0
-    if ($liveObj -and $liveObj.PSObject.Properties.Name -contains 'parent_task_id' -and [string]$liveObj.parent_task_id) { $parentHits++ }
     foreach ($f in $candFiles) {
         $rel = 'contracts/candidates/' + $f.Name
         $stem = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
         $candObj = Get-JsonObject $f.FullName
         Test-CandidateJson $State $rel $candObj $stem $liveTid $WorkspaceRoot
-        if ($candObj -and $candObj.PSObject.Properties.Name -contains 'parent_task_id' -and [string]$candObj.parent_task_id) { $parentHits++ }
     }
-    if ($parentHits -gt 1) { Add-CheckError $State 'CANDIDATE' 'at most one interrupt packet' }
     Test-CandidateIndex $State $WorkspaceRoot $liveTid
 }
 

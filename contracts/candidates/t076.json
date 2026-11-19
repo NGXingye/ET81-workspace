@@ -1,0 +1,95 @@
+{
+  "task_id": "t076",
+  "phase": "implement",
+  "implement_round": 1,
+  "scope_revision": 3,
+  "intent": "feature",
+  "size": "small",
+  "route": "normal",
+  "edit_ops": ["in_place"],
+  "target_id": "trunk",
+  "profile_id": "pet_locomotion",
+  "seed_paths": [
+    "Unity/Assets/Config/AI/monster_c_100004_ai/monster_c_100004_ai.asset",
+    "Unity/Assets/Res/prefabs/model/monster_c/monster_c_100004"
+  ],
+  "read_paths": [
+    "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/UState/UStateMonsterCombatFormHandler.cs",
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/AI_MonsterZhuiJiHandler.cs",
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/AI_MonsterReturnHandler.cs",
+    "Unity/Assets/Scripts/Hotfix/Server/Module/AI/MonsterCombatStateComponentSystem.cs",
+    "Unity/Assets/Scripts/Hotfix/Server/Module/AI/NPMonsterCombatSetup.cs",
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Unit/UnitFactory.cs",
+    "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Authoring/NPBRootMotion.cs",
+    "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/ETRootMotion.cs",
+    "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/ETReturnNodes.cs",
+    "Unity/Assets/Config/AI/monster_c_100004_ai/monster_c_100004_ai.asset",
+    "Unity/Assets/Config/AI/GeneralSubTree/返回出生点_ReturnToSpawnPoint.asset",
+    "Unity/Assets/Config/AI/GeneralSubTree/追击_Pursuit.asset"
+  ],
+  "write_paths": [
+    "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/UState/UStateMonsterCombatFormHandler.cs"
+  ],
+  "editor_md_paths": [],
+  "evidence": [
+    {
+      "path": "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/UState/UStateMonsterCombatFormHandler.cs",
+      "note": "换状态机不在行为树节点里。客户端听已同步的追击和返回：追击变真就换战斗 Override，返回变真则等 a_to_norm 播完再换回。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/AI_MonsterZhuiJiHandler.cs",
+      "note": "老追击先在普通控制器上播完 Norm_To_A，再置追击，客户端才换。100004 不跑这棵 AIConfig，这段不会发生。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Scripts/Hotfix/Server/Module/AI/MonsterCombatStateComponentSystem.cs",
+      "note": "NP 一锁定目标就置追击，早于树上任何过渡。客户端会立刻换战斗控制器，进战过渡播不出来。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Config/AI/monster_c_100004_ai/monster_c_100004_ai.asset",
+      "note": "100004 主树已是 NPBehaveTreeConfig。技能选择是子树 10000401。返回引用共用子树 1，追击引用共用子树 6。树上没有根运动节点。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Config/RootMotion/100004_norm_to_a.asset",
+      "note": "100004 已有 norm_to_a 与 a_to_norm 烘焙。已有根运动节点能登记并等待；没烘焙时该节点失败，不能塞进共用返回或追击树。",
+      "status": "observed"
+    },
+    {
+      "path": "Unity/Assets/Res/prefabs/model/monster_c/monster_c_100004",
+      "note": "用户给出的预制体目录里同时有 monster_c_100004_avatar 和 monster_c_100004_combat。战斗地址按当前控制器名加 _combat 拼，运行时控制器名未打开预制体核对。",
+      "status": "candidate"
+    },
+    {
+      "path": "user",
+      "note": "amend r3：只改客户端等待；NP 节点用户手配，不改行为树，不放宽门禁。",
+      "status": "observed"
+    }
+  ],
+  "risks": [
+    "客户端若把老 AIConfig 怪物也放进等待，锁定后的换控制器会被拖住。",
+    "改共用返回子树或追击子树，没这段烘焙的怪会因根运动失败中断回归或追击。",
+    "手改行为树 Odin YAML 塞节点，反序列化失败会把图清空。"
+  ],
+  "uncertain": [
+    "预制体当前控制器若叫 monster_c_100004_avatar，拼出来的战斗地址对不上 monster_c_100004_combat。Res 未读。",
+    "战斗序列是否在锁定后马上跑到进战过渡；前面若有长时间警戒，短超时会先换控制器。"
+  ],
+  "validation": [
+    "100004 锁定后先在普通控制器上播完 norm_to_a，再换成战斗 Override。",
+    "脱战时 a_to_norm 在战斗控制器上播完，再换回普通控制器；转身和这段不叠在一起。",
+    "仍走老 AIConfig 的怪锁定后立刻换，不被这次等待拖住。",
+    "其它引用共用返回子树、追击子树的怪行为不变。"
+  ],
+  "plan": [
+    "UStateMonsterCombatFormHandler.cs：客户端不跑 NP 树。用已同步的 BehaviorTreeId 判断这只是 NP 怪，再看当前控制器有没有 norm_to_a；追击变真后等服务器播来的这段结束再换战斗 Override，正在播、转身或其它根运动都不算空闲，一直没播到就空闲超时再换。老 AIConfig 怪仍立刻换。该文件约 420 行，只做形态切换，不拆。",
+    "行为树由用户手配：进战在追击子树前用已有根运动节点播 Norm_To_A；脱战在进入回归和寻路之间播 A_To_Norm，不要改共用返回子树和追击子树。本单不写这些资源。",
+    "要改的脚本已在 pet_locomotion 允许前缀内，不放宽门禁。",
+    "本次不推进 standards/skill_spec.md，不新增约定或补丁；形态切换留在怪物 AI 运行时。"
+  ],
+  "goal": "100004 客户端等进战过渡播完再换战斗状态机；行为树节点由用户手配",
+  "parked": true,
+  "parked_by": "t077"
+}

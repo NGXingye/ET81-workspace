@@ -1,22 +1,25 @@
-> 最新修改时间：2026-10-30 22:05 UTC+8
-> 版本号：1.2.0
+> 最新修改时间：2026-11-19 22:41 UTC+8
+> 版本号：1.4.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /interrupt 时由 Cursor 注入）
 
 # 0. 职责定位
 
-仅当用户在本轮发出 `/interrupt` 时执行。不走冷启动。用户本轮授权即可按 `plan` 改插队 `write_paths`。
+仅当用户在本轮发出 `/interrupt` 时执行。不走冷启动。这一下只换活卡，不改源码。
 
-已 harvest 任务的 trivial 热修：先 `etctl next-id` 取新号（禁止用对话猜号），写 `contracts/candidates/<new>.json`（复制 `_template_interrupt.json`），再跑 `etctl interrupt <new>`。禁止复用 parent 号。只凭用户给出的主力号；禁止读 `contracts/current.md`、`current_scope.json`、主力 `write_paths`。
+先 `etctl next-id` 取新号（禁止用对话猜号）。复制 `contracts/_template_scope.json` 写成 `contracts/candidates/<new>.json`，填 `goal`，阶段保持 `discovery` 或 `awaiting_scope`。再跑 `etctl interrupt <new>`。
 
-拒绝并留在当前阶段：活卡 idle（改走 `etctl promote`）；活卡已是 blocked / harvest；已在插队；候选将超过 2；`write_paths` 不是 1–2 或越出 parent 的 `task_outcomes.changed_paths`；与主力写集重叠。
+脚本把当前活卡原样勾进候选。能勾回的阶段是 discovery、awaiting_scope、implement、awaiting_verify。新号升成唯一活卡，`resume_task_id` 只指向刚勾回的那张。被勾回的卡若自己还有 `resume_task_id`，保留。收口后只提回刚被打断的一张。
 
-禁止读取：`global_rules/`、runtime 源码、活卡内容。本对话已有分析包则不要重写。
+拒绝并留在当前阶段：活卡 idle（改走 `etctl promote`）；活卡已是 blocked / harvest；勾回后候选会超过 5；活动提交计划还有未交笔（先提交或 `etctl hold-plan`）；活动槽 `task_id` 不是空、也不是当前活卡。对得上且每笔都已提交时，脚本先把活动槽收成空。held 不挡。4 或 5 份候选时照常换卡，stdout 带警告。
 
-执行：`powershell -File runtime/etctl.ps1 interrupt <task_id>`。失败则停。只消费 stdout。成功后按本包 `plan` 改 `write_paths`。禁止 svn commit。用户确认主力窗口已停。
+禁止读取：`global_rules/`、runtime 源码。本对话已有分析包则不要重写。新任务不读活卡写集。
+
+执行：`powershell -File runtime/etctl.ps1 interrupt <task_id>`。失败则停。只消费 stdout。禁止 svn commit。用户确认被打断的窗口已停。
 
 # 1. 版本历史
 
+- 1.4.0（2026-11-19）：活动槽的任务号不是当前活卡时，插队拒绝。
+- 1.3.0（2026-11-19）：插队只换卡。新任务直接插，不要求父任务足迹。候选平时 3 份，超过 5 份拒绝。
 - 1.2.0（2026-10-30）：新号改由 `etctl next-id`，禁止上下文猜号。
 - 1.1.0（2026-09-23）：可勾住 implement/awaiting_verify；不读活卡。
-- 1.0.0（2026-09-23）：热插队升活卡；主力勾进 candidates。

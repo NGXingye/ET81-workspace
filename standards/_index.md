@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-12 14:25 UTC+8
-> 版本号：5.42.0
+> 最新修改时间：2026-11-19 22:38 UTC+8
+> 版本号：5.56.0
 > 文档状态：生效
 > 读取等级：L1（每轮 /implement 开头、报错或新需求出现时按关键词路由）
 
@@ -14,20 +14,20 @@
 - [`framework.md`](./framework.md) — trunk ET8.1 框架与四个编辑器工程。关键词：框架、Core、Loader、Fiber、程序集、asmdef、放置、Generate、YIUI 落点、编译、验证、Combat、Numeric、背包、Quest、HLS、回滚快照、同步上下文。
 - [`skill_sync.md`](./skill_sync.md) — SkillEditor → Bridge 转化 → trunk Config 的本机同步与 SVN 提交。关键词：SkillSync、资源同步、转化到本地、转包围盒、SpellShape、HasBox、触发层级遮罩、BTCastShape、预检叠入、提交原料、提交配置、ConfigET、资源对照、只转轨迹、Headless、job.json、task:15、task:32、E165001、timeline svn、playable 提交、external、齐射、单次子弹发射、形状描述、JsonIgnore、全量转技能树、占位目录。
 - [`skill_pipeline.md`](./skill_pipeline.md) — SkillEditor 本地技能管线（一页管线、轨迹页、构建 Timeline、近战、碰撞导出）。关键词：技能管线、技能构建管线、SkillPipeline、弹道轨迹页、发射页、HasBox、钉发射、构建 Timeline、调整 Timeline、召唤物、近战、Life、显示碰撞体、公共弹道、初始化为公共ID、弹道 Key、导出碰撞体、colliderdata、Launch Points Dict、launchPointsDict、csvdemo、变体、placeholder、Override、静态开关、碰撞盒旋转、根位移曲线、强脱离、弱脱离、攻击类型、attackType、落点矩形、补写动画曲线、随机概率、复用弹道、母体技能。
-- [`ballistic.md`](./ballistic.md) — 弹道全链：SkillEditor 弹道作者面、Copy 转换、trunk 飞行、弹体二阶段。关键词：弹道、BallisticConfig、BallisticCopy、OffsetPositions、Directional、D、攻击时长、animDistance、useAnimDistance、视觉贴附、拉扯、枪口表、LaunchPoint、诡弹、红点、出生点、定点延迟、轨迹进度、二阶段、寿命结束、BTDelaySpellUnitAtPos、2000175、2000010、海豹头球、转向速度、命中容器。
+- [`ballistic.md`](./ballistic.md) — 弹道全链：SkillEditor 弹道作者面、Copy 转换、trunk 飞行、弹体二阶段。关键词：弹道、BallisticConfig、BallisticCopy、OffsetPositions、Directional、D、攻击时长、animDistance、useAnimDistance、视觉贴附、拉扯、枪口表、LaunchPoint、诡弹、红点、出生点、定点延迟、轨迹进度、二阶段、寿命结束、BTDelaySpellUnitAtPos、2000175、2000010、海豹头球、转向速度、命中容器、根旋转曲线、进池朝向。
 - [`skill_spec.md`](./skill_spec.md) — 技能流水线方向卡（目标、不变原则、覆盖范围、补丁清单）。关键词：技能规格、规格、补丁清单、转化器、零手改、回归样本、手改出口。
 - [`code_structure.md`](./code_structure.md) — 本地工具代码（SkillPipeline、SkillSync、Bridge 本地编辑器工具）的结构：拆 / 合 / 不动信号、先挪后改、注释、文件职责表。关键词：拆文件、合文件、巨石、大文件、partial、先挪后改、头注释、文件职责表、本地工具代码、行数。
-- [`monster_ai.md`](./monster_ai.md) — 怪物 AI、BuffVM 技能图、召唤/孵化/被动死亡、受击 Buff 四槽。关键词：怪物、AI、current 为空、CharacterType、DetectionRange、ChaseRange、attack_range、min_attack_range、DistanceTrigger、MonsterSkillConfig、BuffVM、BTRepeat、OnExit、AlreadyRate、攻击圈、召唤、孵化、出生施法、70006_ai_pet、脱离母体、被动死亡、BindPoint、受击特效、SpellHitActionAddBuff、BuffId_2、2000182、100282、2000178、槽登记、Current、姿态锁、时长钉住。
-- [`root_motion.md`](./root_motion.md) — 技能根运动门控与烘焙查找键、出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、IsRootMotion、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点。
-- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM。关键词：爬塔、ClimbingTower、TowerView、Item_Stage1、分页、楼梯背景、任务栏、已击杀、TowerWinView、离开倒计时、奖励 tip、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、RewardKind、首通奖励、childCde。
+- [`monster_ai.md`](./monster_ai.md) — 怪物 AI、BuffVM 技能图、召唤/孵化/被动死亡、受击 Buff 四槽、怪物技能伤害与目标抗性。关键词：怪物、AI、NP树、NPBehave、老树、100002、current 为空、CharacterType、DetectionRange、ChaseRange、attack_range、min_attack_range、DistanceTrigger、MonsterSkillConfig、base_damage、元素伤害、弹体均分、火抗、全抗、BuffVM、BTRepeat、OnExit、AlreadyRate、攻击圈、召唤、孵化、出生施法、70006_ai_pet、脱离母体、被动死亡、BindPoint、受击特效、SpellHitActionAddBuff、BuffId_2、2000182、100282、2000178、槽登记、Current、姿态锁、时长钉住、宠物回人、lockBlend、TurnToUnitId、isAiming、普通宠物、MoveCommitVelocity、FightState。
+- [`root_motion.md`](./root_motion.md) — 技能根运动门控与烘焙查找键、出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、IsRootMotion、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点、npOwned、观察样本、RootMotionObservation。
+- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、TowerView、Item_Stage1、分页、楼梯背景、任务栏、已击杀、TowerWinView、离开倒计时、奖励 tip、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、RewardKind、首通奖励、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量。
 - [`world_map.md`](./world_map.md) — 世界地图传送。关键词：世界地图、WorldMap、传送、指路石、出生地、Born_MapSlot、Comm_Btn03、canTransfer、u_DataCanTransfer。
 - [`yiui_joystick.md`](./yiui_joystick.md) — 左右摇杆扇形响应区。关键词：摇杆、左摇杆、右摇杆、扇形、IsDraging、LeftJoystickHitArea、Panel_LeftJoy、Gizmos、瞄准抖动。
 - [`control.md`](./control.md) — 控制面自身（本工作区规范与 runtime）。关键词：控制面、口令、钩子、guard、etctl、卡片、harvest、模板、schema。
-- [`hand_animator.md`](./hand_animator.md) — 左右手攻击武器的四套主状态机。关键词：状态机、武器切换、OverrideController、overridecontroller、空手、泵枪、混乱抛射、MainSlot6、MainSlot7、手部攻击。
+- [`hand_animator.md`](./hand_animator.md) — 左右手攻击武器的四套主状态机。关键词：状态机、HasState、武器切换、OverrideController、overridecontroller、空手、泵枪、混乱抛射、MainSlot6、MainSlot7、手部攻击。
 
 # 2. 账与审计
 
-- [`records/task_outcomes.jsonl`](./records/task_outcomes.jsonl) — 收口账（占用 + interrupt 父足迹）：一个 `task_id` 一行，只由 `/harvests` 写；字段仅 `task_id` / `changed_targets` / `changed_paths` / `recorded_at`。`changed_paths` 只留源码/配置路径，不含控制面。
+- [`records/task_outcomes.jsonl`](./records/task_outcomes.jsonl) — 收口账（占用）：一个 `task_id` 一行，只由 `/harvests` 写；字段仅 `task_id` / `changed_targets` / `changed_paths` / `recorded_at`。`changed_paths` 只留源码/配置路径，不含控制面。
 - [`audit/source_import_record.md`](./audit/source_import_record.md) — trunk Markdown 授权审计；discovery 用到 `editor_md_paths` 后登记。
 
 # 3. 跨模块的坑
@@ -45,11 +45,14 @@
 - **先排除放大器再找根因**：一次关掉一个可疑因素看症状是否消失；下游症状（碰撞放大、数量差）不当根因（t003、t004、t011）。
 - **分析前先 scoped update**：只更新了调用方、它引用的定义还停在旧修订时，会缺方法或字段。先把要读的文件和直接依赖一起 update，再下结论。
 - **回滚快照的工作线程没有同步上下文**：并行恢复快照时，调用线程装上的同步上下文不会跟到工作线程。不在纤维线程上、且同步 Id 变了或缺失时，SetSyncId 对当前上下文投递；上下文为空就空引用，客户端停止预测。每个并行任务开始时挂上回滚那份上下文，改 Id 仍由并行结束后的排空在主线程登记。客户端预测里拆掉再挂上同步组件，快照 Id 就会和现场不一致（t063，用户核对）。
+- **索引字典不是当前行**：ScriptableMap 第一次查到就把对象放进内存字典。列表改了行、资源刷新了，字典仍交回旧对象或空引用。烘焙会写进另一把 Key 的文件，转化会把已有 Key 报成没有。不要改共享字典。要当前行就按下标读 items，或按 `ballistics_m{怪}_{Key}` 文件名加载（t067，烘焙路径用户核对）。
+- **怪物弹体先总后分**：一招的元素伤害乘 `base_damage` 得到一份 B，每个创建节点再按自己的单位 ID 列表均分。抗性在命中后按被打中的人乘，不进 B。不要把等级表那一列当成每颗的全额。细则在 `monster_ai`（t067，读码，未在战斗里核对）。
+- **新加的动画状态要重启编辑器才进内存**：Animator 窗口和 Override 片段槽已经有新状态时，运行中的控制器仍可能是改之前的那份。`HasState` 会说没有这个状态，于是播不出来。这是编辑器里的状态机内存，不是资源丢了。改状态机、加不连线状态之后，先重启编辑器再查 `HasState` 和播放（t068，用户核对）。
 
 # 4. 版本历史
 
-- 5.42.0（2026-11-12）：空手一侧空槽会拼出双井号，加载为空就不换控制器。装配文件按骨架、大件、小件、护甲召唤、特效拆开。
-- 5.41.0（2026-11-12）：登记手部攻击状态机。一个角色四套控制器，只有攻击武器参与切换。
-- 5.40.0（2026-11-11）：同动作还在播时，设置根运动默认不重开，发射起点也不换。无限循环把根 Buff 时长钉成负数。全量转技能树先清空当前技能目录，占位目录不能盖过正式名。
-- 5.39.0（2026-11-11）：空预制体不再写成 skill_技能号_damage。逻辑 SpellUnit 的碰撞盒按编辑器大小和偏移写。形状描述只留在资源里，打类别 bytes 会跳过。
-- 5.38.0（2026-11-11）：回滚快照在工作线程写同步 Id 时要自带同步上下文。Buff 发射的弹体摘下后要把转向速度写成一圈每秒才会朝向目标。
+- 5.56.0（2026-11-19）：收口账只记占用，不再当插队父足迹。
+- 5.55.0（2026-11-19）：普通宠物攻击层和八方向跟提交速度。出招时 FightState 会开，不能再用 targetMove 盖八方向。
+- 5.54.0（2026-11-19）：普通宠物 moveSpeed 用提交的水平速度，状态同步单独带上；不用姿态位置差。isAiming 只在锁定且出招。
+- 5.53.0（2026-11-18）：弹体根上的 Rotation 曲线进池会写自己的 Transform，删曲线即可，不改公共回池。
+- 5.52.0（2026-11-17）：改怪物 AI 用 NP 树，老 AIConfig 逐只替换；技能图仍是 BuffVM。

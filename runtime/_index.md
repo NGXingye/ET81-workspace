@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-11 14:45 UTC+8
-> 版本号：2.32.0
+> 最新修改时间：2026-11-19 22:41 UTC+8
+> 版本号：2.34.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -20,19 +20,19 @@
   副作用：写游标、`current.md`、`current_scope.json`。无 SVN。  
   非独立入口，由 `etctl.ps1 begin-implement` 调用。
 - [`promote.ps1`](./promote.ps1)  
-  职责：活卡 idle 时把候选写入活卡。带 `parent_task_id` 的包拒绝。`parked` 包按原阶段提回（含 implement）。**活动槽** `commit_plan.json` 还有未交笔则拒绝（可先 `etctl hold-plan` 暂留）；每笔都已提交则先把活动槽重置为空。`held_commit_plan.json` **不挡** promote。  
+  职责：活卡 idle 时把候选写入活卡。`parked` 包按原阶段提回（含 implement），卡上的 `resume_task_id` 一并提回。**活动槽** `commit_plan.json` 还有未交笔则拒绝（可先 `etctl hold-plan` 暂留）；每笔都已提交则先把活动槽重置为空。`held_commit_plan.json` **不挡** promote。  
   副作用：写游标、`current.md`、`current_scope.json`、候选索引候选行；可能重置提交计划；删除候选 JSON。无 SVN。  
   非独立入口，由 `etctl.ps1 promote` 调用。
 - [`interrupt.ps1`](./interrupt.ps1)  
-  职责：把活卡（discovery/awaiting_scope/implement/awaiting_verify）勾进 candidates，新号升活卡并写 `resume_task_id`。  
-  副作用：写游标、`current.md`、`current_scope.json`、候选 JSON、候选索引候选行。无 SVN。  
+  职责：把活卡（discovery/awaiting_scope/implement/awaiting_verify）勾进 candidates，新号以 discovery 升活卡。`resume_task_id` 只指向刚勾回的那张；被勾回的卡保留自己的返回号。活动槽还有未交笔，或 `task_id` 不是当前活卡，则拒绝。对得上且已全部提交才先收成空。勾回后超过 5 份拒绝，4 或 5 份只警告。held 不拦。不看父任务足迹。  
+  副作用：写游标、`current.md`、`current_scope.json`、候选 JSON、候选索引候选行；可能重置活动提交计划。无 SVN。  
   非独立入口，由 `etctl.ps1 interrupt` 调用。
 - [`candidate-index.ps1`](./candidate-index.ps1)  
   职责：按候选目录里的 JSON 和游标 `task_id` 重写 `contracts/candidates/_index.md` 的候选行与版头时间。不升版本号。摘要取 `goal` 第一句，勾回的包带「勾回」。  
   副作用：写该索引。无 SVN。  
   非独立入口，由 `promote.ps1`、`interrupt.ps1`、`idle.ps1` dot-source。`.cursor/hooks/sync-candidate-index.ps1` 在候选 JSON 写入或删除后调用。机检调用其中的对照函数。
 - [`check-workspace.ps1`](./check-workspace.ps1)  
-  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.md` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀（`PROFILE_MENU`）时警告。  
+  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.md` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀（`PROFILE_MENU`）时警告。活卡非空闲时，活动槽 `task_id` 必须是空或就是这张活卡。  
   副作用：无。非独立入口，由 `etctl.ps1 check` 调用。
 - [`check-helpers.ps1`](./check-helpers.ps1)  
   职责：机检函数库（版头、键值、行数、JSON、基线 Unity 版本（读 `standards/framework.md`）、候选包、知识索引）。  
@@ -80,9 +80,9 @@
 
 # 2. 版本历史
 
+- 2.34.0（2026-11-19）：活卡非空闲时，活动槽任务号必须是空或就是这张活卡。
+- 2.33.0（2026-11-19）：interrupt 只换卡，不要求父任务足迹。候选平时 3，超过 5 拒绝。
 - 2.32.0（2026-11-11）：hold 不把 local_only 收进 held。
 - 2.31.0（2026-11-09）：hold 比较工作副本时统一斜杠和大小写，避免同一目录登记两次。
 - 2.30.0（2026-11-09）：未登记工作副本分开编号；`--fill` 遇暂留相交退出码 1；`--dry-run` 不核销。
-- 2.29.0（2026-11-09）：hold 合并保留阻碍；提交成功后才核销；符号相交只报告。新增 `held_paths.py`。
-- 2.28.0（2026-11-07）：held 改为模块索引；`hold` 合入模块；`restore` 与 `--held` 不再当提交槽。
 

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-09 20:47 UTC+8
-> 版本号：1.8.0
+> 最新修改时间：2026-11-13 21:59 UTC+8
+> 版本号：1.9.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中爬塔 / TowerView / 任务栏 / TowerWinView 时读取）
 
@@ -18,6 +18,7 @@
 - 任务栏只走 CDE：Panel_Task01/02/03 的击杀、总数、完成、怪物进度条都 SetValue。total≤0 整行隐藏。机关没有配置总数，行保持隐藏。数字只绑 Panel_Unfinished；Panel_Finished 在预制体里保持不勾选。
 - 三闸 AND（0 跳过）：PreFloorID（已通关层达到该号）、PreStoryRaidID（最高可抵达 `MaxStoryRaidId` 必须大于该号；清完推图 N 后进度写成 N+1，所以填 N 要等 N 打满）、PreQuestID（任务完成）。主线比较在客户端 `IsStoryPreMet`、服务端 `IsFloorUnlocked` 与 `TryRecordTowerFloorClear`，三处同一口径。任务闸是 `TowerFloorQuestUnlockHelper` 与 `TowerFloorQuestUnlockServerHelper`。
 - 当前层击杀分普通怪、Boss 两份存档（`towerKilledMonsterCount` / `towerKilledBossCount`），另存剩余复活和分组击杀。服务端按整图累加并封顶，Pack 直推。人还在塔里关游戏不改当前层，上线仍续这一层。主动离开把层号抄到 `towerProgressFloorId`，再把 `CurrentTowerFloorId` 写成 0，击杀和复活次数不动；再进同一层时恢复层号后清暂存。`EndTowerChallenge` 把暂存清 0。
+- 出怪和额度分开。`MonsterCount` / `BossCount` 只是本层清图额度（任务栏分母、击杀封顶、够数过关），不决定刷几只，也不随层去改场景。实际刷怪是该图任务召唤：`summonId` 等于场景 `MonsterBatches.batchId`，一批里有几个点就刷几只；同一 `RaidID`+`MapID` 的层共用这些批次。已在同一副本再进下一层会强制新建实例，击杀位却在玩家任务变量上（`varName` 空则 `.SummonMonster_{任务}_{状态}_{地图}_{副本}_{召唤Id}`，不含层号）。换层只清层击杀数，不把这些变量置 0。要重刷已击杀的点，把该图各批次的变量置 0。
 - 首通额外 RewardKind=2：`GuaranteedDrop == 1` 的行全部发放且不进权重；其余行仍按 Probability 抽一条，权重全 0 退回第一条。Probability 等于 100 没有特殊含义。Kind 1 仍抽一条，Kind 4 仍按配置全发。
 - 关卡奖励预览：`Mode == 2` 且配了扫荡则只显示 Kind 4，否则显示 Kind 1 和 2。同一 ItemId 合成一张，数量相加。图标挂组件表 `u_ComRewardList1`–`5`，该引用必须指到本格的 `Panel_Rewards`。
 - 未扫荡页右侧：`RewardKind` 1 挂 `u_ComClearRewardList`，2 挂 `u_ComFirstClearRewardList`。两个键都指到各自 Scroll 的 Content。数量用配置值，不乘扫荡次数。旧键 `u_ComInfoRewardLIst` 已从组件表去掉。
@@ -47,10 +48,11 @@
 - 右侧奖励的 ScrollRect 不要挂在带标题的那一层，遮罩会裁掉标题。Content 的 ContentSizeFitter 只开横向 Preferred Size 时，高度停在窄条上，图标被压扁；纵向也要 Preferred Size。两组 Content 不能绑同一个节点，后刷新的会清掉先挂上的道具。
 - 组件表删了键但没重新生成时，打开仍会 `FindComponent`，报「组件表中没有这个组件」。子 CDE 被删后列表里留下 null，报「存在null对象的childCde」；在 CDE 总表点自动检查，按当前层级重收。手改生成类下次点生成会被覆盖。
 - 表里首通额外的 `GuaranteedDrop` 全是 1 时，该层额外全部掉落，不再多选一。想抽一条要把参与抽取的行改成 0。
-- 不按配置顺序或刷怪点列表拆怪。那样会把后加载批次里没打过的怪一起拆掉，差几只卡关。重进怪会再刷，计数接着走。
+- 不按配置顺序或刷怪点列表拆怪。那样会把后加载批次里没打过的怪一起拆掉，差几只卡关。任务批次里已经记上击杀位的槽位，重进不再刷；没记上的点会再刷。同一层击杀计数接着走。
+- 两层共用一张爬塔图时，先打的层把召唤击杀位置上后，后一层新建实例仍跳过这些点，图是空的，任务栏额度却是后一层自己的 `MonsterCount`。召唤 Id 不编码数量，也不按层切换。重刷要置 0 的是击杀变量，不是改层表数量。（地图 10007 第七、八层，用户核对空图；批次与变量名读配置）
 - 清图任务栏认服务端同步的绝对数。死亡后再 +1 会比存档多 1，未满就打开胜利界面。64 位任务击杀掩码装不下整图。（未验证）
 - 当前场景上的 YIUIRoot 不挂 Layer3。正式胜利从 `YIUIMgrComponent.Inst.Root` 打开，不设 GmPreviewOpen。淡出主界面先 DOKill 并 SetTarget。（未验证）
 
 # 3. 怎么验证
 
-第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；倒计时归零离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。未通关层退出再进，普通怪和 Boss 计数续上，怪会再刷；主动离开后再登录停在进塔前的地图，再进同一层击杀还在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。
+第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；倒计时归零离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。未通关层退出再进，普通怪和 Boss 计数续上；击杀变量里已记下的点不再刷，没记下的点会再刷。两层共用一张图时，先打完的层会让后一层这些点也不刷，任务栏总数仍是后一层自己的 `MonsterCount`。主动离开后再登录停在进塔前的地图，再进同一层击杀还在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。

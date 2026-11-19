@@ -73,9 +73,6 @@ $goal = [string]$cand.goal
 if (-not $goal) { Write-PromoteError 'candidate goal required' }
 
 $stamp = Get-Stamp
-if ($cand.PSObject.Properties.Name -contains 'parent_task_id' -and [string]$cand.parent_task_id) {
-    Write-PromoteError 'candidate with parent_task_id requires etctl interrupt'
-}
 $planPath = Join-Path $WorkspaceRoot 'contracts/commit_plan.json'
 if (Test-Path -LiteralPath $planPath) {
     $plan = Get-Content -LiteralPath $planPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -96,7 +93,7 @@ if (Test-Path -LiteralPath $planPath) {
 }
 $scopeOut = [ordered]@{}
 foreach ($p in $cand.PSObject.Properties) {
-    if (@('goal', 'parked', 'parked_by') -contains $p.Name) { continue }
+    if (@('goal', 'parked', 'parked_by', 'parent_task_id') -contains $p.Name) { continue }
     $scopeOut[$p.Name] = $p.Value
 }
 $scopeJson = $scopeOut | ConvertTo-Json -Compress:$false -Depth 8

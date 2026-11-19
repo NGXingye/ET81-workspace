@@ -1,3 +1,15 @@
 {
-  "modules": []
+  "modules": [
+    {
+      "id": "bridge-ballistic-whitelist",
+      "target_id": "BridgeEditor",
+      "workspace_path": "C:\\myProject\\BridgeEditor",
+      "paths": [
+        "Assets/Scripts/Editor/SpellConversion/SpellConversionEngine.ConfigWriter.cs"
+      ],
+      "intent": "只转轨迹时按本地白名单读弹道，不走共享字典",
+      "blocker": "LocalBallisticWhitelist 在 svn ignore 的 SkillSyncHeadless.cs。单独提交 ConfigWriter 会让别人编不过。",
+      "source_task": "t067"
+    }
+  ]
 }
