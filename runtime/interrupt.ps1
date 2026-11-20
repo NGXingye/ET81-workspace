@@ -92,6 +92,16 @@ if ($liveId -eq 'none' -or [string]$contract['contract_status'] -eq 'idle' -or $
 if (@('discovery', 'awaiting_scope', 'implement', 'awaiting_verify') -notcontains $livePhase) {
     Write-InterruptError ('cannot interrupt phase ' + $livePhase)
 }
+$auditPath = Join-Path $WorkspaceRoot ('contracts\audit\' + $liveId + '.json')
+$auditStatus = 'missing'
+if (Test-Path -LiteralPath $auditPath) {
+    try {
+        $auditObj = Get-Content -LiteralPath $auditPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $auditStatus = [string]$auditObj.status
+    } catch { $auditStatus = 'running' }
+}
+# 进行中的审计锁着源码。先勾走活卡的话，机检会一直报，直到有人收尾。
+if ($auditStatus -eq 'running') { Write-InterruptError 'audit running; end or cancel first' }
 
 $cand = Get-Content -LiteralPath $candPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if ([string]$cand.task_id -ne $TaskId) { Write-InterruptError 'candidate task_id mismatch file' }

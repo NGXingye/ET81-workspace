@@ -1,0 +1,25 @@
+> 最新修改时间：2026-11-20 20:37 UTC+8
+> 版本号：1.1.0
+> 文档状态：生效
+> 读取等级：L2（用户发出 /audit-apply 时由 Cursor 注入）
+
+# 0. 职责定位
+
+仅当用户在本轮发出 `/audit-apply` 时，在原来的实现窗口执行。不走冷启动。先 `powershell -File runtime/etctl.ps1 audit-status`。失败则停。`revision_match` 为 false，或 `diff_match` 为 false，先说明报告过期，等用户决定还要不要消费。`diff_match` 为 unknown 只说明指纹没取到，不算过期。
+
+每一条都要写明采纳、驳回或延后，并写一句理由。不能静默跳过。
+
+`label` 为 `bug`：可以改，也可以不改。要改须用户本轮确认。确认后先跑 `powershell -File runtime/etctl.ps1 audit-rework`，再回到 implement 重新验证。这个命令只把 `audit_round` 加 1，最多 2，不改事实，也不改源码。加到 2 再跑会拒绝。不要手改 JSON 里的轮次。不增加 `implement_round`。返工并重新验证之后，要再审就在新的 `/audit` 里跑 `audit-reopen`。加 `write_paths` 或越出 profile 须用户本轮同意。`target_id` 或 `profile_id` 要变就新开任务。
+
+`label` 为 `intentional` 且 `goal_relation` 为 `direct`：停下来问用户。不决定推翻旧设计，还是收下这次需求。
+
+`label` 为 `unknown`：问用户，或去问写这段代码的人。
+
+全部驳回，或用户明确说不改：结束，不改源码。
+
+收割沿用 [`harvest.md`](./harvest.md)。审计报告不进模块卡。`etctl idle` 只删这一张的报告。插队不删，提回后还能消费。
+
+# 1. 版本历史
+
+- 1.1.0（2026-11-20）：返工轮次只由 audit-rework 加，最多 2。再审走 audit-reopen。
+- 1.0.0（2026-11-20）：原窗口逐条裁审计事实。故意和需求冲突时停下问用户。

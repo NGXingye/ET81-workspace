@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-13 21:59 UTC+8
-> 版本号：1.9.0
+> 最新修改时间：2026-11-20 11:16 UTC+8
+> 版本号：1.10.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中爬塔 / TowerView / 任务栏 / TowerWinView 时读取）
 
@@ -22,7 +22,7 @@
 - 首通额外 RewardKind=2：`GuaranteedDrop == 1` 的行全部发放且不进权重；其余行仍按 Probability 抽一条，权重全 0 退回第一条。Probability 等于 100 没有特殊含义。Kind 1 仍抽一条，Kind 4 仍按配置全发。
 - 关卡奖励预览：`Mode == 2` 且配了扫荡则只显示 Kind 4，否则显示 Kind 1 和 2。同一 ItemId 合成一张，数量相加。图标挂组件表 `u_ComRewardList1`–`5`，该引用必须指到本格的 `Panel_Rewards`。
 - 未扫荡页右侧：`RewardKind` 1 挂 `u_ComClearRewardList`，2 挂 `u_ComFirstClearRewardList`。两个键都指到各自 Scroll 的 Content。数量用配置值，不乘扫荡次数。旧键 `u_ComInfoRewardLIst` 已从组件表去掉。
-- 正式胜利从 `YIUIMgrComponent.Inst.Root` 打开 ClimbingTowerPanel 再开 TowerWinView，仍发通关协议。GM 预览才设 GmPreviewOpen。
+- 正式胜利从 `YIUIMgrComponent.Inst.Root` 打开 ClimbingTowerPanel 再开 TowerWinView，仍发通关协议。GM 预览才设 GmPreviewOpen。倒计时归零与下一层按钮同一口径：`u_DataIsNextFloorOpen == 1` 走已有的进入下一层，否则离开。先关窗再发挑战。人还在本层时不要把 `towerWinTriggeredFloorId` 清 0，主界面会立刻再开胜利窗；进层后 `ClearTowerTaskList` 会清这个号。
 - 主界面爬塔放 `MainPanelComponentSystem.ClimbingTower.cs`，不要再往 `MainPanelComponentSystem.cs` 里叠。`OnEventOpenClimbingTowerAction` 与 `OnEventOutClimbingTowerAction` 留在大文件：生成器只扫这一份，参数名必须是 `self`。
 - 爬塔按钮与背包、强化同一规则：当前追踪任务是 `TaskId.ClimbingTower` 且状态已到 `TaskState.ClimbingTowerUnlocked`，或任务号更大，就 SetValue `u_DataShowClimbingTowerBtn`。服务端 `FunctionOpenComponentSystemServer` 用同一阈值 `TryOpen`。主界面 TimeCache 约 10 秒会销毁，显隐不能只记在面板字段上。解锁飞线播放期间先隐藏。
 - 胜利界面 `ClimbingTowerPanel.YIUIOpen` 停用左摇杆并 `NotifyMoveStickReleased`，关闭再启用。主界面隐藏只淡 CanvasGroup，停不住已经按住的移动。
@@ -41,6 +41,7 @@
 - 离开钮是 `Comm_Btn02`（不是 `(1)`）；倒计时 10 秒用 WaitAsync + EntityRef，不跨 await 持有 TimerComponent；YIUIOpen 时重置状态；Hotfix 禁可变 static。
 - 奖励 tip 用 Comm_Tip_BaseItem，不改 Common 预制体；CreateTipsWithHandle 会铺全屏 PassThroughMask 吃点击，创建后收根尺寸、关模糊射线、禁用遮罩。
 - PlayerData 不是 IHLSData，NotifySyncData 帧末会丢；进度写入走 Pack + M2C_SyncData 直推并 DBSave。新号进主线图会把 MaxStoryRaidId 写成当前 raidId（常为 1）。前置推图不要用大于等于：刚进推图 N 的 0% 时进度已经是 N，大于等于会早开一关。（GM 改进度未验证）
+- 任务栏回填只读击杀数，不能调用 `TryFillClearedFloorKillProgress`。已通关且不可重挑战时，它会把 `CurrentTowerFloorId` 写回任务栏还记着的层，并把击杀补成 `MonsterCount`。通关后客户端先抬 `MaxTowerFloorId`，每次刷新就把已加载的下一层钉回通关层和满击杀。重进已通关层的补满留在服务端。客户端不要按地图编号反写层号。进图用 `SceneChangeFinish` 刷一次，不要在加载进度 100 再刷。（t077，用户核对）
 - GM 页签 `EGMType.ClimbingTower=13`（12 已被机械臂占用）；ServerGM 目录只加爬塔命令。GM 第二次打开同一胜利界面时点道具高亮不稳定（已知未收口）。
 - 整数键的字典用 ArrayOfArrays。Document 配整数键会在离开存档时 SerializeKeyString，无法退出。旧的整图击杀字典只用于把已有进度并进普通怪/Boss，不作为现行计数。
 - 主动离开不要调用 `EndTowerChallenge`，它会把击杀清掉。暂存层号不要写进旧的 `towerFloorKillCounts`，那份旧数据在当前层为 0 时会把人送回塔里。
@@ -55,4 +56,4 @@
 
 # 3. 怎么验证
 
-第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；倒计时归零离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。未通关层退出再进，普通怪和 Boss 计数续上；击杀变量里已记下的点不再刷，没记下的点会再刷。两层共用一张图时，先打完的层会让后一层这些点也不刷，任务栏总数仍是后一层自己的 `MonsterCount`。主动离开后再登录停在进塔前的地图，再进同一层击杀还在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。
+第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；下一层可进时倒计时归零进入下一层，右上角和怪物计数是新层；不可进时仍离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。未通关层退出再进，普通怪和 Boss 计数续上；击杀变量里已记下的点不再刷，没记下的点会再刷。两层共用一张图时，先打完的层会让后一层这些点也不刷，任务栏总数仍是后一层自己的 `MonsterCount`。主动离开后再登录停在进塔前的地图，再进同一层击杀还在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。

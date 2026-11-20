@@ -1,5 +1,5 @@
-> 最新修改时间：2026-10-18 17:52 UTC+8
-> 版本号：1.2.0
+> 最新修改时间：2026-11-20 18:56 UTC+8
+> 版本号：1.3.0
 > 文档状态：生效
 > 读取等级：L1（控制面自身任务时读取）
 
@@ -22,7 +22,8 @@
 - 本地专用写目标 `local_only`，改完跑 `etctl sync-ignores`；机检 `IGNORE_DRIFT` 表示本机 svn 忽略没跟上。
 - 受管理 md 必须四行版头、`# 0. 职责定位` 开头、版本历史收尾且最多 5 条；游标、活契约、候选索引不写历史。
 - 改 md 前先看 `global_rules/md_governance.md`；改键值看 `kv_budget.md`。
+- 给 `runtime/*.ps1` 加中文前，文件必须是带 BOM 的 UTF-8。Windows PowerShell 5.1 对没有 BOM 的脚本按系统代码页（本机 GBK）读。UTF-8 中文末尾的字节会把下一行换行吃进注释，下一行代码不执行。纯英文脚本可以不带 BOM。
 
 # 3. 怎么验证
 
-`etctl check` 无 ERROR；有脚本改动时再对一个源码路径跑 `etctl guard <path>`，确认空闲时被拒。
+`etctl check` 无 ERROR；有脚本改动时再对一个源码路径跑 `etctl guard <path>`，确认空闲时被拒。改过带中文的 ps1 后，用 `powershell -NoProfile -File` 跑一次该脚本，确认注释的下一行仍会执行。

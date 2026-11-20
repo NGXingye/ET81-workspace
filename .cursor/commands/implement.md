@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-12 15:55 UTC+8
-> 版本号：1.23.0
+> 最新修改时间：2026-11-20 12:05 UTC+8
+> 版本号：1.24.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /implement 时由 Cursor 注入）
 
@@ -47,14 +47,14 @@ Trunk 上动手分析前先做廉价检查：对关键文件 `svn status` 加 `s
 
 - 首次（`implement_round` 为 1 且无 `verify_feedback`）：先查卡（见 §1），再按 `plan` 改 `write_paths`。只打开这些文件核对后改。禁止通读 `read_paths`、禁止重推改法、禁止把本单扩成 `plan` 未写的重构。文件与 plan 明显不符则停手。
 - 开工核对 `plan`：本地工具代码是否写了拆 / 合 / 不动及理由（信号见 [`code_structure.md`](../../standards/code_structure.md)，按需查卡）；技能流水线任务末行是否写了本次让 [`skill_spec.md`](../../standards/skill_spec.md) 前进哪一步、是否新增约定或补丁。缺了不拒绝、不为此改 `plan`，在开工回复里补一句判断；新增补丁由 `/harvest` 登记。
-- 测不过：保持 implement，追加 `verify_feedback`，`implement_round+1`；按 §1 的触发条件决定是否再查卡，再读 `read_paths` 并思考。可把与现有 `write_paths` 同目录或被其直接引用的文件追加进包。满 3 轮 `blocked`。
+- 测不过：保持 implement，追加 `verify_feedback`，`implement_round+1`；按 §1 的触发条件决定是否再查卡，再读 `read_paths` 并思考。可把与现有 `write_paths` 同目录或被其直接引用的文件追加进包。满 3 轮 `blocked`。审计返工不走这一轮，见 [`audit-apply.md`](./audit-apply.md)。
 
 按 §2 做 scoped `svn update`。本单改到的脚本，注释按 AGENTS：要写别人会改错的原因；本单改过且在复述或已不准的才改写；没碰到的旧注释不动。改完删掉复述。禁止读编辑器 md。`etctl check` 后请用户验证。不要自动 harvest，不要 `svn commit`。
 
 # 4. 版本历史
 
+- 1.24.0（2026-11-20）：审计返工不增加 `implement_round`。
 - 1.23.0（2026-11-12）：注释规范覆盖本单改到的脚本，不限于进 SVN 的。
 - 1.22.0（2026-11-12）：注释按 AGENTS 分要写、改写、不改；写完删复述。
 - 1.21.0（2026-11-12）：进 SVN 的注释只写关键的为什么；写完删掉复述代码的。
 - 1.20.0（2026-11-04）：补活卡放宽：同 target+profile 且用户明确继续本卡即可；goal 可概括改写；target/profile 变仍新开。
-- 1.19.0（2026-10-18）：补活卡只追加 `plan` 与 `validation`，`acceptance` 不再追加；amend 记录一行写短。

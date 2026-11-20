@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-09 22:20 UTC+8
-> 版本号：2.9.0
+> 最新修改时间：2026-11-20 12:05 UTC+8
+> 版本号：2.10.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /harvest 或 /harvests 时由 Cursor 注入）
 
@@ -44,12 +44,12 @@
 
 # 2. 不做的事
 
-不改 `task_id`、阶段、`write_paths`、游标。不写 `standards/records/task_outcomes.jsonl`，不写 `contracts/commit_plan.json`（都留给 `/harvests`）。不收回 idle。不 `promote`。不 `svn commit`。
+不改 `task_id`、阶段、`write_paths`、游标。不写 `standards/records/task_outcomes.jsonl`，不写 `contracts/commit_plan.json`（都留给 `/harvests`）。不收回 idle。不 `promote`。不 `svn commit`。审计报告不进模块卡。只有能离开本单还成立的不变量才写进卡。
 
 # 3. 版本历史
 
+- 2.10.0（2026-11-20）：审计报告不进模块卡。
 - 2.9.0（2026-11-09）：要写提交计划或全量收口时先换 `/harvests`，不得只借写计划步骤。
 - 2.8.0（2026-11-05）：改 standards 模块卡或 `_index` 关键词/跨模块坑时，软提示热更 `_index` §4 一条并滚动 ≤5。
 - 2.7.0（2026-10-18）：新增收紧活卡（合并推翻行、压 amend 记录、acceptance 指向 validation）与收尾软提示。
 - 2.6.0（2026-10-17）：收尾核对 skill_spec 补丁清单与覆盖范围。
-- 2.5.0（2026-10-16）：新增结构自查：拆合后更新文件职责表，结构债记为待整理。

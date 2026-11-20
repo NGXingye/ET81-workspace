@@ -1,5 +1,29 @@
 {
-  "task_id": "none",
-  "summary": "",
-  "units": []
+  "task_id": "t076",
+  "summary": "技能相关改动，NP怪物特殊行为处理，特效不播处理",
+  "units": [
+    {
+      "id": "u1",
+      "title": "100004 进战等过渡播完再换战斗控制器.NP 怪等 norm_to_a 播完再换战斗控制器",
+      "hook_task": "23",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/UState/UStateMonsterCombatFormHandler.cs"
+      ],
+      "status": "committed",
+      "committed_rev": "9659"
+    },
+    {
+      "id": "u2",
+      "title": "落点特效在攻击者已拆时，仍按位置播放，处理特效没有正常播放问题",
+      "hook_task": "15",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Spell/BT/BTCreateEffectOnPosHandler.cs"
+      ],
+      "status": "committed",
+      "committed_rev": "9660"
+    }
+  ],
+  "omitted": []
 }

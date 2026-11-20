@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-19 22:38 UTC+8
-> 版本号：1.33.0
+> 最新修改时间：2026-11-20 12:05 UTC+8
+> 版本号：1.34.0
 > 文档状态：生效
 > 读取等级：L0（每次冷启动必读；正文只保留硬约束）
 
@@ -10,7 +10,7 @@
 # 1. 不变量
 
 1. 同时只有一张活卡：`contracts/current.md` 与 `contracts/current_scope.json`。未开工分析放在 `contracts/candidates/`，平时 3 份，超过 5 份拒绝，不能改源码。
-2. 无契约不改源码，不新建权威 Markdown。`route=fast` 且用户明确同意时，可按 `plan` 改活卡 `write_paths`。其它改源码必须本轮 `/implement`。源码树写入由钩子拦截。卡 idle 后仍可改 `standards/`、`contracts/commit_plan.json` 与 `contracts/held_commit_plan.json`。
+2. 无契约不改源码，不新建权威 Markdown。`route=fast` 且用户明确同意时，可按 `plan` 改活卡 `write_paths`。其它改源码必须本轮 `/implement`。审计报告 `status` 为 `running` 时不改源码。源码树写入由钩子拦截。卡 idle 后仍可改 `standards/`、`contracts/commit_plan.json` 与 `contracts/held_commit_plan.json`。
 3. 改源码前对白名单路径 `svn update`。以拉下的提交为基准，把本地未提交改动改上去；对不齐则停下说明。
 4. 未经明确授权不 `svn commit`。一次只提交一笔，只经 `runtime/commit-units.py`。
 
@@ -28,8 +28,8 @@
 
 # 4. 版本历史
 
+- 1.34.0（2026-11-20）：审计进行中不改源码。
 - 1.33.0（2026-11-19）：候选平时 3 份，超过 5 份拒绝。
 - 1.32.0（2026-11-12）：注释规范覆盖本单改到的脚本，不限于进 SVN 的。
 - 1.31.0（2026-11-12）：进 SVN 的注释分要写、改写、不改、不写。
 - 1.30.0（2026-11-12）：进 SVN 的注释只写关键的为什么，用人话，不复述代码。
-- 1.29.0（2026-11-07）：idle 后可直接改 held 模块。

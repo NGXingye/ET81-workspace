@@ -107,15 +107,15 @@ $contractText = Set-MdField $contractText 'task_id' $TaskId
 $contractText = Set-MdField $contractText 'contract_status' $cStatus
 $contractText = Set-MdField $contractText 'goal' $goal
 if ($cStatus -eq 'active') {
-    $pid = 'none'
-    if ($cand.profile_id) { $pid = [string]$cand.profile_id }
-    if (-not $pid -or $pid -eq 'none') { Write-PromoteError 'parked implement needs profile_id' }
+    $promotedProfile = 'none'
+    if ($cand.profile_id) { $promotedProfile = [string]$cand.profile_id }
+    if (-not $promotedProfile -or $promotedProfile -eq 'none') { Write-PromoteError 'parked implement needs profile_id' }
     $accept = ''
     if ($cand.PSObject.Properties.Name -contains 'validation' -and $null -ne $cand.validation) {
         $accept = (@($cand.validation) -join '; ')
     }
     if (-not $accept) { $accept = $goal }
-    $contractText = Set-MdField $contractText 'profile_ref' ('profiles/' + $pid + '.md')
+    $contractText = Set-MdField $contractText 'profile_ref' ('profiles/' + $promotedProfile + '.md')
     $contractText = Set-MdField $contractText 'source_root_mode' 'normal'
     $contractText = Set-MdField $contractText 'acceptance' $accept
 }

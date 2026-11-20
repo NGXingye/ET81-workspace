@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-19 22:41 UTC+8
-> 版本号：2.34.0
+> 最新修改时间：2026-11-20 20:55 UTC+8
+> 版本号：2.37.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -12,7 +12,7 @@
 # 1. 文件索引
 
 - [`etctl.ps1`](./etctl.ps1)  
-  职责：运行时调度入口（`check`、`status`、`packet`、`begin-implement`、`promote`、`interrupt`、`guard`、`idle`、`sync-ignores`、`hold-plan`、`restore-plan`、`next-id`）。  
+  职责：运行时调度入口（`check`、`status`、`packet`、`begin-implement`、`promote`、`interrupt`、`guard`、`idle`、`sync-ignores`、`hold-plan`、`restore-plan`、`next-id`、`audit-begin`、`audit-reopen`、`audit-rework`、`audit-end`、`audit-cancel`、`audit-status`）。  
   副作用：不调 svn；`sync-ignores` 只写本机 svn 配置（先备份）。`packet` 只读导出活卡工作令。`begin-implement` 只升活卡。`promote <task_id>` 仅 idle 时把候选写入活卡。`interrupt <task_id>` 把活卡勾进 candidates，新号升活卡。这两条和 `idle` 写完后重写候选索引的候选行。  
   入口：`powershell -File runtime/etctl.ps1 <command> [<task_id>]`
 - [`begin-implement.ps1`](./begin-implement.ps1)  
@@ -24,7 +24,7 @@
   副作用：写游标、`current.md`、`current_scope.json`、候选索引候选行；可能重置提交计划；删除候选 JSON。无 SVN。  
   非独立入口，由 `etctl.ps1 promote` 调用。
 - [`interrupt.ps1`](./interrupt.ps1)  
-  职责：把活卡（discovery/awaiting_scope/implement/awaiting_verify）勾进 candidates，新号以 discovery 升活卡。`resume_task_id` 只指向刚勾回的那张；被勾回的卡保留自己的返回号。活动槽还有未交笔，或 `task_id` 不是当前活卡，则拒绝。对得上且已全部提交才先收成空。勾回后超过 5 份拒绝，4 或 5 份只警告。held 不拦。不看父任务足迹。  
+  职责：把活卡（discovery/awaiting_scope/implement/awaiting_verify）勾进 candidates，新号以 discovery 升活卡。`resume_task_id` 只指向刚勾回的那张；被勾回的卡保留自己的返回号。活动槽还有未交笔，或 `task_id` 不是当前活卡，则拒绝。对得上且已全部提交才先收成空。勾回后超过 5 份拒绝，4 或 5 份只警告。held 不拦。不看父任务足迹。不删 `contracts/audit/<task_id>.json`。报告还是 `running` 时拒绝。  
   副作用：写游标、`current.md`、`current_scope.json`、候选 JSON、候选索引候选行；可能重置活动提交计划。无 SVN。  
   非独立入口，由 `etctl.ps1 interrupt` 调用。
 - [`candidate-index.ps1`](./candidate-index.ps1)  
@@ -56,7 +56,7 @@
   副作用：可 `svn add` 并 `svn commit` 该笔路径。无 `--all`。`--dry-run` 不提交、不核销。  
   入口：双击仓库根目录 `commit.cmd`。模型用 `py -3 runtime/commit-units.py --unit <id>`。窗口里 `r` 重新读取计划，`v` 验证 `Unity/Assets/Scripts` 是否还有漏提交或已标注文件。
 - [`idle.ps1`](./idle.ps1)  
-  职责：把活卡收成空闲。scope、游标任务段、契约一次写回最小形态。已是空闲则不写文件。不写版本历史。不删提交计划、不删候选、不 svn、不 promote。有 `resume_task_id` 时打印后清掉。收成空闲后重写候选索引的候选行。收口账超过 125 行时删最旧的行留 100 行，活卡、`current.md` 与候选包（`task_id`/`parent_task_id`/`resume_task_id`）引用的号不删。  
+  职责：把活卡收成空闲。scope、游标任务段、契约一次写回最小形态。已是空闲则不写文件。不写版本历史。不删提交计划、不删候选、不 svn、不 promote。删掉这一张活卡的审计报告和同名 diff，不删其它任务的。有 `resume_task_id` 时打印后清掉。收成空闲后重写候选索引的候选行。收口账超过 125 行时删最旧的行留 100 行，活卡、`current.md` 与候选包（`task_id`/`parent_task_id`/`resume_task_id`）引用的号不删。  
   非独立入口，由 `etctl.ps1 idle` 调用。
 - [`guard.ps1`](./guard.ps1)  
   职责：源码写入门禁。`etctl guard <path>` 在写 `source_root` 或任一目标 `workspace_path` 下的文件前判定；不通过则退出码 2。不写文件、无 SVN。规则见 `global_rules/runtime_code.md`。  
@@ -75,14 +75,23 @@
   职责：活卡 scope 与候选分析包的字段契约（候选另需 `goal`）。
 - [`schema/commit_plan.schema.json`](./schema/commit_plan.schema.json)  
   职责：活动槽 `contracts/commit_plan.json` 的字段契约。笔数以 10 为参考；一笔最多 8 个 `.cs`。`omitted` 记录不纳入的 Scripts 改动。
+- [`audit-report.ps1`](./audit-report.ps1)  
+  职责：审计报告的字段核对、held 重合、跳过路径和 diff 指纹。多出来的字段拒绝，避免改法混进事实。svn 看不到的文件记入 `skipped`，不静默丢掉。  
+  副作用：无。非独立入口，由 `audit.ps1` 与 `check-workspace.ps1` dot-source。
+- [`audit.ps1`](./audit.ps1)  
+  职责：`audit-begin` 在 implement 或 awaiting_verify 且还没有报告时创建 `contracts/audit/<task_id>.json`，写入单号、`scope_revision`、diff 指纹、held 重合和 `skipped`，并导出 `contracts/audit/<task_id>.diff`。`audit-reopen` 只在 `ready` 时清掉事实再开一审，轮次不动。`audit-rework` 只把 `audit_round` 加 1，最多 2，不改事实。`audit-end` 核对事实条目后改为 ready；单号与文件名不一致则拒绝。`audit-cancel` 只在 `running` 或 JSON 坏了时删掉报告和同名 diff。`audit-status` 只读对照修订号和 diff。没有模板。  
+  副作用：begin 与 reopen 写报告和 diff；rework 只改轮次数字；end 只把 `status` 改成 ready；cancel 删除这份 running 报告。可能调用 `svn diff`。不改源码。  
+  非独立入口，由 `etctl.ps1` 调用。机检 dot-source 其中的对照函数。
+- [`schema/audit.schema.json`](./schema/audit.schema.json)  
+  职责：审计报告字段契约。只收事实，不收改法。`findings` 与 `old_logic` 合计最多 7 条。  
 - [`schema/held_work.schema.json`](./schema/held_work.schema.json)  
   职责：`contracts/held_commit_plan.json` 的字段契约。按模块记这轮不交、以后还能交的文件。不收目标 `local_only`，不记提交状态。
 
 # 2. 版本历史
 
+- 2.37.0（2026-11-20）：running 报告可取消。审计进行中不能插队。
+- 2.36.0（2026-11-20）：ready 报告可再审。返工轮次由 audit-rework 加。svn 看不到的文件要列出。
+- 2.35.0（2026-11-20）：审计报告由 audit-begin 建档。进行中不改源码。
 - 2.34.0（2026-11-19）：活卡非空闲时，活动槽任务号必须是空或就是这张活卡。
 - 2.33.0（2026-11-19）：interrupt 只换卡，不要求父任务足迹。候选平时 3，超过 5 拒绝。
-- 2.32.0（2026-11-11）：hold 不把 local_only 收进 held。
-- 2.31.0（2026-11-09）：hold 比较工作副本时统一斜杠和大小写，避免同一目录登记两次。
-- 2.30.0（2026-11-09）：未登记工作副本分开编号；`--fill` 遇暂留相交退出码 1；`--dry-run` 不核销。
 

@@ -1,4 +1,4 @@
-# Non-entry. Invoked by etctl.ps1 idle. Resets the live card. No SVN.
+﻿# Non-entry. Invoked by etctl.ps1 idle. Resets the live card. No SVN.
 param()
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
@@ -121,6 +121,14 @@ if ((Test-ScopeIdle $scope) -and $cursorIdle -and $contractIdle) {
 }
 
 $stamp = Get-Stamp
+$liveTid = [string]$contract['task_id']
+if ($liveTid -and $liveTid -ne 'none') {
+    # 只删这一张的报告和导出的 diff。插队留下的还要在提回后消费。
+    foreach ($suffix in @('.json', '.diff')) {
+        $auditFile = Join-Path $WorkspaceRoot ('contracts\audit\' + $liveTid + $suffix)
+        if (Test-Path -LiteralPath $auditFile) { Remove-Item -LiteralPath $auditFile -Force }
+    }
+}
 $contractText = Read-Utf8 $contractPath
 foreach ($name in @($contract.Keys)) {
     if ($name -ne 'task_id' -and $name -ne 'contract_status') { $contractText = Remove-MdField $contractText $name }

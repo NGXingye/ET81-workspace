@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "audit.schema.json",
+  "title": "ET81 audit report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "scope_revision", "status", "result", "diff_hash", "held_overlap", "audit_round", "findings", "old_logic"],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "scope_revision": { "type": "integer", "minimum": 0 },
+    "status": { "type": "string", "enum": ["running", "ready"] },
+    "result": { "type": "string", "enum": ["open", "none", "items"] },
+    "diff_hash": { "type": "string" },
+    "held_overlap": { "type": "array", "items": { "type": "string" } },
+    "skipped": { "type": "array", "items": { "type": "string" } },
+    "audit_round": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "fact", "conflict", "conflict_from", "certainty"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "fact": { "type": "string", "minLength": 1 },
+          "conflict": { "type": "string", "minLength": 1 },
+          "conflict_from": { "type": "string", "enum": ["goal", "plan", "standards", "source"] },
+          "impact": { "type": "array", "items": { "type": "string" } },
+          "certainty": { "type": "string", "enum": ["verified", "inferred"] },
+          "certainty_basis": { "type": "string" }
+        }
+      }
+    },
+    "old_logic": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "kind", "fact", "label", "goal_relation"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "kind": { "type": "string", "enum": ["removed", "rewritten", "bypassed"] },
+          "fact": { "type": "string", "minLength": 1 },
+          "svn_note": { "type": "string" },
+          "intent_trace": { "type": "string" },
+          "dependents": { "type": "string" },
+          "goal_relation": { "type": "string", "enum": ["direct", "bypass"] },
+          "label": { "type": "string", "enum": ["bug", "intentional", "unknown"] }
+        }
+      }
+    }
+  }
+}

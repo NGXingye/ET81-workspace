@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-19 22:38 UTC+8
-> 版本号：1.17.0
+> 最新修改时间：2026-11-20 12:05 UTC+8
+> 版本号：1.18.0
 > 文档状态：生效
 > 读取等级：L1（路径发现或登记变更时读取）
 
@@ -19,7 +19,7 @@
 
 - [`AGENTS.md`](./AGENTS.md) — L0；最高规范权威。
 - `.cursor/rules/et81-cold-start.mdc` — 无本任务上下文时的冷启动读序。
-- `.cursor/commands/implement.md`、`.cursor/commands/harvest.md`、`.cursor/commands/harvests.md`、`.cursor/commands/interrupt.md` — 阶段升级口令。
+- `.cursor/commands/implement.md`、`.cursor/commands/harvest.md`、`.cursor/commands/harvests.md`、`.cursor/commands/interrupt.md`、`.cursor/commands/audit.md`、`.cursor/commands/audit-apply.md` — 阶段升级口令。审计可选，报告在 `contracts/audit/`。
 - [`project_cursor.md`](./project_cursor.md) — L0；任务游标。
 - [`project_index.md`](./project_index.md) — L1；本文档。
 - [`active.code-workspace`](./active.code-workspace) — 多根工作区入口。
@@ -74,8 +74,8 @@
 
 # 6. 版本历史
 
+- 1.18.0（2026-11-20）：登记可选审计口令。报告不进候选。
 - 1.17.0（2026-11-19）：插队只换卡。候选平时 3，最多 5。
 - 1.16.0（2026-11-11）：held 不收 local_only，只收这轮不交、以后还能交的文件。
 - 1.15.0（2026-11-09）：补上活动提交计划、held 模块索引、etctl 与收口后的提交窗口。
 - 1.14.0（2026-10-15）：并入用户流程图（原 project_pipeline.md）；知识卡收回 `standards/`。
-- 1.13.0（2026-10-14）：登记 `cards/` 知识层与 `archive/`；profiles 降为脚本门禁。

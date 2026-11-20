@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id')]
+    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
     [string]$Command = 'check',
     [Parameter(Position = 1)]
     [string]$TaskId,
@@ -185,6 +185,30 @@ switch ($Command) {
     }
     'next-id' {
         & (Join-Path $RuntimeRoot 'next-id.ps1')
+        exit $LASTEXITCODE
+    }
+    'audit-begin' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction begin
+        exit $LASTEXITCODE
+    }
+    'audit-reopen' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction reopen
+        exit $LASTEXITCODE
+    }
+    'audit-rework' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction rework
+        exit $LASTEXITCODE
+    }
+    'audit-end' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction end
+        exit $LASTEXITCODE
+    }
+    'audit-cancel' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction cancel
+        exit $LASTEXITCODE
+    }
+    'audit-status' {
+        & (Join-Path $RuntimeRoot 'audit.ps1') -AuditAction status
         exit $LASTEXITCODE
     }
 }

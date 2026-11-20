@@ -4,6 +4,7 @@ $WorkspaceRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'check-helpers.ps1')
 . (Join-Path $PSScriptRoot 'boundary.ps1')
 . (Join-Path $PSScriptRoot 'candidate-index.ps1')
+. (Join-Path $PSScriptRoot 'audit-report.ps1')
 $State = New-CheckState
 
 $RequiredFiles = @(
@@ -21,7 +22,8 @@ $RequiredFiles = @(
     'runtime/check-workspace.ps1', 'runtime/begin-implement.ps1', 'runtime/promote.ps1',
     'runtime/interrupt.ps1', 'runtime/hold-plan.ps1', 'runtime/commit-units.py', 'runtime/check-commit-plan.py',
     'runtime/schema/current_scope.schema.json', 'runtime/schema/commit_plan.schema.json',
-    'runtime/schema/held_work.schema.json',
+    'runtime/schema/held_work.schema.json', 'runtime/schema/audit.schema.json',
+    'runtime/audit.ps1', 'runtime/audit-report.ps1',
     'runtime/schema/target.schema.json',
     'targets/_index.md', 'targets/trunk.json', 'targets/SkillEditor.json',
     'targets/BridgeEditor.json', 'targets/ActionEditor.json',
@@ -217,6 +219,8 @@ if (Test-Path -LiteralPath $runtimeDir) {
 Get-ChildItem -LiteralPath $WorkspaceRoot -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^\.(ps1|py)$' } | ForEach-Object {
     Add-CheckError $State 'TOOL_UNREG' ($_.Name + ' must live under runtime/ and be indexed')
 }
+
+Test-AuditReports $State $WorkspaceRoot
 
 Write-Host ('ET81 runtime check @ ' + $WorkspaceRoot)
 Write-Host ('Errors: ' + $State.Errors.Count + ' Warnings: ' + $State.Warnings.Count)
