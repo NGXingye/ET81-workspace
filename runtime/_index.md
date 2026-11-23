@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-20 20:55 UTC+8
-> 版本号：2.37.0
+> 最新修改时间：2026-11-23 18:57 UTC+8
+> 版本号：2.40.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -79,19 +79,19 @@
   职责：审计报告的字段核对、held 重合、跳过路径和 diff 指纹。多出来的字段拒绝，避免改法混进事实。svn 看不到的文件记入 `skipped`，不静默丢掉。  
   副作用：无。非独立入口，由 `audit.ps1` 与 `check-workspace.ps1` dot-source。
 - [`audit.ps1`](./audit.ps1)  
-  职责：`audit-begin` 在 implement 或 awaiting_verify 且还没有报告时创建 `contracts/audit/<task_id>.json`，写入单号、`scope_revision`、diff 指纹、held 重合和 `skipped`，并导出 `contracts/audit/<task_id>.diff`。`audit-reopen` 只在 `ready` 时清掉事实再开一审，轮次不动。`audit-rework` 只把 `audit_round` 加 1，最多 2，不改事实。`audit-end` 核对事实条目后改为 ready；单号与文件名不一致则拒绝。`audit-cancel` 只在 `running` 或 JSON 坏了时删掉报告和同名 diff。`audit-status` 只读对照修订号和 diff。没有模板。  
+  职责：`audit-begin` 在 implement 或 awaiting_verify 且还没有报告时创建 `contracts/audit/<task_id>.json`，写入单号、`scope_revision`、diff 指纹、held 重合和 `skipped`，并导出 `contracts/audit/<task_id>.diff`（UTF-8 统一 diff；为空则不开审）。`audit-reopen` 只在 `ready` 时清掉事实再开一审，轮次不动。`audit-rework` 只把 `audit_round` 加 1，最多 2，不改事实。`audit-end` 核对事实条目后改为 ready；单号与文件名不一致则拒绝。`audit-cancel` 只在 `running` 或 JSON 坏了时删掉报告和同名 diff。`audit-status` 只读对照修订号和 diff。没有模板。  
   副作用：begin 与 reopen 写报告和 diff；rework 只改轮次数字；end 只把 `status` 改成 ready；cancel 删除这份 running 报告。可能调用 `svn diff`。不改源码。  
   非独立入口，由 `etctl.ps1` 调用。机检 dot-source 其中的对照函数。
 - [`schema/audit.schema.json`](./schema/audit.schema.json)  
-  职责：审计报告字段契约。只收事实，不收改法。`findings` 与 `old_logic` 合计最多 7 条。  
+  职责：审计报告字段契约。只收事实，不收改法。`findings` 带 `dimension`。`findings` 最多 7 条。`old_logic` 最多 2 条。`out_of_scope` 最多 1 条。  
 - [`schema/held_work.schema.json`](./schema/held_work.schema.json)  
   职责：`contracts/held_commit_plan.json` 的字段契约。按模块记这轮不交、以后还能交的文件。不收目标 `local_only`，不记提交状态。
 
 # 2. 版本历史
 
+- 2.40.0（2026-11-23）：findings 最多 7 条。old_logic 按语义合并，单独最多 2 条。
+- 2.39.0（2026-11-23）：审计 diff 改为 UTF-8 统一 diff。导出为空则不开审。
+- 2.38.0（2026-11-20）：审计事实按六个方向归类。范围外最多 1 条。
 - 2.37.0（2026-11-20）：running 报告可取消。审计进行中不能插队。
 - 2.36.0（2026-11-20）：ready 报告可再审。返工轮次由 audit-rework 加。svn 看不到的文件要列出。
-- 2.35.0（2026-11-20）：审计报告由 audit-begin 建档。进行中不改源码。
-- 2.34.0（2026-11-19）：活卡非空闲时，活动槽任务号必须是空或就是这张活卡。
-- 2.33.0（2026-11-19）：interrupt 只换卡，不要求父任务足迹。候选平时 3，超过 5 拒绝。
 

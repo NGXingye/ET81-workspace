@@ -43,7 +43,7 @@ function Test-AuditItems($Items, [string]$Kind, [string[]]$Required, [string[]]$
 function Test-AuditReport($Obj, [string]$Stem, [switch]$Closing) {
     $errors = New-Object System.Collections.Generic.List[string]
     if (-not $Obj) { $errors.Add('invalid json'); Write-Output -NoEnumerate $errors; return }
-    $bad = Test-NameSet $Obj @('task_id', 'scope_revision', 'status', 'result', 'diff_hash', 'held_overlap', 'skipped', 'audit_round', 'findings', 'old_logic')
+    $bad = Test-NameSet $Obj @('task_id', 'scope_revision', 'status', 'result', 'diff_hash', 'held_overlap', 'skipped', 'audit_round', 'findings', 'old_logic', 'out_of_scope')
     if ($bad) { $errors.Add('unknown field ' + $bad) }
     if ([string]$Obj.task_id -ne $Stem) { $errors.Add('task_id must match file name') }
     if ([string]$Obj.scope_revision -notmatch '^\d+$') { $errors.Add('scope_revision required') }
@@ -60,11 +60,13 @@ function Test-AuditReport($Obj, [string]$Stem, [switch]$Closing) {
     }
     $round = Get-JsonProp $Obj 'audit_round'
     if ($null -eq $round -or [string]$round -notmatch '^\d+$' -or [int]$round -gt 2) { $errors.Add('audit_round must be 0..2') }
-    $fn = Test-AuditItems (Get-JsonProp $Obj 'findings') 'findings' @('path', 'line', 'fact', 'conflict', 'conflict_from', 'certainty') @('path', 'line', 'fact', 'conflict', 'conflict_from', 'impact', 'certainty', 'certainty_basis') @{ conflict_from = @('goal', 'plan', 'standards', 'source'); certainty = @('verified', 'inferred') } $errors
+    $fn = Test-AuditItems (Get-JsonProp $Obj 'findings') 'findings' @('path', 'line', 'fact', 'conflict', 'conflict_from', 'certainty', 'dimension') @('path', 'line', 'fact', 'conflict', 'conflict_from', 'impact', 'certainty', 'certainty_basis', 'dimension') @{ conflict_from = @('goal', 'plan', 'standards', 'source'); certainty = @('verified', 'inferred'); dimension = @('root', 'authority', 'impact', 'generality', 'cost', 'old_intent') } $errors
     $on = Test-AuditItems (Get-JsonProp $Obj 'old_logic') 'old_logic' @('path', 'line', 'kind', 'fact', 'label', 'goal_relation') @('path', 'line', 'kind', 'fact', 'svn_note', 'intent_trace', 'dependents', 'goal_relation', 'label') @{ kind = @('removed', 'rewritten', 'bypassed'); goal_relation = @('direct', 'bypass'); label = @('bug', 'intentional', 'unknown') } $errors
-    if (($fn + $on) -gt 7) { $errors.Add('findings plus old_logic max 7') }
-    if ($Closing -and $result -eq 'none' -and ($fn + $on) -gt 0) { $errors.Add('result none cannot contain items') }
-    if ($Closing -and $result -eq 'items' -and ($fn + $on) -lt 1) { $errors.Add('result items needs at least one') }
+    $oc = Test-AuditItems (Get-JsonProp $Obj 'out_of_scope') 'out_of_scope' @('path', 'line', 'fact') @('path', 'line', 'fact') @{} $errors
+    if ($oc -gt 1) { $errors.Add('out_of_scope max 1') }
+    if ($fn -gt 7) { $errors.Add('findings max 7') }; if ($on -gt 2) { $errors.Add('old_logic max 2') }
+    # old_logic 单独封顶。和 findings 加在一起的话，旧意图会把冲突条目挤掉。
+    if ($Closing -and $result -eq 'none' -and ($fn + $on + $oc) -gt 0) { $errors.Add('result none cannot contain items') }; if ($Closing -and $result -eq 'items' -and ($fn + $on + $oc) -lt 1) { $errors.Add('result items needs at least one') }
     Write-Output -NoEnumerate $errors
 }
 
@@ -115,9 +117,9 @@ function ConvertTo-JsonStringArray($Items) {
     return '[' + ($quoted -join ', ') + ']'
 }
 
-function Invoke-SvnXml([string[]]$Paths) {
-    $parts = @('diff', '--xml', '--non-interactive', '--')
-    foreach ($p in $Paths) { $parts += $p }
+function Invoke-SvnDiffUtf8([string[]]$Paths) {
+    # 这台 svn 的 --xml 只能搭配 --summarize，没有差异正文。导出用统一 diff。
+    $parts = @('diff', '--non-interactive', '--') + @($Paths)
     $quoted = foreach ($a in $parts) {
         if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
     }
@@ -130,7 +132,7 @@ function Invoke-SvnXml([string[]]$Paths) {
     $psi.CreateNoWindow = $true
     $psi.StandardOutputEncoding = New-Object System.Text.UTF8Encoding $false
     $proc = [System.Diagnostics.Process]::Start($psi)
-    $text = $proc.StandardOutput.ReadToEnd()
+    $text = $proc.StandardOutput.ReadToEnd(); $null = $proc.StandardError.ReadToEnd()
     $proc.WaitForExit()
     if ($proc.ExitCode -ne 0) { return '' }
     return $text
@@ -169,8 +171,8 @@ function Get-AuditSnapshot([string]$Workspace, [string[]]$Writes, [switch]$Expor
             $hash = ([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').Substring(0, 16).ToLowerInvariant()
         } finally { $sha.Dispose() }
     }
-    if ($ExportDiff -and $export.Count -gt 0) { $diff = Invoke-SvnXml @($export.ToArray()) }
-    return [pscustomobject]@{ hash = $hash; skipped = $skipped; diff = $diff }
+    if ($ExportDiff -and $export.Count -gt 0) { $diff = Invoke-SvnDiffUtf8 @($export.ToArray()) }
+    return [pscustomobject]@{ hash = $hash; skipped = $skipped; diff = $diff; failed = [bool]($ExportDiff -and $export.Count -gt 0 -and -not [string]$diff.Trim()) }
 }
 
 function Write-OpenAudit($Ctx, [int]$Round) {
@@ -187,6 +189,7 @@ function Write-OpenAudit($Ctx, [int]$Round) {
     }
     $overlap = Get-FlatStrings (Get-HeldOverlap $Ctx.root $workspace $writes)
     $snap = Get-AuditSnapshot $workspace $writes -ExportDiff
+    if ($snap.failed) { Write-AuditError 'svn diff export empty' }
     $skipped = Get-FlatStrings $snap.skipped
     $dir = Join-Path $Ctx.root 'contracts\audit'
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
@@ -202,7 +205,8 @@ function Write-OpenAudit($Ctx, [int]$Round) {
   "skipped": $(ConvertTo-JsonStringArray $skipped),
   "audit_round": $Round,
   "findings": [],
-  "old_logic": []
+  "old_logic": [],
+  "out_of_scope": []
 }
 "@
     Write-AuditUtf8 $Ctx.path ($json.Trim() + "`n")
@@ -212,7 +216,7 @@ function Write-OpenAudit($Ctx, [int]$Round) {
     if ($skipped.Count -gt 0) { $skippedOut = $skipped.ToArray() }
     [ordered]@{
         ok = $true; task_id = $Ctx.live; scope_revision = $rev; diff_hash = [string]$snap.hash
-        held_overlap = $overlapOut; skipped = $skippedOut; audit_round = $Round
+        held_overlap = $overlapOut; skipped = $skippedOut; audit_round = $Round; intent = [string]$scope.intent
         diff_path = ('contracts/audit/' + $Ctx.live + '.diff'); status = 'running'
     } | ConvertTo-Json -Compress:$false
 }

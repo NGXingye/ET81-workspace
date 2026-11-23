@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-20 20:55 UTC+8
-> 版本号：1.26.0
+> 最新修改时间：2026-11-20 22:46 UTC+8
+> 版本号：1.27.0
 > 文档状态：生效
 > 读取等级：L1（查找开工契约时读取）
 
@@ -37,14 +37,14 @@
   职责：未开工分析包（平时 3，超过 5 拒绝）。活卡 idle 后用户点名 `etctl promote <task_id>`。插队由 `etctl interrupt` 把活卡勾进本目录（可含 implement），新任务升成活卡。  
   读取时机：活卡占用时新开分析窗口。
 - `audit/<task_id>.json`  
-  职责：可选审计报告，旁边可有同名 `.diff`。`etctl audit-begin` 按活卡号创建，写入单号、修订号和 svn 看不到的路径。`audit-reopen` 在 ready 时清掉事实再开一审。`audit-rework` 只加轮次，最多 2。`audit-cancel` 在 `running` 时删掉这份报告和 diff。模型只填事实。不占候选名额，没有模板。`status=running` 时不改源码，也不能插队。idle 只删这一张的 json 和 diff；插队留下 ready 的报告，提回后还能消费。  
+  职责：可选审计报告，旁边可有同名 `.diff`。`etctl audit-begin` 按活卡号创建，写入单号、修订号和 svn 看不到的路径。`audit-reopen` 在 ready 时清掉事实再开一审。`audit-rework` 只加轮次，最多 2。`audit-cancel` 在 `running` 时删掉这份报告和 diff。模型只填事实，并给每条 `findings` 标方向。`out_of_scope` 最多 1 条。不占候选名额，没有模板。`status=running` 时不改源码，也不能插队。idle 只删这一张的 json 和 diff；插队留下 ready 的报告，提回后还能消费。  
   读取时机：用户发出 `/audit` 或 `/audit-apply` 时。
 
 # 2. 版本历史
 
+- 1.27.0（2026-11-20）：审计事实按六个方向归类。范围外最多 1 条。
 - 1.26.0（2026-11-20）：running 报告可取消。审计进行中不能插队。
 - 1.25.0（2026-11-20）：审计可再开一审。同名 diff 跟报告一起留、一起删。
 - 1.24.0（2026-11-20）：审计报告单独放 `audit/`，由 audit-begin 建档。
 - 1.23.0（2026-11-19）：插队改为换卡；删掉热修模板。候选平时 3，超过 5 拒绝。
-- 1.22.0（2026-11-11）：held 不收 local_only，只收这轮不交、以后还能交的文件。
 

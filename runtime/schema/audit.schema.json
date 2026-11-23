@@ -16,24 +16,41 @@
     "audit_round": { "type": "integer", "minimum": 0, "maximum": 2 },
     "findings": {
       "type": "array",
+      "maxItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "line", "fact", "conflict", "conflict_from", "certainty"],
+        "required": ["path", "line", "fact", "conflict", "conflict_from", "certainty", "dimension"],
         "properties": {
           "path": { "type": "string", "minLength": 1 },
           "line": { "type": "integer", "minimum": 1 },
           "fact": { "type": "string", "minLength": 1 },
           "conflict": { "type": "string", "minLength": 1 },
           "conflict_from": { "type": "string", "enum": ["goal", "plan", "standards", "source"] },
+          "dimension": { "type": "string", "enum": ["root", "authority", "impact", "generality", "cost", "old_intent"] },
           "impact": { "type": "array", "items": { "type": "string" } },
           "certainty": { "type": "string", "enum": ["verified", "inferred"] },
           "certainty_basis": { "type": "string" }
         }
       }
     },
+    "out_of_scope": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "fact"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "fact": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "old_logic": {
       "type": "array",
+      "maxItems": 2,
       "items": {
         "type": "object",
         "additionalProperties": false,
