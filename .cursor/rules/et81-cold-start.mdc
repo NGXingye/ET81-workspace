@@ -1,5 +1,5 @@
 ---
-description: 仅新对话且无本任务上下文时使用。已有上下文或用户发出 /implement /harvest /harvests /interrupt 时不要使用。
+description: 仅新对话且无本任务上下文时使用。已有上下文或用户发出 /implement /harvest /harvests /interrupt /audit /audit-apply 时不要使用。
 alwaysApply: false
 ---
 
@@ -13,6 +13,8 @@ alwaysApply: false
 - `/harvest`：执行 `.cursor/commands/harvest.md`。结束。
 - `/harvests`：执行 `.cursor/commands/harvests.md`。结束。
 - `/interrupt`：执行 `.cursor/commands/interrupt.md`。结束。
+- `/audit`：执行 `.cursor/commands/audit.md`。结束。
+- `/audit-apply`：执行 `.cursor/commands/audit-apply.md`。结束。
 
 # 2. 无上下文读序
 
@@ -25,7 +27,7 @@ alwaysApply: false
 7. 仍缺框架事实：`standards/framework.md`
 8. 选 `write_paths` 时打开 `profiles/<id>.md`：`allowed_write` 是目录前缀菜单，从中挑；越出须用户同意（`/harvest` 放宽），否则开工与机检会警告
 
-写权限见 `AGENTS.md`。discovery：活卡 idle 才写 `current_scope.json`；活卡非 idle 且本对话就是该 `task_id`，且用户明确说继续本卡时，按 `implement.md`「补活卡」追加（同 `target_id`+`profile_id`；`goal` 可概括改写；`target`/`profile` 变则新开；`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，先建议用户收尾、新需求开新任务，用户决定）；活卡非 idle 且本对话不是该 `task_id` 则写入 `contracts/candidates/<task_id>.json`（最多 2），禁止改 current。未选模块不打开业务源码，除非用户给了 seed。
+写权限见 `AGENTS.md`。discovery：活卡 idle 才写 `current_scope.json`；活卡非 idle 且本对话就是该 `task_id`，且用户明确说继续本卡时，按 `implement.md`「补活卡」追加（同 `target_id`+`profile_id`；`goal` 可概括改写；`target`/`profile` 变则新开；`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，先建议用户收尾、新需求开新任务，用户决定）；活卡非 idle 且本对话不是该 `task_id` 则写入 `contracts/candidates/<task_id>.json`，禁止改 current。未选模块不打开业务源码，除非用户给了 seed。
 
 # 3. 分析读序（仅 discovery）
 
@@ -39,4 +41,4 @@ alwaysApply: false
 
 # 4. 写（discovery）
 
-填 `task_id` 前先跑 `powershell -File runtime/etctl.ps1 next-id`，只用 stdout 的 `task_id`；禁止用对话上下文或收口账手推下一号。游标 `in_progress`；分析包从 `contracts/_template_scope.json` 复制。活卡非 idle 且不是本对话的任务时改为写入 `contracts/candidates/<task_id>.json` 并加上 `goal`，不改游标与 current。默认禁止 svn update。`route=fast` 且用户明确同意时：对 `write_paths` scoped `svn update`，基准见 `AGENTS.md`，再按 `plan` 改。契约保持 discovery。需要用户看范围则 `awaiting_scope`。高风险（Core/Loader、协议生成、跨模块批量）先 `blocked`。第二工作副本仅用户点名。路径/阶段/证据只写 JSON。仅当本步改受管理 md、键值或 runtime 时才打开对应 `global_rules/` 文件。
+填 `task_id` 前先跑 `powershell -File runtime/etctl.ps1 next-id`，只用 stdout 的 `task_id`；禁止用对话上下文或收口账手推下一号。不要改 `contracts/commit_plan.json`。`next-id` 会处理活动槽：没有未交笔、且任务号不是当前非空闲活卡，收成空；还有未交笔且活卡空闲或对不上，拒绝发号。先提交或 `etctl hold-plan`，不要手删。游标 `in_progress`；分析包从 `contracts/_template_scope.json` 复制。活卡非 idle 且不是本对话的任务时改为写入 `contracts/candidates/<task_id>.json` 并加上 `goal`，不改游标与 current。默认禁止 svn update。`route=fast` 且用户明确同意时：对 `write_paths` scoped `svn update`，基准见 `AGENTS.md`，再按 `plan` 改。契约保持 discovery。需要用户看范围则 `awaiting_scope`。高风险（Core/Loader、协议生成、跨模块批量）先 `blocked`。第二工作副本仅用户点名。路径/阶段/证据只写 JSON。仅当本步改受管理 md、键值或 runtime 时才打开对应 `global_rules/` 文件。

@@ -18,7 +18,12 @@
     "Assets/Scripts/Editor/SkillPipelineBridgeShots.cs",
     "Assets/Scripts/Editor/SkillPipelineBridgePhase.cs",
     "Assets/Scripts/Editor/SkillPipelineBridgeBoxes.cs",
-    "Assets/Scripts/Editor/SkillPipelineBridgeLaunch.cs"
+    "Assets/Scripts/Editor/SkillPipelineBridgeLaunch.cs",
+    "Assets/Scripts/Editor/SkillPipelineBridgeAuthorLanding.cs",
+    "Assets/Scripts/Editor/SkillPipelineBridgeSkillTrees.cs",
+    "Assets/Scripts/Editor/SkillPipelineBridgeAssetHold.cs",
+    "Assets/Scripts/Editor/SkillPipelineBridgeBuffAssets.cs",
+    "Assets/Scripts/Editor/SkillPipelineBridgeEvents.cs"
   ],
   "validation": {},
   "hook_tasks": [

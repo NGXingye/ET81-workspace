@@ -1,4 +1,4 @@
-# Non-entry. Invoked by etctl.ps1 next-id. Read-only. No SVN.
+# Non-entry. Invoked by etctl.ps1 next-id. May reset a settled commit plan. No SVN.
 # Occupancy = outcomes ∪ live ∪ candidate stems ∪ commit_plan task_id ∪ held source_task (skip none).
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
@@ -71,6 +71,39 @@ if (Test-Path -LiteralPath $heldPath) {
         foreach ($m in $mods) { if ($m) { Add-Occupied $occupied ([string]$m.source_task) } }
     } catch { }
 }
+
+function Reset-SettledPlan([string]$Path) {
+    $enc = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($Path, "{`n  `"task_id`": `"none`",`n  `"summary`": `"`",`n  `"units`": []`n}`n", $enc)
+}
+$liveId = 'none'
+if (Test-Path -LiteralPath $scopePath) {
+    try {
+        $liveScope = Get-Content -LiteralPath $scopePath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ([string]$liveScope.phase -ne 'idle' -and [string]$liveScope.task_id) { $liveId = [string]$liveScope.task_id }
+    } catch { }
+}
+$planTid = ''
+$pending = New-Object System.Collections.Generic.List[string]
+if (Test-Path -LiteralPath $planPath) {
+    $plan = Get-Content -LiteralPath $planPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $planTid = [string]$plan.task_id
+    $units = @()
+    if ($plan.PSObject.Properties.Name -contains 'units' -and $null -ne $plan.units) { $units = @($plan.units) }
+    foreach ($u in $units) {
+        if ([string]$u.status -ne 'committed') {
+            $uid = [string]$u.id
+            if (-not $uid) { $uid = '?' }
+            $pending.Add($uid)
+        }
+    }
+}
+$foreign = $planTid -and $planTid -ne 'none' -and $planTid -ne $liveId
+if ($pending.Count -gt 0 -and ($liveId -eq 'none' -or $foreign)) {
+    [ordered]@{ ok = $false; error = ('active commit plan pending: ' + ($pending -join ', ') + '; etctl hold-plan to defer, or commit first') } | ConvertTo-Json -Compress:$false
+    exit 1
+}
+if ($pending.Count -eq 0 -and $foreign) { Reset-SettledPlan $planPath }
 
 $max = 0
 foreach ($id in @($occupied.Keys)) {

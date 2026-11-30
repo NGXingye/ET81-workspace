@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-23 18:57 UTC+8
-> 版本号：1.5.0
+> 最新修改时间：2026-11-24 11:50 UTC+8
+> 版本号：1.6.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /audit 时由 Cursor 注入）
 
@@ -11,7 +11,7 @@
 
 只改 `findings`、`old_logic`、`out_of_scope` 和 `result`。不要改 `task_id`、`scope_revision`、`status`、`diff_hash`、`held_overlap`、`skipped`、`audit_round`。stdout 里的 `intent` 是活卡上的。`bug` 时多看根因和旧逻辑意图，`feature` 时多看通用性、影响面和代价。`refactor`、`mixed`、`unknown` 六个一样看。六个都要看，只是侧重不同。`findings` 最多 7 条。`old_logic` 最多 2 条，不占这 7 条。
 
-`held_overlap` 里的路径可能不是本单改的，事实里照实写。`skipped` 是 svn 看不到的 `write_paths`（`I` 忽略、`?` 未入库、文件不存在）。这些文件没有进入 diff，不能当成没改。
+`held_overlap` 只说明这条 `write_paths` 也在暂留里，可能夹着更早的本地改动。路径在活卡上就审，不能写成不是本单。文件不在，或 svn 忽略（`I`），才进 `skipped`，不能当成没改。未入库但文件在的，整文件已经写进 diff，按新增审，不进 `skipped`。新文件没有另一套策略，同样六个方向。
 
 diff 读 stdout 里的 `diff_path`（`contracts/audit/<task_id>.diff`，UTF-8 统一 diff）。导出为空时 `audit-begin` 失败，停。不要自己再跑 `svn diff`。先读这份 diff 里的差异块，只沿块里的符号追。每次打开的文件只回答一个具体疑问，不整文件通读，不按目录搜。
 
@@ -29,8 +29,8 @@ diff 读 stdout 里的 `diff_path`（`contracts/audit/<task_id>.diff`，UTF-8 �
 
 # 1. 版本历史
 
+- 1.6.0（2026-11-24）：未入库但文件在的整文件进 diff。暂留重合仍审，不写成不是本单。
 - 1.5.0（2026-11-23）：旧逻辑按语义合并，单独最多 2 条。先读差异块。`ready` 只表示报告可以处理。
 - 1.4.0（2026-11-23）：diff 导出为 UTF-8 统一 diff。导出为空则不开审。
 - 1.3.0（2026-11-20）：事实按六个方向归类。根因可沿数据流往上游追一跳。范围外最多 1 条。
 - 1.2.0（2026-11-20）：校验失败后用 audit-cancel 丢掉 running 报告，不必 idle。
-- 1.1.0（2026-11-20）：ready 报告用 audit-reopen 再审。跳过的文件要列出。diff 和提交说明都走 UTF-8。

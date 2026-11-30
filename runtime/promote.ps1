@@ -1,5 +1,5 @@
-# Non-entry. Invoked by etctl.ps1 promote. Live card must be idle. Gates on active commit_plan only; held_commit_plan does not block. No SVN.
-param([Parameter(Mandatory = $true)][string]$TaskId)
+﻿# Non-entry. Invoked by etctl.ps1 promote. Live card must be idle. Gates on active commit_plan only; held_commit_plan does not block. No SVN.
+param([string]$TaskId, [string]$ParkedBy)
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
 $WorkspaceRoot = Split-Path -Parent $RuntimeRoot
@@ -52,6 +52,49 @@ function Set-MdField([string]$Text, [string]$Name, [string]$Value) {
     return ($lines -join $nl)
 }
 
+if ($ParkedBy -and ([string]::IsNullOrWhiteSpace($TaskId) -or $TaskId -eq 'none')) {
+    # 收口已把 resume_task_id 从活卡抹掉。活动槽清空后只认 parked_by，避免另开窗口手提。
+    $hits = New-Object System.Collections.Generic.List[string]
+    $dir = Join-Path $WorkspaceRoot 'contracts\candidates'
+    if (Test-Path -LiteralPath $dir) {
+        Get-ChildItem -LiteralPath $dir -Filter '*.json' -File | ForEach-Object {
+            try {
+                $obj = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+                $by = ''
+                if ($obj.PSObject.Properties.Name -contains 'parked_by') { $by = [string]$obj.parked_by }
+                $parked = ($obj.PSObject.Properties.Name -contains 'parked') -and [bool]$obj.parked
+                if ($parked -and $by -eq $ParkedBy) { $hits.Add([string]$obj.task_id) }
+            } catch { }
+        }
+    }
+    if ($hits.Count -eq 0) {
+        [ordered]@{ ok = $true; promoted = $false } | ConvertTo-Json -Compress:$false
+        exit 0
+    }
+    if ($hits.Count -gt 1) { Write-PromoteError 'more than one parked card' }
+    $TaskId = $hits[0]
+}
+function Remove-HeldOwned([object]$Cand) {
+    # 被插的卡提回来，它的 write_paths 不再算别人的暂留。目录项不拆。
+    $writes = @()
+    if ($Cand.PSObject.Properties.Name -contains 'write_paths' -and $null -ne $Cand.write_paths) { $writes = @($Cand.write_paths) }
+    if ($writes.Count -eq 0) { return }
+    $tid = 'trunk'; if ($Cand.target_id) { $tid = [string]$Cand.target_id }
+    $tp = Join-Path $WorkspaceRoot ('targets/' + $tid + '.json')
+    if (-not (Test-Path -LiteralPath $tp)) { return }
+    $ws = [string](Get-Content -LiteralPath $tp -Raw -Encoding UTF8 | ConvertFrom-Json).workspace_path
+    if (-not $ws) { return }
+    $env:ET81_HELD_WS = $ws
+    $env:ET81_HELD_PATHS = (($writes | ForEach-Object { [string]$_ }) -join '|')
+    try {
+        & py -3 -c "import os,sys; sys.path.insert(0, sys.argv[1]); import held_paths; held_paths.strike({'workspace_path': os.environ.get('ET81_HELD_WS',''), 'paths': [p for p in os.environ.get('ET81_HELD_PATHS','').split('|') if p]})" $RuntimeRoot
+        if ($LASTEXITCODE -ne 0) { Write-PromoteError 'held strike failed' }
+    } finally {
+        Remove-Item Env:ET81_HELD_WS -ErrorAction SilentlyContinue
+        Remove-Item Env:ET81_HELD_PATHS -ErrorAction SilentlyContinue
+    }
+}
+
 if ([string]::IsNullOrWhiteSpace($TaskId) -or $TaskId -eq 'none') { Write-PromoteError 'task_id required' }
 $candPath = Join-Path $WorkspaceRoot ('contracts/candidates/' + $TaskId + '.json')
 if (-not (Test-Path -LiteralPath $candPath)) { Write-PromoteError ('missing candidates/' + $TaskId + '.json') }
@@ -91,6 +134,7 @@ if (Test-Path -LiteralPath $planPath) {
         Write-Utf8 $planPath "{`n  `"task_id`": `"none`",`n  `"summary`": `"`",`n  `"units`": []`n}`n"
     }
 }
+Remove-HeldOwned $cand
 $scopeOut = [ordered]@{}
 foreach ($p in $cand.PSObject.Properties) {
     if (@('goal', 'parked', 'parked_by', 'parent_task_id') -contains $p.Name) { continue }

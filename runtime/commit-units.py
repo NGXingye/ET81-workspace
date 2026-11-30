@@ -8,7 +8,6 @@ import sys
 import tempfile
 from pathlib import Path
 import held_paths
-
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "contracts" / "commit_plan.json"
 TEMPLATE = ROOT / "contracts" / "_template_commit_plan.json"
@@ -17,10 +16,8 @@ def load_plan(path):
     if not path.is_file():
         raise SystemExit("missing " + str(path))
     return json.loads(path.read_text(encoding="utf-8"))
-
 def save_plan(path, plan):
     path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
 def check_plan(plan):
     units = plan.get("units") or []
     if not plan.get("task_id") or not str(plan.get("summary") or "").strip():
@@ -62,13 +59,18 @@ def confirm_overlap(unit, extract, dry, live):
     except EOFError:
         return False
     return answer == "y"
-
 def strike_after(unit, dry, live):
     if dry or not live:
         return
     for note in held_paths.strike(unit):
         print("模块仍按目录暂留，请把剩余文件改成列表：" + note)
-
+def resume_parked(plan):
+    # 未交笔还在时不提回。全部提交后只认 parked_by 是这一单的候选。
+    units = plan.get("units") or []
+    task = str(plan.get("task_id") or "")
+    pending = [item for item in units if item.get("status") != "committed"]
+    if units and task and task != "none" and not pending:
+        subprocess.run(["powershell", "-NoProfile", "-File", str(ROOT / "runtime" / "promote.ps1"), "-ParkedBy", task])
 def message_of(plan, unit):
     hook = str(unit.get("hook_task") or "").strip()
     if not hook.isdigit():
@@ -209,8 +211,7 @@ def run_menu(path, dry, live, extract):
         if dry:
             input("未提交，回车继续")
             continue
-        save_plan(path, plan)
-        strike_after(unit, dry, live)
+        save_plan(path, plan); strike_after(unit, dry, live); resume_parked(plan)
 
 def main():
     parser = argparse.ArgumentParser(description="commit one plan unit")
@@ -236,8 +237,7 @@ def main():
         commit_unit(plan, unit, dry)
         if dry:
             return
-        save_plan(path, plan)
-        strike_after(unit, dry, live)
+        save_plan(path, plan); strike_after(unit, dry, live); resume_parked(plan)
         return
     if args.dry_run and not sys.stdin.isatty():
         plan = load_plan(path)

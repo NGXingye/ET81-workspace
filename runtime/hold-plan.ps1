@@ -1,4 +1,4 @@
-# Non-entry. Invoked by etctl.ps1 hold-plan / restore-plan. No SVN.
+﻿# Non-entry. Invoked by etctl.ps1 hold-plan / restore-plan. No SVN.
 # hold merges pending units into the same module id and keeps its blocker. restore does not rebuild a commit plan.
 param(
     [Parameter(Mandatory = $true)]
@@ -238,4 +238,6 @@ foreach ($ws in @($groups.Keys)) {
 Write-Utf8 $heldPath (Format-Held $modules)
 Write-Utf8 $activePath (Format-EmptyPlan)
 [ordered]@{ ok = $true; action = 'hold'; source_task = $taskId; modules = @($ids) } | ConvertTo-Json -Compress:$false
-exit 0
+# 活动槽已经清空。这时才提回 parked_by 指向这一单的候选。
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'promote.ps1') -ParkedBy $taskId
+exit $LASTEXITCODE

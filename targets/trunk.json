@@ -5,9 +5,6 @@
   "vcs": "svn",
   "editor": "unity",
   "local_only": [
-    "Unity/Assets/Scripts/Editor/SkillHitboxDebugDraw.cs",
-    "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/BuffSensorSystem.HitboxDebug.cs",
-    "Unity/Assets/Scripts/HotfixView/Client/Module/GM/GM_Command_SkillHitbox.cs",
     "Unity/Assets/Scripts/HotfixView/Client/Module/GM/GM_Command_CastTimelineTrace.cs",
     "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/CastTimelineDebug.cs"
   ],

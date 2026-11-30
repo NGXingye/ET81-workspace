@@ -154,6 +154,16 @@ Write-Utf8 $cursorPath $cursorText
 Write-Utf8 $scopePath $scopeJson
 Update-CandidateIndex $WorkspaceRoot $stamp
 Limit-TaskOutcomes $WorkspaceRoot @($resume)
+$planPath = Join-Path $WorkspaceRoot 'contracts/commit_plan.json'
+if (Test-Path -LiteralPath $planPath) {
+    $plan = Get-Content -LiteralPath $planPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $units = @(); if ($plan.PSObject.Properties.Name -contains 'units' -and $null -ne $plan.units) { $units = @($plan.units) }
+    $pending = @($units | Where-Object { $_ -and [string]$_.status -ne 'committed' })
+    # 未交笔还要等提交。没有未交笔就收成空，避免下一张卡手删活动槽。
+    if ($pending.Count -eq 0 -and [string]$plan.task_id -and [string]$plan.task_id -ne 'none') {
+        Write-Utf8 $planPath "{`n  `"task_id`": `"none`",`n  `"summary`": `"`",`n  `"units`": []`n}`n"
+    }
+}
 
 $payload = [ordered]@{ ok = $true; already_idle = $false }
 if ($resume) { $payload['resume_task_id'] = $resume }

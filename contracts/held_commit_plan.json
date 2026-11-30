@@ -10,30 +10,6 @@
       "intent": "只转轨迹时按本地白名单读弹道，不走共享字典",
       "blocker": "LocalBallisticWhitelist 在 svn ignore 的 SkillSyncHeadless.cs。单独提交 ConfigWriter 会让别人编不过。",
       "source_task": "t067"
-    },
-    {
-      "id": "trunk-unrelated-local",
-      "target_id": "trunk",
-      "workspace_path": "C:\\myProject\\trunk",
-      "paths": [
-        "Unity/Assets/Scripts/Editor/BehaviorTreeEditor/NodeView.ParamBindingPort.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/AI_MonsterAttackHandler.cs",
-        "Unity/Assets/Scripts/Hotfix/Share/Module/AI/BehaviorTree/Authoring/NPBehaveTreeBuilder.cs",
-        "Unity/Assets/Scripts/Hotfix/Share/Module/AI/BehaviorTree/HLSBehaviorTreeRegistry.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/AnimatorComponentSystem.LegacyMove.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/AnimatorComponentSystem.Locomotion.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Authoring/NPAuthoringCapabilityAnalyzer.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Authoring/NpbConfigValueAccess.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Authoring/NpbValueProvider.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/ETBehaviorNodes.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/ETCombatMove.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/NPBPhaseGate.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/AI/BehaviorTree/Nodes/NPBServerTime.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Module/Unit/NpbTargetFinderServerRegister.cs"
-      ],
-      "intent": "工作副本里已有的行为树、动画和怪物攻击改动",
-      "blocker": "与 t079 爬塔红点不是同一件事。符号名撞上了检查，不能跟入口红点一起提交。",
-      "source_task": "t079"
     }
   ]
 }

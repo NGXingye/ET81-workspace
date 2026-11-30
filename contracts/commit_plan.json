@@ -1,47 +1,5 @@
 {
-  "task_id": "t079",
-  "summary": "爬塔入口红点按当前可挑战关卡份数、新层和次日 6 点判断亮灭，加两条体力 GM测试。",
-  "units": [
-    {
-      "id": "u1",
-      "title": "入口红点与体力 GM",
-      "hook_task": "128",
-      "workspace_path": "C:\\myProject\\trunk",
-      "paths": [
-        "Unity/Assets/Scripts/HotfixView/Client/RedDot/TowerUnlockRedDotHelper.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerViewComponentSystem.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMClimbingTower.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMClimbingTowerHandler.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMClimbingTower.cs"
-      ],
-      "status": "committed",
-      "committed_rev": "9741"
-    }
-  ],
-  "omitted": [
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/Client/Config/MonsterScalingLevelConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    },
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/Client/Config/MonsterSkillConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    },
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/ClientServer/Config/MonsterScalingLevelConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    },
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/ClientServer/Config/MonsterSkillConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    },
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/Server/Config/MonsterScalingLevelConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    },
-    {
-      "path": "Unity/Assets/Scripts/Model/Generate/Server/Config/MonsterSkillConfig.cs",
-      "note": "生成代码，且和本单新增符号没有交集"
-    }
-  ]
+  "task_id": "none",
+  "summary": "",
+  "units": []
 }

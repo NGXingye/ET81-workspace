@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-13 20:52 UTC+8
-> 版本号：1.26.0
+> 最新修改时间：2026-11-28 14:40 UTC+8
+> 版本号：1.33.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中 SkillSync / 转化 / 提交原料或配置时读取）
 
@@ -15,18 +15,23 @@
 
 SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collider；发射点上有弹道 Key 时再加 globalconfig 索引那一行和对应轨迹）→ 转化到本地 → 白名单 `File.Copy` 进 trunk Config → 提交配置 → 自动对齐 ConfigET。转技能树不调用 `SpellConversionEngine.Convert`，只在本地写行为树并填 ID。转包围盒仍调用共享的 SpellShape / SpellUnit 写法。共享窗口 `TimelineToSpellConverterV2` 仍走完整 Convert。
 
-- 调度：有开着窗口的 Bridge 就写 `job.json`，由 Headless Tick 自动 `RunJob` 并回写 `result.json`；没有才用 `-batchmode -executeMethod SkillSyncHeadless.RunJob`（只剩过期 UnityLockfile 视为没开）。「取消等待」杀该进程。
+- 调度：有开着窗口的 Bridge 就写 `job.json`，由该窗口 `EditorApplication.update` 上的 Tick 调 `RunJob`、回写 `result.json`。窗口还在不等于 Tick 在跑：任务还在时定时器只踢循环，技能编辑器再发空消息叫醒，不把窗口调到前台。没有活窗口才用 `-batchmode -executeMethod SkillSyncHeadless.RunJob`（只剩过期 UnityLockfile 视为没开）。「取消等待」只杀冷启动的那个进程。
 - 关键入口：`SkillSync/`（Paths、Orchestrator、TimelineWrite）、`SkillPipelineWindow.cs`（只画输出行）、Bridge `SkillSyncHeadless.cs`、`SpellConversion/SpellConversionEngine*.cs`。
-- Bridge 本地转化巨石已拆 partial（均在 `targets/BridgeEditor.json` `local_only`，须 `etctl sync-ignores`）：
+- Bridge 本地转化巨石已拆 partial。下表都在 `targets/BridgeEditor.json` `local_only`：
   | 文件 | 职责 |
   |---|---|
   | `SkillPipelineBridge.cs` | 编排入口、共享状态、菜单 |
-  | `SkillPipelineBridgeAuthor.cs` | 作者文件/发射点读入 |
-  | `SkillPipelineBridgeShots.cs` | 出手/MissingShot 与树片段 |
-  | `SkillPipelineBridgePhase.cs` | 是阶段 → Stages 写出 |
-  | `SkillPipelineBridgeBoxes.cs` | 转包围盒 Shape+Unit 双写、无碰撞清 Trigger/Box；空小件槽写成 None；动态形状按黄帧窗口对齐条数，关键帧保持挂点局部偏移；全帧相同或已是一帧则时长 1、帧率 30 |
-  | `SkillPipelineBridgeLaunch.cs` | 发射/轨迹相关写出；只转轨迹在共享重采样之后写攻击时长和水平距离 |
-  | `SkillPipelineCollisionBuff.cs` | 碰撞 Buff 命中汇总；伤害 Buff 的挂点只留黄帧窗口，时长是这段帧数/30 秒；`AppendHits`/`Success` 看 `HasHardError`，`Errors` 里「提示：」不算硬失败 |
+  | `SkillPipelineBridgeAuthor.cs` | 作者 JSON 读入和 ShotsFromAuthor。不写主树，不暂存旧 SpellUnit |
+  | `SkillPipelineBridgeAuthorLanding.cs` | 跨技能落点：先别的技能缓存，再作者文件 |
+  | `SkillPipelineBridgeSkillTrees.cs` | 主技能、随机、分段树写出 |
+  | `SkillPipelineBridgeAssetHold.cs` | 旧 SpellUnit 暂存、恢复和冲突记录 |
+  | `SkillPipelineBridgeShots.cs` | 发射描述、齐射分组和骨架补全。Buff 号不在这里 |
+  | `SkillPipelineBridgeBuffAssets.cs` | Buff 号、hit-fx 让号、查找和旧产物清理 |
+  | `SkillPipelineBridgePhase.cs` | 普通和阶段单位节点。事件挂接不在这里 |
+  | `SkillPipelineBridgeEvents.cs` | 事件定义、Key 解析、轨完和碰撞挂接 |
+  | `SkillPipelineBridgeBoxes.cs` | 转包围盒 Shape+Unit 双写。这次没写碰撞且已有 PhysicsShape 则跳过；还没有形状才清 Trigger/Box。空小件槽写成 None；动态形状按黄帧窗口对齐条数，关键帧保持挂点局部偏移；全帧相同或已是一帧则时长 1、帧率 30 |
+  | `SkillPipelineBridgeLaunch.cs` | 发射表采样、窗口裁剪和挂点换算；只转轨迹在共享重采样之后写攻击时长和水平距离。不装配阶段单位 |
+  | `SkillPipelineCollisionBuff.cs` | 形状伤害和碰撞 Buff。事件绑定不在这里。伤害 Buff 的挂点只留黄帧窗口；Buff 时长是持续时间取整毫秒，碰撞时长是黄帧。没黄帧不拿持续时间顶。`AppendHits`/`Success` 看 `HasHardError`，`Errors` 里「提示：」不算硬失败 |
   | `SkillPipelineShapeSign.cs` | 把形状位置 Y 乘回正，再调用 Boxes 的挂点局部烘焙 |
 
 - 输出按钮：导出碰撞体、构建源数据、预检叠入在同一行（导出在最左，未验证）。下面是转包围盒、转技能树、转轨迹、取消等待、全量转技能树。主页没有调整 Timeline。提交配置仍在预检之后。只转轨迹先由共享引擎重采样并落盘 BallisticCopy。登记弹道时不走共享字典：这次转化按列表当前格建下标，读的时候再取那一格，结束就丢。别的转化模式仍走原来的字典。不改共享 GlobalConfig。飞行时间写入 `Copy.Time`、水平距离写入 `Copy.Distance` 由 `SkillPipelineBridgeLaunch` 在其后完成。`animDistance` 已删除，采样不再写它，也不再按它跳过。共享引擎整次转化仍用 Time×速度写 Distance，只转轨迹再覆盖这两项。
@@ -47,9 +52,10 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - 「全量转技能树」不再拉取共享 SpellConversion。勾选后只处理当前技能号：已入库目录先 svn revert -R，再删其中文件，目录留下；未入库目录直接删，然后转。转化前不提交。未勾选不回退、不清空。转包围盒不因勾选清空目录（用户核对）。
 - 改或建弹道 Key 前先 `svn update` SkillEditor 的 globalconfig.asset，只改索引那一行，由预检同笔提交；转行为树前在 EditorAssetsComm 拉同一份。预检看发射点上有没有弹道 Key，不看主页是不是弹道类型。有 Key 就提交对应轨迹和索引并拉到中转；启用随机弹道时，这只怪物磁盘上的 Key 一并提交。没有 Key 不提交这两处。
 - 只转轨迹不要用 `ballisticConfigs.tryGetValue` 判断 Key 在不在。字典会留下空引用或另一份弹道，索引里已有的 Key 会被报成没有。按 `items` 当前格建下标，读的时候再取 Value，结束就丢。别的模式仍走原来的字典。不改共享 `GlobalConfig.cs`。（白名单尚未在转化里核对）
-- 发射物行为不再写成命中加 Buff。事件条绑了有 Buff 号的事件 Key 时，逻辑单位的等待轨迹走完挂在 OnEachLaunchChildren，阶段仍挂在阶段单位的 Children。载体无不写服务器 Id，预制体只进这发的客户端树。（事件条界面用户已核对；转出的树未验证）
+- 发射物行为不再写成命中加 Buff。事件槽各写各的。碰撞触发有服务器号时，一条槽一个 SpellHitActionAddBuff：触碰角色用 BuffId_1 和 BuffId_3，触碰环境用 BuffId_2 和 BuffId_4，事件形状不写这条命中。是事件不从 BodyOn 另开 hit fx。引用同一 Key 的槽全是触碰环境时，事件 Buff 描述是事件环境，客户端用 BTCreateEffectOnPos；全是触碰角色时描述是事件角色，客户端用绑 HitPoint 的 BTCreateBuffEffect；含事件形状或两种触碰混用时描述保持事件形状（用户核对）。形状挂 BTCastShape，单位挂创建单位或阶段接入碰撞。轨迹走完有服务器号时，只在有轨迹的单位和阶段上等待，形状不写等待。载体无时服务器不写等待也不写效果；轨迹走完挂在这发已有的客户端树上，等到轨迹结束再播；碰撞触发复用只含客户端效果的 Buff，角色绑受击点，地面用位置，同一预制体同一目标不重复开号。（界面和 2000206 的转出已核对）
 - 顺序固定：原料 → 转化 → 配置 → 对齐 ConfigET。转化必须在预检成功之后；原料仍有 diff 时配置钮禁用；ConfigET 只在配置提交成功后对齐，不与 trunk 同批提交。
 - 预检会对磁盘已删的旧变体做 `svn delete`；Headless 只按精确后缀导入 `skill_{id}` 与 `skill_{id}_N`，避免长 ID 前缀误伤。
+- 开着的 Bridge 后台不一定在跑 update。任务还在时，Bridge 用定时器踢循环，转换仍只从 Tick 进 `RunJob`。技能编辑器对那个窗口发空消息叫醒，不把它调到前台。活窗口满 600 秒仍听结果，提示点一下那个窗口或取消等待，不说开了两个。冷启动超时才停 batch，并保留勿开两个。取消等待才删 `job.json`。（t082，用户核对）
 - 本地专用以 `targets/SkillEditor.json`、`targets/BridgeEditor.json` 的 `local_only` 为准；`etctl sync-ignores` 把名字同步进本机 svn global-ignores（TortoiseSVN 同读），机检对不上会警告。新加本地工具文件：同单补进对应 `local_only`，再跑 `etctl sync-ignores`；`svn status --no-ignore` 显示 `I` 才算生效。`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。
 - 同步任务不改共享窗口 `TimelineToSpellConverterV2.cs`（Bridge）、`SkillEditor2.cs` 与旧弹道窗 `BallisticPathEditorWindow.cs`。
 - 转化不切到 Bridge 点确定，不开 SkillSyncJobWindow；引擎不能拷进 SkillEditor（SkillEditor 没有 SpellConfig）。
@@ -60,11 +66,12 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - 没有发射特效的逻辑形状是合法数据，不要因空名字停转换。包围盒用作者形状号写成 `{编号}_vfxmodel_c_melee_{编号}`；未填形状号才跳过。空名不再写成 `skill_{技能号}_damage`。是事件且载体是形状、要碰撞的阶段，同样按形状号写。盘上已有的 skill_damage 文件先留着。空发射物的形状 Buff 不写客户端 BTCreateBuffEffect，服务器碰撞保留。名字不是四段 `vfxmodel_c_melee_正整数` 时，客户端特效用真实预制体名。另加的表现发射物仍写客户端。单位行不改名。
 - 资源对照只列 trunk Buff 已引用的 `spellShapesId`。转包围盒新开的形状号不会出现；被引用的旧号在 trunk 没有文件就显示「缺失」。新号要等转技能树按特效名回填后才进对照。
 - 转技能树按挂点名对发射采样。SkillEditor 多出的 23、24、25 先写成 vfxpoint、vfxpoint3、impactpoint4。对不上时提示这个名字，并要求先导出发射表，不报枚举数字。
+- 转包围盒写入的挂点是页面这一发，不是 Timeline 片段上留下的 launchpoint。载体无的事件没有发射挂点，不拿 None 去对发射表，也不抢走同一时刻的逻辑片段。（t082，用户核对）
 - Damage 与碰撞按挂点名配对：本地转包围盒从一份 `skill_{id}_colliderdata` 取出该挂点的 collisionData 行，再交给共享形状写法。共享写法会把传入资产的每一行写进同一个形状，不能把整份多挂点资产直接交进去。共享 SpellConversion 不改。是逻辑的单位和要碰撞的阶段单位不走这份挂点行，按发射槽上的盒子写 SpellUnit。
 - 写不写服务器碰撞看带逻辑的形状有没有黄帧。复用点自己没记黄帧时，借用同名最早一发；完全没打帧不写服务器碰撞。挂点不同各写一个 Buff，同名共用形状号，不按盒子再拆号。（未验证）
-- SpellShape 的 prefab 名称是特效名。转包围盒靠它找回已有形状，特效名映射也读它。不要改成技能名。描述是另一个字段，只在资源里辨认技能，标 `JsonIgnore`，打 `SpellShapesConfigCategory.bytes` 不写。本地转包围盒把本轮 SpellUnit 和 SpellShape 的描述写成技能号加作者 `SkillName`（t063，用户核对）。
+- SpellShape 的 prefab 名称是特效名。转包围盒靠它找回已有形状，特效名映射也读它。不要改成技能名。描述是另一个字段，只在资源里辨认技能，标 `JsonIgnore`，打 `SpellShapesConfigCategory.bytes` 不写。本地转包围盒把本轮 SpellUnit 和 SpellShape 的描述写成角色下拉名；下拉名为空才退回技能号加作者 `SkillName`。文件名末段已是形状号时沿用该 SpellShapes，不因不是四段 melee 名而跳过（用户核对）。
 - 逻辑形状和事件形状不要写成同一个标题。逻辑形状的描述是挂点伤害，Buff 加在该段施法者时间轴上，位移抄这一段的挂点。事件形状的描述才是「事件形状」，Buff 加在发射物上，停在当时坐标，不抄施法者挂点曲线。转技能树不写 SpellShape 文件；盒子要等转包围盒按挂点对上碰撞行。逻辑形状的形状号按四段 `vfxmodel_c_melee` 名或作者形状号填。2000207 第 3 段勾了是逻辑，转出的 Buff 标题仍是事件形状，对照格里 SpellShape 为空（用户所见；按新边界改写尚未验证）。
-- 逻辑形状的 Buff 时长和 BTCastShape 持续都写成黄帧窗口帧数 / 30 的毫秒。窗口帧数是首尾按 30 帧率盖住的帧数，首尾都算。父 Buff 里的等待不推进这个传感器，时钟从创建形状起算。没重转的旧节点仍可能只剩几十毫秒，盒子一闪就没（t043，用户核对）。转树把间隔写成 100。attackType 为 2（持续喷射）或 4（近战持续攻击）时，触发次数上限是这段毫秒除以 100 再加 1；其余类型为 1。攻击距离和元素只在技能面显示。
+- 逻辑形状的 Buff 时长用这一发的持续时间，毫秒取整。`BTCastShape` 的持续时长只用黄帧窗口：首尾按 30 帧率盖住的帧数，首尾都算，再换成毫秒。标记重复形状号时碰撞窗口仍用这段黄帧，不拉到绿色持续时间。父 Buff 里的等待不推进这个传感器，时钟从创建形状起算。盒子一闪就没时先看这个碰撞毫秒（t043，用户核对）。转树把间隔写成 100。attackType 为 2 或 4 时，触发次数上限是这段碰撞毫秒除以 100 再加 1；其余类型为 1。攻击距离和元素只在技能面显示。Buff 时长按持续时间取整毫秒，不按黄帧首尾帧数再换一次（用户核对）。
 - attackType 为 2 时，运行时仍用技能表的攻击时长和攻击频率盖掉节点上的持续时长、间隔和次数上限。类型 4 读节点上的次数。节点上的数不是类型 2 进游戏后的结算值（未验证）。
 - 本地写出的命中动作触发层级遮罩必须是全部层级。Bridge 旧类型没有该字段时存盘缺项，trunk 加载会跳过字段初始化，值变成 0，任何层都不触发，盒子碰上角色也不加受击 Buff。伤害的目标过滤写敌对（0 则谁都不打），伤害标识写普通。没有地面特效时不要把角色受击 Buff 填进地面槽。遮罩从 0 改成全部层级后受击特效会出现；转化器自己写出 All 这一步（未验证）。
 - 形状小件槽必须是字符串 None，空字符串对不上怪物发射表：三个匹配分支都进不去，Positions 留空，传感器不结算。GM 调试画的是形状关键帧，不走这套匹配，所以盒子在动、碰上没伤害。要写在交给共享形状写法之前的碰撞行上；写完再改已加载的资产，保存的仍是改之前那份。挂点名 Root 仍写成 None。
@@ -80,6 +87,7 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - BTCreateBuffEffect 按特效名加载预制体。名字必须是资源预制体名，转树时写入，打开节点不改这个字符串。SpellUnit 配置名是 `{编号}_{预制体}`，里面含着预制体名。检查器若按名字片段取第一份资源，会先绑到这份配置或同名材质，点选后把配置名存回去。`OdinUnityObject` 只接受名字完全相同的预制体做预览；点到配置或材质不改 Name，点到预制体才写入预制体名。这是 trunk 已纳入版本的共享脚本，提交，不进 `local_only`。
 - 已知局限（不改代码，转完人工处理）：等待层 Buff Duration 写的是 Timeline 最晚 clip.end，应改为 `1000 × 挂点总帧 / 采样帧率`。贴枪口不再靠把 `animDistance` 置 0，该字段已删。见 `ballistic.md`。
 - Bridge `Assets/Plugins` 的 `Share.SourceGenerator.dll`、`Share.Analyzer.dll`、`Jolt.SourceGenerator.dll` 是 Bridge 仓库自己的副本，不是 trunk 外链。trunk 换过这三份后，对 Bridge 做 `svn update` 不会带上。生成器 CS8790 或生成代码找不到类型时，对一下两边文件大小和 Last Changed Rev。脚本外链已经新、插件 DLL 仍旧，会和已删除的字段对不上。
+- Bridge 的 ScriptsET 是 trunk 脚本外链。缺类型、缺成员、partial 没有实现时，先不要当缺程序集。定义常在另一份更旧的工作副本里，把那份对齐到 trunk 同路径工作副本的修订。优先这几处：`EditorCustomPackages/CustomPackages`（Bridge 的 manifest 用 `file:../../EditorCustomPackages/CustomPackages/`，trunk 用 `Unity/CustomPackages`，同一仓库；对过的包是 `com.game.render-pbr`、`com.unity.render-pipelines.universal@14.0.11`、`com.tuyoogame.yooasset@2.1.1`）；`BridgeEditor/Assets/3party`（EditorAssetsComm，trunk 是 `Unity/Assets/3party`）；生成器 DLL 按上一条和 trunk `Unity/Assets/Plugins` 对文件，脚本 update 带不上。（用户核对 Bridge 编译通过）
 - Timeline 目录是 svn external（EditorAssetsComm 的 timeline 映到 SkillEditor `Assets/Resources/timeline`），改 playable 要在该层提交；根目录提交默认不带它。
 
 # 3. 怎么验证
