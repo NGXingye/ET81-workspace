@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-09 14:25 UTC+8
-> 版本号：1.18.0
+> 最新修改时间：2026-11-30 11:30 UTC+8
+> 版本号：1.19.0
 > 文档状态：生效
 > 读取等级：L1（改 workspace 运行时或 trunk C# 前必读）
 
@@ -75,9 +75,9 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 - 先改索引再加文件。写法见 [`runtime_code.md`](./runtime_code.md)。默认不得改 trunk C#、不得读 trunk Markdown、不得 `revert`/`commit`/`cleanup`。
 - C# 命名/重构/行数门禁：推迟，不在本文件展开。
 
-# 5. 本地工具代码
+# 5. 脚本结构
 
-本地工具代码（SkillPipeline、SkillSync、Bridge 本地编辑器工具）的拆 / 合 / 不动、注释与文件职责表见 [`../standards/code_structure.md`](../standards/code_structure.md)。本地专用文件以目标 `targets/<id>.json` 的 `local_only` 为准，`etctl sync-ignores` 同步进本机 svn 忽略（见 [`../standards/skill_sync.md`](../standards/skill_sync.md)）；`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。
+trunk 与本地控制工程的拆 / 合 / 不动、注释与文件职责表见 [`../standards/code_structure.md`](../standards/code_structure.md)。不提交的路径以该目标 `targets/<id>.json` 的 `local_only` 为准，`etctl sync-ignores` 同步进 svn 忽略；`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。
 
 # 6. 违规处置
 
@@ -94,4 +94,5 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 
 # 7. 版本历史
 
+- 1.19.0（2026-11-30）：脚本结构覆盖 trunk 与本地控制工程，不写业务名。
 - 1.18.0（2026-11-30）：干净基线。不保留此前记录。
