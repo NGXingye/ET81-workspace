@@ -73,12 +73,12 @@ def resume_parked(plan):
         subprocess.run(["powershell", "-NoProfile", "-File", str(ROOT / "runtime" / "promote.ps1"), "-ParkedBy", task])
 def message_of(plan, unit):
     hook = str(unit.get("hook_task") or "").strip()
+    body = str(plan["summary"]).strip() + "；" + str(unit["title"]).strip()
+    if not hook:
+        return body
     if not hook.isdigit():
         raise SystemExit(unit["id"] + " hook_task must be digits")
-    summary = str(plan["summary"]).strip()
-    title = str(unit["title"]).strip()
-    return "task:" + hook + " " + summary + "；" + title
-
+    return "task:" + hook + " " + body
 def run_svn(root, args):
     done = subprocess.run(["svn", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode != 0:
