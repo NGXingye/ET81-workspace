@@ -91,8 +91,13 @@ if ($scope.PSObject.Properties.Name -contains 'plan' -and $null -ne $scope.plan)
 if ($planN -eq 0) { Write-BeginError 'plan empty; discovery must write change steps' }
 $tid = [string]$scope.target_id
 if (-not $tid -or $tid -eq 'none') { Write-BeginError 'target_id required' }
-if (-not (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ('targets/' + $tid + '.json')))) {
+$targetPath = Join-Path $WorkspaceRoot ('targets/' + $tid + '.json')
+if (-not (Test-Path -LiteralPath $targetPath)) {
     Write-BeginError ('missing targets/' + $tid + '.json')
+}
+$targetObj = Get-Content -LiteralPath $targetPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ([string]::IsNullOrWhiteSpace([string]$targetObj.workspace_path)) {
+    Write-BeginError ('targets/' + $tid + '.json workspace_path empty')
 }
 
 $round = 1
