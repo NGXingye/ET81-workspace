@@ -1,0 +1,24 @@
+{
+  "target_id": "trunk",
+  "display_name": "trunk",
+  "workspace_path": "",
+  "vcs": "svn",
+  "editor": "unity",
+  "local_only": [],
+  "forbidden": [
+    "Unity/Library/",
+    "Unity/Assets/Res/",
+    "Unity/Assets/Plugins/YIUIFramework/",
+    "Unity/Bundles/",
+    "Bin/",
+    "obj/",
+    "*.log",
+    "Unity/Assets/Scripts/**/Generate/"
+  ],
+  "validation": {
+    "view": "unity_editor",
+    "share_server": "dotnet",
+    "batch_entry": "Unity/scripts/unity.ps1"
+  },
+  "hook_tasks": []
+}

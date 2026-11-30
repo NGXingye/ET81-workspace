@@ -1,0 +1,11 @@
+{
+  "target_id": "ActionEditor",
+  "display_name": "ActionEditor",
+  "workspace_path": "",
+  "vcs": "svn",
+  "editor": "unity",
+  "forbidden": ["Library/", "Logs/", "Temp/"],
+  "local_only": [],
+  "validation": {},
+  "hook_tasks": []
+}
