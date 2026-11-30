@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-28 16:25 UTC+8
-> 版本号：5.81.0
+> 最新修改时间：2026-11-30 11:30 UTC+8
+> 版本号：5.82.0
 > 文档状态：生效
 > 读取等级：L1（每轮 /implement 开头、报错或新需求出现时按关键词路由）
 
@@ -17,7 +17,7 @@
 - [`ballistic.md`](./ballistic.md) — 弹道全链：SkillEditor 弹道作者面、Copy 转换、trunk 飞行、弹体二阶段。关键词：弹道、BallisticConfig、BallisticCopy、OffsetPositions、Directional、D、攻击时长、animDistance、useAnimDistance、视觉贴附、拉扯、枪口表、LaunchPoint、诡弹、红点、出生点、定点延迟、轨迹进度、二阶段、寿命结束、BTDelaySpellUnitAtPos、2000175、2000010、海豹头球、转向速度、命中容器、根旋转曲线、进池朝向。
 - [`spell_unit_bt_phase.md`](./spell_unit_bt_phase.md) — 分阶段 Buff 单位的阶段管线与客户端 present。关键词：分阶段、阶段节点、BTCreatePhaseBuffUnit、接入骨骼、接入轨迹、接入碰撞、present、clientTempSpellUnit、预测弹、SpellUnitPhasePresent。
 - [`skill_spec.md`](./skill_spec.md) — 技能流水线方向卡（目标、不变原则、覆盖范围、补丁清单）。关键词：技能规格、规格、补丁清单、转化器、零手改、回归样本、手改出口。
-- [`code_structure.md`](./code_structure.md) — 本地工具代码（SkillPipeline、SkillSync、Bridge 本地编辑器工具）的结构：拆 / 合 / 不动信号、先挪后改、注释、文件职责表。关键词：拆文件、合文件、巨石、大文件、partial、先挪后改、头注释、文件职责表、本地工具代码、行数。
+- [`code_structure.md`](./code_structure.md) — trunk 与本地控制工程的拆 / 合 / 不动、先挪后改、注释。关键词：拆文件、合文件、巨石、大文件、partial、先挪后改、头注释、文件职责表、trunk、本地控制工程、行数。
 - [`monster_ai.md`](./monster_ai.md) — 怪物 AI、BuffVM 技能图、召唤/孵化/被动死亡、受击 Buff 四槽、怪物技能伤害与目标抗性。关键词：怪物、AI、NP树、NPBehave、老树、100002、current 为空、CharacterType、DetectionRange、ChaseRange、attack_range、min_attack_range、DistanceTrigger、MonsterSkillConfig、attack_distance、技能射程、base_damage、元素伤害、弹体均分、火抗、全抗、BuffVM、BTRepeat、OnExit、AlreadyRate、攻击圈、召唤、孵化、出生施法、70006_ai_pet、脱离母体、被动死亡、BindPoint、受击特效、落点特效、BTCreateEffectOnPos、SpellHitActionAddBuff、BuffId_2、2000182、100282、2000178、槽登记、Current、姿态锁、时长钉住、宠物回人、lockBlend、TurnToUnitId、isAiming、普通宠物、MoveCommitVelocity、FightState、toRun、priorState、怪物召唤物、巡逻、追击、Norm_To_A、阶段进化、设置阶段、npPhase、npCastInPlace、阶段已过秒数、召唤位已满、写布尔黑板、移除单位。
 - [`root_motion.md`](./root_motion.md) — 技能根运动门控与烘焙查找键、出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、IsRootMotion、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点、npOwned、观察样本、RootMotionObservation。
 - [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、TowerView、Item_Stage1、分页、楼梯背景、任务栏、已击杀、TowerWinView、离开倒计时、奖励 tip、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、RewardKind、首通奖励、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量、TryFill、入口红点、Key17、StaminaCost。
@@ -53,8 +53,8 @@
 
 # 4. 版本历史
 
+- 5.82.0（2026-11-30）：结构卡覆盖 trunk 与本地控制工程，不写业务名。
 - 5.81.0（2026-11-28）：NP 怪没有老追击循环时，施法者追击租约自己朝锁定目标写摇杆。
 - 5.80.0（2026-11-28）：事件目标增加事件形状。触碰环境的事件客户端用位置创建特效。包围盒描述写角色下拉名。阶段检查器不画可变。
 - 5.79.0（2026-11-27）：复用形状时查询点先按名单选该 Buff 的挂点。逻辑形状的 Buff 时长用持续时间，碰撞时长用黄帧。
 - 5.78.0（2026-11-27）：爬塔入口红点只在同一 Unit 上先见过再消失时忘掉该层。登录进度回到 0 不删已记住的层。
-- 5.77.0（2026-11-27）：阶段接入碰撞命中人或地面后停轨迹并 DelayDispose，不看模板触发类型和销毁层遮罩。宿主时长仍是权威，关键帧不加。

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-26 17:30 UTC+8
-> 版本号：1.25.0
+> 最新修改时间：2026-11-30 11:30 UTC+8
+> 版本号：1.26.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /implement 时由 Cursor 注入）
 
@@ -46,15 +46,15 @@ Trunk 上动手分析前先做廉价检查：对关键文件 `svn status` 加 `s
 `powershell -File runtime/etctl.ps1 begin-implement`。失败则停。只消费 stdout。
 
 - 首次（`implement_round` 为 1 且无 `verify_feedback`）：先查卡（见 §1），再按 `plan` 改 `write_paths`。只打开这些文件核对后改。禁止通读 `read_paths`、禁止重推改法、禁止把本单扩成 `plan` 未写的重构。文件与 plan 明显不符则停手。
-- 开工核对 `plan`：本地工具代码是否写了拆 / 合 / 不动及理由（信号见 [`code_structure.md`](../../standards/code_structure.md)，按需查卡）；技能流水线任务末行是否写了本次让 [`skill_spec.md`](../../standards/skill_spec.md) 前进哪一步、是否新增约定或补丁。缺了不拒绝、不为此改 `plan`，在开工回复里补一句判断；新增补丁由 `/harvest` 登记。
+- 开工核对 `plan`：trunk 或本地控制工程的脚本是否写了拆 / 合 / 不动及理由（信号见 [`code_structure.md`](../../standards/code_structure.md)，按需查卡）；技能流水线任务末行是否写了本次让 [`skill_spec.md`](../../standards/skill_spec.md) 前进哪一步、是否新增约定或补丁。缺了不拒绝、不为此改 `plan`，在开工回复里补一句判断；新增补丁由 `/harvest` 登记。
 - 测不过：保持 implement，追加 `verify_feedback`，`implement_round+1`；按 §1 的触发条件决定是否再查卡，再读 `read_paths` 并思考。可把与现有 `write_paths` 同目录或被其直接引用的文件追加进包。满 3 轮 `blocked`。审计返工不走这一轮，见 [`audit-apply.md`](./audit-apply.md)。
 
 按 §2 做 scoped `svn update`。本单改到的脚本，注释只按 AGENTS §3：用 Unity 类型名和 API 名写抽象的一条，不举例子，不照抄文件里已有注释。改完删掉复述、例子和含糊句。没碰到的旧注释不动。禁止读编辑器 md。`etctl check` 后请用户验证。不要自动 harvest，不要 `svn commit`。
 
 # 4. 版本历史
 
+- 1.26.0（2026-11-30）：拆合核对覆盖 trunk 与本地控制工程。
 - 1.25.0（2026-11-26）：注释按 AGENTS，用 Unity 类型名和 API 名，不照抄文件里的旧注释。
 - 1.24.0（2026-11-20）：审计返工不增加 `implement_round`。
 - 1.23.0（2026-11-12）：注释规范覆盖本单改到的脚本，不限于进 SVN 的。
 - 1.22.0（2026-11-12）：注释按 AGENTS 分要写、改写、不改；写完删复述。
-- 1.21.0（2026-11-12）：进 SVN 的注释只写关键的为什么；写完删掉复述代码的。
