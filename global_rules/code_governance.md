@@ -1,29 +1,30 @@
-> 最新修改时间：2026-11-30 11:30 UTC+8
-> 版本号：1.19.0
+> 最新修改时间：2026-11-30 12:13 UTC+8
+> 版本号：1.20.0
 > 文档状态：生效
-> 读取等级：L1（改 workspace 运行时或 trunk C# 前必读）
+> 读取等级：L1（改控制面运行时、trunk 或本地控制工程前必读）
 
 # 0. 职责定位
 
-本文件是代码读写的**全局门禁**。约束控制面运行时与 trunk C# 的读、写、SVN 更新/提交边界。
+本文件是代码读写的**全局门禁**。约束三棵树的读、写、版本更新与提交：控制面运行时、trunk、本地控制工程。
 
-不写 C# 命名、重构手法、业务文件行数；那些等第一个真实模块对着白名单源码再补。放置与验证见 [`../standards/framework.md`](../standards/framework.md)；路由见 [`../standards/_index.md`](../standards/_index.md)。
+拆合阈值不在本文件，见 [`../standards/code_structure.md`](../standards/code_structure.md)。放置与验证见 [`../standards/framework.md`](../standards/framework.md)；路由见 [`../standards/_index.md`](../standards/_index.md)。
 
-# 1. 两棵树与工作副本
+# 1. 三棵树与工作副本
 
 | 树 | 根 | 允许的代码 | 版本 |
 |---|---|---|---|
-| 控制面运行时 | `ET81-workspace/runtime/` | 已登记的 `.ps1`/`.py` 与 schema | Git |
-| 游戏源码 | `project_cursor.md` 的 `source_root` | 契约白名单内的 C# 等 | SVN |
+| 控制面运行时 | 本工作区 `runtime/` | 已登记的 `.ps1`/`.py` 与 schema | Git |
+| trunk | `targets/trunk.json` 的 `workspace_path` | 契约白名单内的 C# 等 | SVN |
+| 本地控制工程 | 其余 `targets/<id>.json` 的 `workspace_path` | 契约白名单内的 C# 等 | SVN |
 
-禁止混用：workspace 不复制 C#；trunk 不堆治理脚本；未登记脚本禁止存在。阶段、路径、证据只写 `contracts/current_scope.json` 与 `targets/*.json`，不写入游标键值。
+禁止混用：控制面不复制 C#；trunk 与本地控制工程不堆治理脚本；未登记脚本禁止存在。阶段、路径、证据只写 `contracts/current_scope.json` 与 `targets/*.json`，不写入游标键值。
 
 **默认** `source_root` 取当前目标 JSON 的 `workspace_path`，`source_root_mode` 为 `normal`，直接改这一份。空闲时 `source_root` 为 `none`。  
 **第二工作副本**（另检出的目录）仅当用户**明确要求**时启用：写入 `isolated_source_root`，并把 `source_root` 指过去，`source_root_mode` 为 `isolated`。用户未点名则不得自行 checkout 或切换。
 
 # 2. 读写真序
 
-写权限、svn 基准和提交笔数见 [`AGENTS.md`](../AGENTS.md)。开工步骤见 [`.cursor/commands/implement.md`](../.cursor/commands/implement.md)。本文件只写 trunk 与 runtime 的读写顺序。
+写权限、svn 基准和提交笔数见 [`AGENTS.md`](../AGENTS.md)。开工步骤见 [`.cursor/commands/implement.md`](../.cursor/commands/implement.md)。本文件写这三棵树的读写顺序。当前目标是 trunk 或本地控制工程时，§3 对这一棵生效。
 
 写之前：
 
@@ -40,7 +41,7 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 
 # 3. SVN 更新与授权提交
 
-他人可能每天提交。改 trunk 前必须把**本单允许写的路径**更新到最新，不要默认对整个 trunk 做一次全树 `svn update`（资源与 Library 体积大）。
+他人可能每天提交。改当前目标前必须把**本单允许写的路径**更新到最新，不要默认对整个目标做一次全树 `svn update`（资源与 Library 体积大）。
 
 | 步骤 | 规则 |
 |---|---|
@@ -72,12 +73,19 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 
 - 只允许 `runtime/` 下、且已写入 [`../runtime/_index.md`](../runtime/_index.md) 的脚本。
 - **未登记 = 禁止存在**（含根目录、`local/`、一次性 `fix.py`）。
-- 先改索引再加文件。写法见 [`runtime_code.md`](./runtime_code.md)。默认不得改 trunk C#、不得读 trunk Markdown、不得 `revert`/`commit`/`cleanup`。
-- C# 命名/重构/行数门禁：推迟，不在本文件展开。
+- 先改索引再加文件。写法见 [`runtime_code.md`](./runtime_code.md)。默认不得改 trunk 与本地控制工程的 C#、不得读 trunk Markdown、不得 `revert`/`commit`/`cleanup`。
+- 控制面运行时的行数见 [`runtime_code.md`](./runtime_code.md)。C# 拆合阈值不在本文件。
+
+**本地控制工程**
+
+- 新建位置以该目标目录和契约 `write_paths` 为准，不套 trunk 的 `Unity/Assets/Scripts` 放置。
+- 删除、移动、跨模块改名须写进契约；未写则不做。
 
 # 5. 脚本结构
 
-trunk 与本地控制工程的拆 / 合 / 不动、注释与文件职责表见 [`../standards/code_structure.md`](../standards/code_structure.md)。不提交的路径以该目标 `targets/<id>.json` 的 `local_only` 为准，`etctl sync-ignores` 同步进 svn 忽略；`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。
+当前目标里的 C#，拆 / 合 / 不动、注释与文件职责表见 [`../standards/code_structure.md`](../standards/code_structure.md)。这套不覆盖 `runtime/` 的 `.ps1` / `.py`。
+
+不提交的路径以该目标 `targets/<id>.json` 的 `local_only` 为准，`etctl sync-ignores` 同步进 svn 忽略；`commit-units.py` 命中 `local_only` 或遇 `I` 都拒绝。
 
 # 6. 违规处置
 
@@ -87,12 +95,13 @@ trunk 与本地控制工程的拆 / 合 / 不动、注释与文件职责表见 [
 | `svn update` 失败 | `blocked`；不继续写；不自行解冲突 |
 | 未授权提交 | 不 commit；把说明草稿交给用户 |
 | 未登记脚本 | 删除或移出仓库；先补索引再实现 |
-| 想用第二副本 | 用户未明确要求则继续改 trunk |
+| 想用第二副本 | 用户未明确要求则继续改当前目标 |
 | 需要 C# 细规 | 标 `unverified` 或问用户；不编造命名法 |
 
 机检：`runtime/etctl.ps1 check`。脚本集合与索引不一致则失败。
 
 # 7. 版本历史
 
+- 1.20.0（2026-11-30）：三棵树分开。拆合阈值归结构卡，`local_only` 只留本文件。
 - 1.19.0（2026-11-30）：脚本结构覆盖 trunk 与本地控制工程，不写业务名。
 - 1.18.0（2026-11-30）：干净基线。不保留此前记录。
