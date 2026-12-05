@@ -9,7 +9,7 @@
 > 最大风险：把多段塞进同一个 01；用父 Buff Duration 顶碰撞或阶段寿命；表现球与逻辑球销毁交接（已撤）。
 > 做对的标准：问「01 本地技能树只处理一个动画？」→ **是**。多动画 = 00 编排多个「一动画一 Buff」，不是一个 01 里切片段。
 >
-> 门禁：`profiles/skill_pipeline.md`、`profiles/skill_sync.md`。机制见 `skill_sync.md`、`skill_spec.md`、`ballistic.md`、`root_motion.md`。本卡只定结构与边界；转化器未实现处标「待转化器」。基准只写在 `standards/`，不维护 Cursor Canvas。
+> 门禁：`profiles/skill_pipeline.json`、`profiles/skill_sync.json`。机制见 `skill_sync.md`、`skill_spec.md`、`ballistic.md`、`root_motion.md`。本卡只定结构与边界；转化器未实现处标「待转化器」。基准只写在 `standards/`，不维护 Cursor Canvas。
 
 # 1. 怎么运转
 

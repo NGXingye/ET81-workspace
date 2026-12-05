@@ -1,0 +1,15 @@
+{
+  "module_id": "spell_unit_phase",
+  "module_name": "弹体二阶段",
+  "profile_status": "active",
+  "allowed_write": [
+    "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/",
+    "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/",
+    "Unity/Assets/Scripts/Model/Share/Module/Spell/",
+    "Unity/Assets/Scripts/HotfixView/Client/Demo/Spell/",
+    "C:/myProject/BridgeEditor/Assets/ScriptsET/Hotfix/Share/Module/Spell/",
+    "C:/myProject/BridgeEditor/Assets/ScriptsET/Hotfix/Share/Module/Unit/SpellUnit/",
+    "C:/myProject/BridgeEditor/Assets/ScriptsET/Model/Share/Module/Spell/",
+    "C:/myProject/BridgeEditor/Assets/ScriptsET/HotfixView/Client/Demo/Spell/"
+  ]
+}

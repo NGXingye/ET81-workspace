@@ -1,0 +1,6 @@
+{
+  "module_id": "module_id",
+  "module_name": "模块名",
+  "profile_status": "draft",
+  "allowed_write": ["相对目标 workspace_path 的目录前缀"]
+}

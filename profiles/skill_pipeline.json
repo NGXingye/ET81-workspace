@@ -1,0 +1,17 @@
+{
+  "module_id": "skill_pipeline",
+  "module_name": "技能编辑器本地管线",
+  "profile_status": "draft",
+  "allowed_write": [
+    "Assets/Scripts/App/Comm/EditorTools/",
+    "C:/myProject/BridgeEditor/Assets/Scripts/Editor/",
+    "Assets/3party/Comm/FunPlugin/Editor/EffectColliderData.cs",
+    "C:/myProject/BridgeEditor/Assets/3party/Comm/FunPlugin/Editor/EffectColliderData.cs",
+    "C:/myProject/BridgeEditor/Assets/ScriptsET/Model/Share/Module/Spell/LaunchPointConfig.cs",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Model/Share/Module/Spell/LaunchPointConfig.cs",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/BuffSensorSystem.Pose.cs",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/SpellUnitFollowLaunchPointHelper.cs",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/Equip/DamageShapeHelper.cs",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/Equip/DamageShapeHelper.Prepared.cs"
+  ]
+}

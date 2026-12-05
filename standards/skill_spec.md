@@ -9,7 +9,7 @@
 > 最大风险：每个特例都加一条命名 / 顺序约定或转完手改，补丁越积越多，规格膨胀成另一套行为树编辑器。
 > 做对的标准：补丁清单只减不增；新需求要么推进规格一步，要么登记成带标记的手改出口。
 >
-> 门禁：`profiles/skill_pipeline.md`、`profiles/skill_sync.md`。机制和坑见 `skill_pipeline.md`、`skill_sync.md`、`ballistic.md`、`skill_tree.md`。本卡从属于源码和运行验证，冲突时按实际走并标「疑似过时」。
+> 门禁：`profiles/skill_pipeline.json`、`profiles/skill_sync.json`。机制和坑见 `skill_pipeline.md`、`skill_sync.md`、`ballistic.md`、`skill_tree.md`。本卡从属于源码和运行验证，冲突时按实际走并标「疑似过时」。
 
 # 1. 目标与不变原则
 

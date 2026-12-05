@@ -11,7 +11,6 @@ import held_paths
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "contracts" / "commit_plan.json"
 TEMPLATE = ROOT / "contracts" / "_template_commit_plan.json"
-
 def load_plan(path):
     if not path.is_file():
         raise SystemExit("missing " + str(path))
@@ -40,7 +39,6 @@ def check_plan(plan):
             if ".." in Path(rel).parts:
                 raise SystemExit("path must stay inside workspace: " + rel)
             seen.add(key)
-
 def confirm_overlap(unit, extract, dry, live):
     if not live:
         return True
@@ -86,7 +84,6 @@ def run_svn(root, args):
         sys.stderr.write(done.stderr or "")
         raise SystemExit("svn " + args[0] + " failed")
     return done
-
 def schedule_deletes(root, paths):
     # 版本库里有、工作副本已删的路径是删除，不是丢文件。! 先登记 svn delete。
     missing = []
@@ -102,7 +99,6 @@ def schedule_deletes(root, paths):
         missing.append(rel)
     if missing:
         raise SystemExit("missing files: " + ", ".join(missing))
-
 def add_unversioned(root, paths):
     for rel in paths:
         info = subprocess.run(["svn", "info", rel], cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -113,14 +109,12 @@ def add_unversioned(root, paths):
         if st[:1] == "I":
             raise SystemExit("local-only path is svn-ignored, refuse add: " + rel)
         run_svn(root, ["add", "--parents", rel])
-
 def local_only_of(root):
     for path in (ROOT / "targets").glob("*.json"):
         target = json.loads(path.read_text(encoding="utf-8"))
         if Path(str(target.get("workspace_path") or "")).resolve() == root.resolve():
             return [str(p).replace("\\", "/").lower() for p in target.get("local_only") or []]
     return []
-
 def refuse_local_only(root, paths):
     # 不依赖本机 svn 配置：命中目标 local_only（/ 结尾为目录，含 Unity .meta）就拒绝
     entries = local_only_of(root)
@@ -130,7 +124,6 @@ def refuse_local_only(root, paths):
             base = entry.rstrip("/")
             if key in (base, base + ".meta") or (entry.endswith("/") and key.startswith(entry)):
                 raise SystemExit("local-only path (targets local_only), refuse commit: " + rel)
-
 def commit_unit(plan, unit, dry):
     if unit.get("status") == "committed":
         raise SystemExit(unit["id"] + " already committed")
@@ -156,7 +149,6 @@ def commit_unit(plan, unit, dry):
     if found:
         unit["committed_rev"] = found.group(1)
     return found.group(1) if found else ""
-
 def enable_gray():
     if sys.platform != "win32":
         return True
@@ -170,14 +162,12 @@ def enable_gray():
         return bool(kernel.SetConsoleMode(handle, mode.value | 4))
     except OSError:
         return False
-
 def show_verify(path):
     script = ROOT / "runtime" / "check-commit-plan.py"
     done = subprocess.run([sys.executable, str(script), "--verify", "--plan", str(path)])
     if done.returncode not in (0, 1):
         print("验证失败")
     input("回车继续")
-
 def run_menu(path, dry, live, extract):
     use_gray = enable_gray()
     while True:
@@ -226,7 +216,6 @@ def run_menu(path, dry, live, extract):
             input("未提交，回车继续")
             continue
         save_plan(path, plan); strike_after(unit, dry, live); resume_parked(plan)
-
 def main():
     parser = argparse.ArgumentParser(description="commit one plan unit")
     parser.add_argument("--unit", help="commit this unit id")
@@ -235,8 +224,7 @@ def main():
     parser.add_argument("--held", action="store_true", help="rejected: held is a module index")
     parser.add_argument("--extract", action="store_true", help="commit despite held overlap; strike exact files after success")
     args = parser.parse_args()
-    if args.held:
-        raise SystemExit("held_commit_plan is a module index, not a commit slot; commit contracts/commit_plan.json")
+    if args.held: raise SystemExit("held_commit_plan is a module index, not a commit slot; commit contracts/commit_plan.json")
     path = TEMPLATE if args.demo else PLAN
     live = not args.demo
     if args.unit:
@@ -259,6 +247,4 @@ def main():
         print("units " + str(len(plan["units"])))
         return
     run_menu(path, args.dry_run or args.demo, live, args.extract)
-
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__": main()

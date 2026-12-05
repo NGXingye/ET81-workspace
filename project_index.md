@@ -30,7 +30,7 @@
 
 - [`global_rules/_index.md`](./global_rules/_index.md) — 文档法、键值预算、代码门禁、运行时写法。
 - [`contracts/_index.md`](./contracts/_index.md) — 唯一活卡与 scope、候选分析包平时 3 份最多 5 份、活动提交计划 `commit_plan.json`。`held_commit_plan.json` 只收不在 `local_only`、且这轮不交的文件。
-- [`profiles/_index.md`](./profiles/_index.md) — 模块写入门禁（脚本读）；行为知识在 `standards/`。
+- [`profiles/_index.md`](./profiles/_index.md) — 长期写入菜单（JSON，脚本读）；这一单的文件在活卡。知识在 `standards/`，可以点多份菜单，也可以不点。
 - [`targets/_index.md`](./targets/_index.md) — 编辑目标 JSON。提交工单号在 `hook_tasks`，不提交的路径在 `local_only`。
 - [`standards/_index.md`](./standards/_index.md) — 模块知识卡（关键词路由 + 跨模块的坑）、收口账与 trunk 文档授权审计。
 - [`runtime/_index.md`](./runtime/_index.md) — 已登记运行时脚本与 schema；未登记脚本禁止存在。调度入口 `runtime/etctl.ps1`（`check`、`next-id`、`promote`、`interrupt`、`begin-implement`、`idle`、`hold-plan`、`guard`、`audit-begin`、`audit-reopen`、`audit-rework`、`audit-end`、`audit-cancel`、`audit-status`）。

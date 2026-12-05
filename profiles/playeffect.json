@@ -1,0 +1,11 @@
+{
+  "module_id": "playeffect",
+  "module_name": "技能特效弹道",
+  "profile_status": "draft",
+  "allowed_write": [
+    "Assets/Scripts/App/Comm/Battle/behaviac_generated/types/Effect/",
+    "Assets/Scripts/App/Comm/Config/",
+    "Assets/Scripts/App/Comm/Battle/BallisticPreview/",
+    "Assets/Scripts/App/Comm/EditorTools/"
+  ]
+}

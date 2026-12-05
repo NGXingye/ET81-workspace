@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-02 14:14 UTC+8
-> 版本号：2.44.0
+> 最新修改时间：2026-12-05 17:23 UTC+8
+> 版本号：2.46.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -16,7 +16,7 @@
   副作用：不调 svn；`sync-ignores` 只写本机 svn 配置（先备份）。`packet` 只读导出活卡工作令。`begin-implement` 只升活卡。`promote <task_id>` 仅 idle 时把候选写入活卡。`interrupt <task_id>` 把活卡勾进 candidates，新号升活卡。这两条和 `idle` 写完后重写候选索引的候选行。  
   入口：`powershell -File runtime/etctl.ps1 <command> [<task_id>]`
 - [`begin-implement.ps1`](./begin-implement.ps1)  
-  职责：把活卡升到 implement，再导出 packet。`write_paths` 越出 profile `allowed_write` 前缀时警告。  
+  职责：把活卡升到 implement，再导出 packet。菜单无效，或 `write_paths` 越出前缀且活卡不是 `profile_menu` 为 `task`，都在改状态前拒绝。  
   副作用：写游标、`current.md`、`current_scope.json`。报告 `ready` 且 `land` 未开时把 `land` 写成 `open`。无 SVN。  
   非独立入口，由 `etctl.ps1 begin-implement` 调用。
 - [`promote.ps1`](./promote.ps1)  
@@ -32,7 +32,7 @@
   副作用：写该索引。无 SVN。  
   非独立入口，由 `promote.ps1`、`interrupt.ps1`、`idle.ps1` dot-source。`.cursor/hooks/sync-candidate-index.ps1` 在候选 JSON 写入或删除后调用。机检调用其中的对照函数。
 - [`check-workspace.ps1`](./check-workspace.ps1)  
-  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.md` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀（`PROFILE_MENU`）时警告。活卡非空闲时，活动槽 `task_id` 必须是空或就是这张活卡。  
+  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.json` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀时机检警告 `PROFILE_MENU`，开工则拒绝，除非活卡 `profile_menu` 为 `task`。活卡非空闲时，活动槽 `task_id` 必须是空或就是这张活卡。  
   副作用：无。非独立入口，由 `etctl.ps1 check` 调用。
 - [`check-helpers.ps1`](./check-helpers.ps1)  
   职责：机检函数库（版头、键值、行数、JSON、基线 Unity 版本（读 `standards/framework.md`）、候选包、知识索引）。  
@@ -71,6 +71,8 @@
   非独立入口，由 `commit-units.py` 与 `check-commit-plan.py` 调用。
 - [`schema/target.schema.json`](./schema/target.schema.json)  
   职责：`targets/<id>.json` 的字段契约。
+- [`schema/profile.schema.json`](./schema/profile.schema.json)  
+  职责：`profiles/<id>.json` 的字段契约。正好 4 个键。`allowed_write` 为 `workspace_only` 或目录前缀数组。
 - [`schema/current_scope.schema.json`](./schema/current_scope.schema.json)  
   职责：活卡 scope 与候选分析包的字段契约（候选另需 `goal`）。
 - [`schema/commit_plan.schema.json`](./schema/commit_plan.schema.json)  
@@ -89,8 +91,8 @@
 
 # 2. 版本历史
 
+- 2.46.0（2026-12-05）：坏菜单开工前拒绝。快路径和补卡越出菜单时，guard 同样拒绝，除非 `profile_menu` 为 `task`。
+- 2.45.0（2026-12-05）：写入菜单改读 JSON。越出菜单时开工拒绝，只这一单才认 `profile_menu`。
 - 2.44.0（2026-12-02）：开工把 ready 报告的 land 写成 open。新开审重新写成 closed。
 - 2.43.0（2026-11-24）：活动槽没有未交笔时，next-id 和 idle 收成空。还有未交笔且不是当前活卡，next-id 拒绝。
 - 2.42.0（2026-11-24）：未入库但文件在的整文件进 diff。提回时划掉活卡 write_paths 里正好对上的 held 文件。
-- 2.41.0（2026-11-23）：还有未交笔时不提回。活动槽清空后按 parked_by 提回刚被插的那张。
-- 2.40.0（2026-11-23）：findings 最多 7 条。old_logic 按语义合并，单独最多 2 条。

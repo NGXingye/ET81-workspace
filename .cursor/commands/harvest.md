@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-30 11:30 UTC+8
-> 版本号：2.11.0
+> 最新修改时间：2026-12-05 16:58 UTC+8
+> 版本号：2.12.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /harvest 或 /harvests 时由 Cursor 注入）
 
@@ -40,7 +40,7 @@
 - **收紧活卡**（知识写进卡片后再做）：可动——`plan` 里被推翻或重复的行并进最新一条（原地改；不收「已完成」行，`plan` 同时是验收规格）；`evidence` 的 amend 记录压成一行「amend r2–rN 已并入 plan」，只留尚未写进 `plan` 的用户决定；`current.md` 的 `acceptance` 改成一句指向 `validation`（保留非空）；本次已用过的 `verify_feedback` 删除。不动：`write_paths`、goal、`target_id`、`profile_id`、`scope_revision`、`implement_round`、`validation` 条目。精简不是补活卡，不升 `scope_revision`。
 - **建议收尾（只提示）**：`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，在收割回复里建议用 `/harvests` 收尾、下批需求开新任务；用户决定。
 - **`_index` 版本历史（软提示）**：本单知识收割若实际改了 `standards/<模块>.md`（含新建），或改了 `standards/_index.md` 的关键词 /「跨模块的坑」→ 升 `_index` 版头版本号与日期，在 §4 最前插入 **1** 行概括本单变更，删最旧使始终 ≤5。无新增知识、只动账本或活卡精简 → 不动 `_index`。不为「忘了写 §4」硬失败；模块卡本身不设版本历史。
-- 新模块第一次收割：按 `standards/_index.md` 的卡片格式建 `standards/<模块>.md` 并在索引登记关键词；可写范围或禁区真的变了才改 `profiles/<id>.md`。
+- 新模块第一次收割：按 `standards/_index.md` 的卡片格式建 `standards/<模块>.md` 并在索引登记关键词；可写范围真的变了才改 `profiles/<id>.json`。只这一单的路径不改菜单。
 
 # 2. 不做的事
 
@@ -48,8 +48,8 @@
 
 # 3. 版本历史
 
+- 2.12.0（2026-12-05）：可写范围变了才改 `profiles/<id>.json`。只这一单的路径不改菜单。
 - 2.11.0（2026-11-30）：结构自查覆盖 trunk 与本地控制工程。
 - 2.10.0（2026-11-20）：审计报告不进模块卡。
 - 2.9.0（2026-11-09）：要写提交计划或全量收口时先换 `/harvests`，不得只借写计划步骤。
 - 2.8.0（2026-11-05）：改 standards 模块卡或 `_index` 关键词/跨模块坑时，软提示热更 `_index` §4 一条并滚动 ≤5。
-- 2.7.0（2026-10-18）：新增收紧活卡（合并推翻行、压 amend 记录、acceptance 指向 validation）与收尾软提示。

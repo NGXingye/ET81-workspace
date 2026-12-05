@@ -1,0 +1,9 @@
+{
+  "module_id": "pet_locomotion",
+  "module_name": "宠物跟随动画",
+  "profile_status": "active",
+  "allowed_write": [
+    "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/",
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Spell/BT/AI/"
+  ]
+}

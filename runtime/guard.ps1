@@ -8,6 +8,7 @@ $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
 $WorkspaceRoot = Split-Path -Parent $RuntimeRoot
 . (Join-Path $RuntimeRoot 'check-helpers.ps1')
+. (Join-Path $RuntimeRoot 'boundary.ps1')
 
 function Write-GuardResult([bool]$Ok, [string]$Error, [bool]$Outside) {
     $payload = [ordered]@{ ok = $Ok }
@@ -120,12 +121,19 @@ if ($scope.PSObject.Properties.Name -contains 'profile_id' -and [string]$scope.p
 } elseif ($cursor -and $cursor['active_profile'] -and [string]$cursor['active_profile'] -ne 'none') {
     $profileId = [string]$cursor['active_profile']
 }
+$menuChoice = ''
+if ($scope.PSObject.Properties.Name -contains 'profile_menu') { $menuChoice = [string]$scope.profile_menu }
+$outsideSet = @{}
 if ($profileId) {
-    $pfPath = Join-Path $WorkspaceRoot ('profiles\' + $profileId + '.md')
-    if (-not (Test-Path -LiteralPath $pfPath)) { Write-GuardResult $false ('missing profile ' + $profileId) $false }
-    $pf = Get-FieldMap (Get-Content -LiteralPath $pfPath -Raw -Encoding UTF8)
-    if ($pf -and [string]$pf['allowed_write'] -eq 'workspace_only') {
+    $pfPath = Join-Path $WorkspaceRoot ('profiles\' + $profileId + '.json')
+    $fault = Get-ProfileFault $pfPath
+    if ($fault) { Write-GuardResult $false $fault $false }
+    $aw = (Get-JsonObject $pfPath).allowed_write
+    if ($aw -is [string] -and $aw -eq 'workspace_only') {
         Write-GuardResult $false 'profile allowed_write is workspace_only' $false
+    }
+    if ($menuChoice -ne 'task') {
+        foreach ($o in @(Get-WritesOutsideProfile $WorkspaceRoot $scope $profileId)) { $outsideSet[[string]$o] = $true }
     }
 }
 
@@ -148,6 +156,11 @@ foreach ($w in $writes) {
     $candidate = [string]$w
     if (-not [System.IO.Path]::IsPathRooted($candidate)) { $candidate = Join-Path $base $candidate }
     try { $candidate = [System.IO.Path]::GetFullPath($candidate) } catch { continue }
-    if ($candidate.Equals($full, [System.StringComparison]::OrdinalIgnoreCase)) { Write-GuardResult $true '' $false }
+    if ($candidate.Equals($full, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ($outsideSet.ContainsKey([string]$w)) {
+            Write-GuardResult $false ('write_paths outside profiles/' + $profileId + '.json; ask to widen the menu or set profile_menu task') $false
+        }
+        Write-GuardResult $true '' $false
+    }
 }
 Write-GuardResult $false 'path not in write_paths' $false

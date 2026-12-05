@@ -25,7 +25,7 @@ alwaysApply: false
 5. `standards/_index.md`：按 `active_profile` 与需求关键词命中 1–2 张卡，读其「速览」与「坑和不变量」；再扫文末「跨模块的坑」
 6. `target_id` 非 none：`targets/<id>.json`
 7. 仍缺框架事实：`standards/framework.md`
-8. 选 `write_paths` 时打开 `profiles/<id>.md`：`allowed_write` 是目录前缀菜单，从中挑；越出须用户同意（`/harvest` 放宽），否则开工与机检会警告
+8. 选 `write_paths` 时打开 `profiles/<id>.json`：`allowed_write` 是目录前缀数组，从中挑。越出先问：扩大这份 JSON，或只这一单在活卡写 `profile_menu` 为 `task`。坏菜单，以及没确认的越出，开工和 guard 都拒绝。机检对越出只警告
 
 写权限见 `AGENTS.md`。discovery：活卡 idle 才写 `current_scope.json`；活卡非 idle 且本对话就是该 `task_id`，且用户明确说继续本卡时，按 `implement.md`「补活卡」追加（同 `target_id`+`profile_id`；`goal` 可概括改写；`target`/`profile` 变则新开；`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，先建议用户收尾、新需求开新任务，用户决定）；活卡非 idle 且本对话不是该 `task_id` 则写入 `contracts/candidates/<task_id>.json`，禁止改 current。未选模块不打开业务源码，除非用户给了 seed。
 

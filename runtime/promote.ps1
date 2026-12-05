@@ -159,7 +159,7 @@ if ($cStatus -eq 'active') {
         $accept = (@($cand.validation) -join '; ')
     }
     if (-not $accept) { $accept = $goal }
-    $contractText = Set-MdField $contractText 'profile_ref' ('profiles/' + $promotedProfile + '.md')
+    $contractText = Set-MdField $contractText 'profile_ref' ('profiles/' + $promotedProfile + '.json')
     $contractText = Set-MdField $contractText 'source_root_mode' 'normal'
     $contractText = Set-MdField $contractText 'acceptance' $accept
 }

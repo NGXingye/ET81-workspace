@@ -125,10 +125,11 @@ function Test-RequiredJsonProps([hashtable]$State, [string]$Code, [string]$Rel, 
 
 function Test-CurrentScopeJson([hashtable]$State, [string]$Rel, $Obj, $ContractFields, [string]$WorkspaceRoot) {
     if (-not (Test-RequiredJsonProps $State 'SCOPE_JSON' $Rel $Obj @('task_id', 'phase', 'scope_revision'))) { return }
-    $allowed = @('task_id', 'phase', 'scope_revision', 'intent', 'size', 'route', 'edit_ops', 'target_id', 'profile_id', 'seed_paths', 'read_paths', 'write_paths', 'editor_md_paths', 'evidence', 'risks', 'uncertain', 'validation', 'plan', 'goal', 'implement_round', 'verify_feedback', 'parent_task_id', 'resume_task_id', 'parked', 'parked_by', 'svn_update')
+    $allowed = @('task_id', 'phase', 'scope_revision', 'intent', 'size', 'route', 'edit_ops', 'target_id', 'profile_id', 'seed_paths', 'read_paths', 'write_paths', 'editor_md_paths', 'evidence', 'risks', 'uncertain', 'validation', 'plan', 'goal', 'implement_round', 'verify_feedback', 'parent_task_id', 'resume_task_id', 'parked', 'parked_by', 'svn_update', 'profile_menu')
     foreach ($p in $Obj.PSObject.Properties.Name) {
         if ($allowed -notcontains $p) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' unknown field ' + $p) }
     if ($Obj.PSObject.Properties.Name -contains 'svn_update' -and @('done', 'skipped') -notcontains [string]$Obj.svn_update) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' svn_update must be done or skipped') }
+        if ($Obj.PSObject.Properties.Name -contains 'profile_menu' -and [string]$Obj.profile_menu -ne 'task') { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' profile_menu must be task') }
     }
     $phase = [string]$Obj.phase
     if (@('idle', 'discovery', 'awaiting_scope', 'implement', 'awaiting_verify', 'harvest', 'blocked') -notcontains $phase) {
@@ -148,7 +149,7 @@ function Test-CurrentScopeJson([hashtable]$State, [string]$Rel, $Obj, $ContractF
     }
     if ($phase -eq 'idle') {
         if ([int]$Obj.scope_revision -ne 0) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' idle scope_revision must be 0') }
-        foreach ($extra in @('intent', 'size', 'route', 'edit_ops', 'seed_paths', 'read_paths', 'write_paths', 'editor_md_paths', 'evidence', 'risks', 'uncertain', 'validation', 'plan', 'goal', 'implement_round', 'verify_feedback', 'parent_task_id', 'resume_task_id', 'parked', 'parked_by', 'svn_update')) {
+        foreach ($extra in @('intent', 'size', 'route', 'edit_ops', 'seed_paths', 'read_paths', 'write_paths', 'editor_md_paths', 'evidence', 'risks', 'uncertain', 'validation', 'plan', 'goal', 'implement_round', 'verify_feedback', 'parent_task_id', 'resume_task_id', 'parked', 'parked_by', 'svn_update', 'profile_menu')) {
             if ($Obj.PSObject.Properties.Name -contains $extra) { Add-CheckError $State 'SCOPE_JSON' ($Rel + ' idle must omit ' + $extra) }
         }
         return
@@ -231,7 +232,16 @@ function Test-StandardsIndex([hashtable]$State, [string]$WorkspaceRoot) {
     if (-not (Test-Path -LiteralPath $path)) { Add-CheckError $State 'STANDARDS' $rel; return }
     foreach ($m in [regex]::Matches((Get-Content -LiteralPath $path -Raw -Encoding UTF8), '\]\(\./([^)]+)\)')) { if (-not (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ('standards/' + $m.Groups[1].Value)))) { Add-CheckError $State 'STANDARDS' ($rel + ' link missing ' + $m.Groups[1].Value) } }
     $cards = (Get-ChildItem -LiteralPath (Join-Path $WorkspaceRoot 'standards') -Filter '*.md' -File | Where-Object { $_.Name -notlike '_*' } | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }) -join "`n"
-    Get-ChildItem -LiteralPath (Join-Path $WorkspaceRoot 'profiles') -Filter '*.md' -File | Where-Object { $_.Name -notlike '_*' } | ForEach-Object {
+    Get-ChildItem -LiteralPath (Join-Path $WorkspaceRoot 'profiles') -Filter '*.json' -File | Where-Object { $_.Name -notlike '_*' } | ForEach-Object {
         if ($cards -notmatch [regex]::Escape('profiles/' + $_.Name)) { Add-CheckError $State 'STANDARDS' ('no standards card names gate profiles/' + $_.Name) }
+    }
+    $named = @{}
+    foreach ($m in [regex]::Matches($cards, 'profiles/([A-Za-z0-9_]+)\.json')) {
+        $name = $m.Groups[1].Value
+        if ($named.ContainsKey($name)) { continue }
+        $named[$name] = $true
+        if (-not (Test-Path -LiteralPath (Join-Path $WorkspaceRoot ('profiles/' + $name + '.json')))) {
+            Add-CheckError $State 'STANDARDS' ('standards names missing profiles/' + $name + '.json')
+        }
     }
 }

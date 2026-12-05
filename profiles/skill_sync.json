@@ -1,0 +1,10 @@
+{
+  "module_id": "skill_sync",
+  "module_name": "技能输出同步",
+  "profile_status": "draft",
+  "allowed_write": [
+    "Assets/Scripts/App/Comm/EditorTools/",
+    "Assets/Scripts/App/Comm/Battle/Scripts/TimelineTracks/Battle/PlayAnimation/",
+    "C:/myProject/BridgeEditor/Assets/Scripts/Editor/"
+  ]
+}

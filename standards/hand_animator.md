@@ -9,7 +9,7 @@
 > 最大风险：按零件真名各加载一套，或把防御件、别的种族手臂当成攻击武器。
 > 做对的标准：泵枪、混乱抛射这类攻击武器落到对应的一套；初始手臂和防御件不单独换套；加载地址保留 `_overridecontroller`。
 >
-> 门禁：[`profiles/hand_animator.md`](../profiles/hand_animator.md)
+> 门禁：[`profiles/hand_animator.json`](../profiles/hand_animator.json)
 
 # 1. 怎么运转
 

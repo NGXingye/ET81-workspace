@@ -107,6 +107,18 @@ if ($phase -eq 'awaiting_verify') { $round = $round + 1 }
 elseif ($phase -in @('discovery', 'awaiting_scope') -and $scope.PSObject.Properties.Name -notcontains 'implement_round') { $round = 1 }
 if ($round -gt 3) { Write-BeginError 'implement_round max 3; set phase blocked' }
 
+$profileForMenu = [string]$scope.profile_id
+if (-not $profileForMenu -or $profileForMenu -eq 'none') { $profileForMenu = [string]$cursor['active_profile'] }
+if (-not $profileForMenu -or $profileForMenu -eq 'none') { Write-BeginError 'profile_id required to activate' }
+$profileFault = Get-ProfileFault (Join-Path $WorkspaceRoot ('profiles/' + $profileForMenu + '.json'))
+if ($profileFault) { Write-BeginError $profileFault }
+$outsideMenu = @(Get-WritesOutsideProfile $WorkspaceRoot $scope $profileForMenu)
+$menuChoice = ''
+if ($scope.PSObject.Properties.Name -contains 'profile_menu') { $menuChoice = [string]$scope.profile_menu }
+if ($outsideMenu.Count -gt 0 -and $menuChoice -ne 'task') {
+    Write-BeginError ('write_paths outside profiles/' + $profileForMenu + '.json; ask to widen the menu or set profile_menu task')
+}
+
 $needWrite = -not (
     $cStatus -eq 'active' -and
     $phase -eq 'implement' -and
@@ -118,8 +130,7 @@ if ($needWrite) {
     $profileId = [string]$scope.profile_id
     if (-not $profileId -or $profileId -eq 'none') { $profileId = [string]$cursor['active_profile'] }
     if (-not $profileId -or $profileId -eq 'none') { Write-BeginError 'profile_id required to activate' }
-    $pref = 'profiles/' + $profileId + '.md'
-    if (-not (Test-Path -LiteralPath (Join-Path $WorkspaceRoot $pref))) { Write-BeginError ('missing ' + $pref) }
+    $pref = 'profiles/' + $profileId + '.json'
     $menu = New-CheckState
     Test-ProfileMenu $menu $WorkspaceRoot $scope $profileId
     if ($menu.Errors.Count -gt 0) { Write-BeginError $menu.Errors[0] }

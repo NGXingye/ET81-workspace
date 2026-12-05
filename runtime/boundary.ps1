@@ -76,15 +76,42 @@ function Resolve-BoundaryPath([string]$Path, [string]$Base) {
     return $full
 }
 
+function Get-ProfileFault([string]$Path) {
+    $rel = 'profiles/' + [System.IO.Path]::GetFileName($Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return ($rel + ' missing') }
+    $obj = Get-JsonObject $Path
+    if (-not $obj) { return ($rel + ' invalid json') }
+    $names = @($obj.PSObject.Properties.Name)
+    foreach ($n in @('module_id', 'module_name', 'profile_status', 'allowed_write')) {
+        if ($names -notcontains $n) { return ($rel + ' missing ' + $n) }
+    }
+    if ($names.Count -gt 4) { return ($rel + ' field count > 4') }
+    $stem = [System.IO.Path]::GetFileNameWithoutExtension($Path)
+    if ([string]$obj.module_id -ne $stem) { return ($rel + ' module_id must match file name') }
+    if (@('draft', 'active') -notcontains [string]$obj.profile_status) { return ($rel + ' profile_status must be draft or active') }
+    $aw = $obj.allowed_write
+    if ($aw -is [string] -and $aw -eq 'workspace_only') { return '' }
+    $items = @()
+    if ($aw -is [string]) { $items = @($aw) } elseif ($null -ne $aw) { $items = @($aw) }
+    if ($items.Count -lt 1) { return ($rel + ' allowed_write invalid') }
+    foreach ($item in $items) {
+        if ($item -isnot [string] -or $item -notmatch '[\\/]') { return ($rel + ' allowed_write invalid') }
+    }
+    return ''
+}
+
 function Get-WritesOutsideProfile([string]$WorkspaceRoot, $Scope, [string]$ProfileId) {
     # Relative entries resolve against the scope target workspace_path; absolute ones cover other projects.
-    $pf = Join-Path $WorkspaceRoot ('profiles/' + $ProfileId + '.md')
+    $pf = Join-Path $WorkspaceRoot ('profiles/' + $ProfileId + '.json')
     $target = Get-JsonObject (Join-Path $WorkspaceRoot ('targets/' + [string]$Scope.target_id + '.json'))
     if (-not $ProfileId -or -not (Test-Path -LiteralPath $pf) -or -not $target) { return }
-    $menu = [string](Get-FieldMap (Get-Content -LiteralPath $pf -Raw -Encoding UTF8))['allowed_write']
-    if (-not $menu -or $menu -eq 'workspace_only') { return }
+    $obj = Get-JsonObject $pf
+    if (-not $obj) { return }
+    $menu = $obj.allowed_write
+    if ($null -eq $menu -or ($menu -is [string] -and ($menu -eq 'workspace_only' -or $menu -notmatch '[\\/]'))) { return }
     $base = [string]$target.workspace_path
-    $prefixes = @($menu -split ';' | Where-Object { $_.Trim() } | ForEach-Object { Resolve-BoundaryPath $_ $base })
+    $raw = @($menu)
+    $prefixes = @($raw | Where-Object { $_ -is [string] -and $_ -match '[\\/]' } | ForEach-Object { Resolve-BoundaryPath $_ $base })
     foreach ($w in @($Scope.write_paths | Where-Object { $_ })) {
         $full = Resolve-BoundaryPath ([string]$w) $base
         $hit = @($prefixes | Where-Object { $full.Equals($_, [System.StringComparison]::OrdinalIgnoreCase) -or ($_.EndsWith('\') -and $full.StartsWith($_, [System.StringComparison]::OrdinalIgnoreCase)) })
@@ -95,6 +122,6 @@ function Get-WritesOutsideProfile([string]$WorkspaceRoot, $Scope, [string]$Profi
 function Test-ProfileMenu([hashtable]$State, [string]$WorkspaceRoot, $Scope, [string]$ProfileId) {
     $out = @(Get-WritesOutsideProfile $WorkspaceRoot $Scope $ProfileId)
     if ($out.Count -eq 0) { return }
-    $msg = 'write_paths outside profiles/' + $ProfileId + '.md allowed_write: ' + ($out -join '; ')
+    $msg = 'write_paths outside profiles/' + $ProfileId + '.json allowed_write: ' + ($out -join '; ')
     if ($script:ProfilePrefixStrict) { Add-CheckError $State 'PROFILE_MENU' $msg } else { Add-CheckWarning $State 'PROFILE_MENU' $msg }
 }

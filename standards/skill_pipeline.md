@@ -9,7 +9,7 @@
 > 最大风险：发射点与烘焙原点算错（出生点、根位移、缺曲线时乱补），以及构建时破坏已打开的 Timeline 或共用资源。
 > 做对的标准：`skill_{id}[_N].playable` 与一份 `skill_{id}_colliderdata` 按规则生成，导出断言 Dict 与轨迹采样同帧一致，预览从红点出生、落点贴地。
 >
-> 门禁：`profiles/skill_pipeline.md`、`profiles/skill_collider.md`
+> 门禁：`profiles/skill_pipeline.json`、`profiles/skill_collider.json`
 
 # 1. 怎么运转
 

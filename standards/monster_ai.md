@@ -9,7 +9,7 @@
 > 最大风险：客户端那份 VM 碰到没有 Handler 的节点会把整段施法报成失败删掉；它若做了只该服务端做的事（加 Buff、读本端目标、拆单位），以及配置距离带互不相交，都会导致「不放技能」。
 > 做对的标准：怪物按配置距离放出预期技能；客户端表现只跟服务端 M2C_BuffAdd 走，无闪动、无叠射。
 >
-> 门禁：[`profiles/pet_locomotion.md`](../profiles/pet_locomotion.md)（宠物客户端起步）；怪物其余任务开工时仍可另建或借用。
+> 门禁：[`profiles/pet_locomotion.json`](../profiles/pet_locomotion.json)（宠物客户端起步）；怪物其余任务开工时仍可另建或借用。
 
 # 1. 怎么运转
 

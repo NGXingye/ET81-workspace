@@ -1,0 +1,8 @@
+{
+  "module_id": "skill_collider",
+  "module_name": "技能碰撞体导出",
+  "profile_status": "draft",
+  "allowed_write": [
+    "Assets/Editor/SkillEditor/"
+  ]
+}

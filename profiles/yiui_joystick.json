@@ -1,0 +1,11 @@
+{
+  "module_id": "yiui_joystick",
+  "module_name": "YIUI摇杆",
+  "profile_status": "active",
+  "allowed_write": [
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Main/",
+    "Unity/Assets/Scripts/ModelView/Client/Module/GM/",
+    "Unity/Assets/Scripts/HotfixView/Client/Module/GM/"
+  ]
+}

@@ -9,7 +9,7 @@
 > 最大风险：SVN 范围和顺序——整树 update、整份覆盖 globalconfig、先交配置后交原料、ConfigET 与 trunk 同批提交。
 > 做对的标准：trunk `Config/Spell/{id}-名/` 下生成对应配置；原料与配置两笔都被 pre-commit hook 放行；ConfigET 对齐无 diff。
 >
-> 门禁：`profiles/skill_sync.md`
+> 门禁：`profiles/skill_sync.json`
 
 # 1. 怎么运转
 

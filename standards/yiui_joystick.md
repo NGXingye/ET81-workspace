@@ -9,7 +9,7 @@
 > 最大风险：只转发事件不设 fingerId，`IsDraging` 为假，主界面会清 Aiming，瞄准开关抖动。
 > 做对的标准：在扇形内按下拖动，移动/瞄准连续稳定；GM 打开后能看到两个绿色扇形。
 >
-> 门禁：`profiles/yiui_joystick.md`
+> 门禁：`profiles/yiui_joystick.json`
 
 # 1. 怎么运转
 

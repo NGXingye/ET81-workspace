@@ -1,0 +1,6 @@
+{
+  "module_id": "control",
+  "module_name": "控制面",
+  "profile_status": "active",
+  "allowed_write": "workspace_only"
+}

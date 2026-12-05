@@ -1,0 +1,21 @@
+{
+  "module_id": "climbing_tower",
+  "module_name": "爬塔",
+  "profile_status": "active",
+  "allowed_write": [
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/",
+    "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/ClimbingTower/",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/",
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Main/",
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Tower/",
+    "Unity/Assets/Scripts/Hotfix/Server/Module/Unit/",
+    "Unity/Assets/Scripts/HotfixView/Client/RedDot/",
+    "Unity/Assets/Scripts/HotfixView/Client/Module/GM/",
+    "Unity/Assets/Scripts/ModelView/Client/Module/GM/",
+    "Unity/Assets/Scripts/Model/Share/Module/ServerGM/",
+    "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/",
+    "Unity/Assets/Scripts/Editor/GM/"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "module_id": "hand_animator",
+  "module_name": "手部攻击状态机",
+  "profile_status": "active",
+  "allowed_write": [
+    "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/"
+  ]
+}

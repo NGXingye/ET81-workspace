@@ -1,5 +1,5 @@
-> 最新修改时间：2026-10-18 17:52 UTC+8
-> 版本号：2.1.0
+> 最新修改时间：2026-12-05 16:58 UTC+8
+> 版本号：2.1.1
 > 文档状态：生效
 > 读取等级：L1（改游标、模块配置或开工契约的键值项时必读）
 
@@ -17,7 +17,7 @@
 - 条件：`isolated_source_root`（isolated 时）；`blocker_reason`、`blocker_owner`（blocked 时）。
 - 空闲时 `task_id`、`active_profile`、`contract_ref` 为 `none` 且无条件项。不写目标、验收、白名单。
 
-# 3. 模块门禁 `profiles/<id>.md`（正好 4 项）
+# 3. 写入菜单 `profiles/<id>.json`（正好 4 项）
 
 - 必要：`module_id`、`module_name`、`profile_status`（draft / active）、`allowed_write`（目录前缀菜单，相对目标 `workspace_path`，跨工程写绝对路径；`workspace_only` 表示禁写源码）。
 - 不设可选键：禁区与本地专用写 `targets/<id>.json`，禁改的具体文件、风险与行为写进 `standards/<模块>.md`。
@@ -31,6 +31,7 @@
 
 # 5. 版本历史
 
+- 2.1.1（2026-12-05）：写入菜单改为 `profiles/<id>.json`，仍是正好 4 个键。
 - 2.1.0（2026-10-18）：模块门禁只留 4 个键，`allowed_write` 为目录前缀菜单。
 - 2.0.0（2026-10-15）：压缩为要点；`extra_risk` 移除。
 - 1.5.0（2026-09-17）：discovery 默认禁改 trunk；fast 授权例外。

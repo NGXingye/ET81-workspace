@@ -15,7 +15,7 @@ $RequiredFiles = @(
     'contracts/_template_commit_plan.json',
     'contracts/commit_plan.json', 'contracts/held_commit_plan.json',
     'contracts/current.md', 'contracts/current_scope.json', 'contracts/candidates/_index.md',
-    'profiles/_index.md', 'profiles/_template.md', 'profiles/control.md',
+    'profiles/_index.md', 'profiles/_template.json', 'profiles/control.json',
     'standards/_index.md', 'standards/audit/source_import_record.md',
     'standards/records/task_outcomes.jsonl', 'standards/framework.md',
     'runtime/_index.md', 'runtime/etctl.ps1', 'runtime/check-helpers.ps1',
@@ -24,7 +24,7 @@ $RequiredFiles = @(
     'runtime/schema/current_scope.schema.json', 'runtime/schema/commit_plan.schema.json',
     'runtime/schema/held_work.schema.json', 'runtime/schema/audit.schema.json',
     'runtime/audit.ps1', 'runtime/audit-report.ps1',
-    'runtime/schema/target.schema.json',
+    'runtime/schema/target.schema.json', 'runtime/schema/profile.schema.json',
     'targets/_index.md', 'targets/trunk.json', 'targets/SkillEditor.json',
     'targets/BridgeEditor.json', 'targets/ActionEditor.json',
     'active.code-workspace', '.cursor/rules/et81-cold-start.mdc', 'commit.cmd'
@@ -111,7 +111,7 @@ if (Test-Path -LiteralPath $ContractPath) {
         }
     } else { Add-CheckError $State 'CONTRACT' ('unknown contract_status ' + $cStatus) }
     if ($cursorFields -and $cursorFields['active_profile'] -ne 'none') {
-        $profilePath = Join-Path $WorkspaceRoot ('profiles/' + $cursorFields['active_profile'] + '.md')
+        $profilePath = Join-Path $WorkspaceRoot ('profiles/' + $cursorFields['active_profile'] + '.json')
         if (-not (Test-Path -LiteralPath $profilePath)) { Add-CheckError $State 'PROFILE' $cursorFields['active_profile'] }
     }
 
@@ -190,11 +190,11 @@ if (Test-Path -LiteralPath $targetsDir) {
     Test-IgnoreDrift $State $WorkspaceRoot
 }
 
-Get-ChildItem -LiteralPath (Join-Path $WorkspaceRoot 'profiles') -Filter '*.md' -File | Where-Object {
-    $_.Name -ne '_index.md' -and $_.Name -ne '_template.md'
+Get-ChildItem -LiteralPath (Join-Path $WorkspaceRoot 'profiles') -Filter '*.json' -File | Where-Object {
+    $_.Name -ne '_template.json'
 } | ForEach-Object {
-    $pf = Get-FieldMap (Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8)
-    Test-FieldBudget $State ('profiles/' + $_.Name) $pf @('module_id', 'module_name', 'profile_status', 'allowed_write') 4
+    $fault = Get-ProfileFault $_.FullName
+    if ($fault) { Add-CheckError $State 'PROFILE' $fault }
 }
 
 if (Test-Path -LiteralPath (Join-Path $WorkspaceRoot 'tools')) {

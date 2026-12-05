@@ -25,7 +25,7 @@
 - `task_id`：`t001`
 - `contract_status`：`active`
 - `goal`：`（一句话）`
-- `profile_ref`：`profiles/<id>.md`
+- `profile_ref`：`profiles/<id>.json`
 - `source_root_mode`：`normal`
 - `acceptance`：`机检通过; scoped svn 未越界`
 

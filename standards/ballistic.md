@@ -9,7 +9,7 @@
 > 最大风险：三处单位与原点不一致——Z 的单位（米 vs 米/D）、飞行时钟（Buff 时长 vs Copy.Time）、出生点（红点 vs 第 0 帧）。
 > 做对的标准：游戏里弹道与编辑器预览一致、不拉扯，落点贴地能触发地面爆炸，二阶段在指定进度接续同一发。
 >
-> 门禁：`profiles/playeffect.md`、`profiles/spell_unit_phase.md`
+> 门禁：`profiles/playeffect.json`、`profiles/spell_unit_phase.json`
 
 # 1. 怎么运转
 

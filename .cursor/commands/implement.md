@@ -1,11 +1,11 @@
-> 最新修改时间：2026-12-02 14:39 UTC+8
-> 版本号：1.30.0
+> 最新修改时间：2026-12-05 17:23 UTC+8
+> 版本号：1.32.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /implement 时由 Cursor 注入）
 
 # 0. 职责定位
 
-仅当用户在本轮发出 `/implement` 时执行。`route=fast` 的小改走分析包 + 用户同意，不必本口令。
+仅当用户在本轮发出 `/implement` 时执行。`route=fast` 的小改走分析包 + 用户同意，不必本口令。越出菜单时同样先问，再写。guard 没看到 `profile_menu` 为 `task` 会拒绝这一次写入。
 
 本对话已有分析包或 packet 时：不要重读游标、契约、冷启动、蓝图。直接跑命令。
 
@@ -13,7 +13,7 @@
 
 禁止读取：`global_rules/`、`contracts/_template*`、`runtime/*.ps1` 源码、`runtime/schema/`、`profiles/`（门禁由脚本读）、`targets/*.json`。不要手改契约/游标/scope 来开工（补活卡除外，见下）。禁止重开 discovery。
 
-补活卡（同 `target_id`+`profile_id`，且用户本轮明确说继续本卡——如「补进当前卡」「继续这张」「同类补上」；阶段为 discovery / implement / awaiting_verify）：活卡是合法执行的平台，冷启动建立后增量推进，不因同类补充而重置重写。禁止模型自行判定「同类」后补卡。直接改 `current_scope.json` 与 `current.md`，只追加：`plan` 与 `validation` 加项（`current.md` 的 `acceptance` 不再追加，保持非空，可以是一句指向 `validation`），被新需求推翻的旧项原地改；`goal` 可改写成一句更概括的表述（盖住原需求+新需求），不算换目标；`write_paths` 加项须用户本轮同意（guard 实时读它，加上即可写源码）；加完跑 `etctl check`，报 `PROFILE_MENU` 说明越出 profile 前缀，放宽 profile 须用户同意，由 `/harvest` 改。每次 `scope_revision` +1，并在 `evidence` 追加 `{"path": "user", "note": "amend rN：<用户需求摘要>", "status": "observed"}`（N 为新修订号，一行写短）。不改 `target_id`/`profile_id`；不在 `current.md` 写自由文本（idle 会保留）；不升 `current.md` 版本号。`implement_round` 不因细化重置；plan 原本没有的新需求可重置为 1。`target_id` 或 `profile_id` 要变就是换目标，走新任务。
+补活卡（同 `target_id`+`profile_id`，且用户本轮明确说继续本卡——如「补进当前卡」「继续这张」「同类补上」；阶段为 discovery / implement / awaiting_verify）：活卡是合法执行的平台，冷启动建立后增量推进，不因同类补充而重置重写。禁止模型自行判定「同类」后补卡。直接改 `current_scope.json` 与 `current.md`，只追加：`plan` 与 `validation` 加项（`current.md` 的 `acceptance` 不再追加，保持非空，可以是一句指向 `validation`），被新需求推翻的旧项原地改；`goal` 可改写成一句更概括的表述（盖住原需求+新需求），不算换目标；`write_paths` 加项须用户本轮同意。越出菜单时先问：扩大菜单就改 `profiles/<id>.json`；只这一单且活卡还没有 `profile_menu` 才写成 `task`，不升 `scope_revision`。已是 `task` 则这一张卡不再问。guard 拒绝没确认的越出路径。加完跑 `etctl check`，`PROFILE_MENU` 仍只是警告。每次 `scope_revision` +1，并在 `evidence` 追加 `{"path": "user", "note": "amend rN：<用户需求摘要>", "status": "observed"}`（N 为新修订号，一行写短）。不改 `target_id`/`profile_id`；不在 `current.md` 写自由文本（idle 会保留）；不升 `current.md` 版本号。`implement_round` 不因细化重置；plan 原本没有的新需求可重置为 1。`target_id` 或 `profile_id` 要变就是换目标，走新任务。
 
 # 1. 查卡（按需）
 
@@ -43,7 +43,7 @@
 `svn status` / `svn info` 可以看，不因此更新。没更新就下结论时，回复写「基于本地 WC，未对齐最新 SVN」。这一节只管改源码。用户已授权提交时，提交前的更新见 AGENTS，不看这个记号。
 # 3. 执行
 
-`powershell -File runtime/etctl.ps1 begin-implement`。失败则停。只消费 stdout。已有 `ready` 审计报告且 `land` 未开时，这条命令会把 `land` 写成 `open`，然后再改源码。审计裁定里要改的内容走这一轮，不另开口令。
+`powershell -File runtime/etctl.ps1 begin-implement`。失败则停。只消费 stdout。报 `outside profiles/` 时先问：扩大菜单就改 `profiles/<id>.json` 的 `allowed_write`；只这一单就在活卡写 `profile_menu` 为 `task`，不升 `scope_revision`，再开工。已有 `ready` 审计报告且 `land` 未开时，这条命令会把 `land` 写成 `open`，然后再改源码。审计裁定里要改的内容走这一轮，不另开口令。
 
 - 首次（`implement_round` 为 1 且无 `verify_feedback`）：先查卡（见 §1），再按 `plan` 改 `write_paths`。只打开这些文件核对后改。禁止通读 `read_paths`、禁止重推改法、禁止把本单扩成 `plan` 未写的重构。文件与 plan 明显不符则停手。
 - 开工核对 `plan`：trunk 或本地控制工程的脚本是否写了拆 / 合 / 不动及理由（信号见 [`code_structure.md`](../../standards/code_structure.md)，按需查卡）；技能流水线任务末行是否写了本次让 [`skill_spec.md`](../../standards/skill_spec.md) 前进哪一步、是否新增约定或补丁。缺了不拒绝、不为此改 `plan`，在开工回复里补一句判断；新增补丁由 `/harvest` 登记。
@@ -54,8 +54,8 @@
 
 # 4. 版本历史
 
+- 1.32.0（2026-12-05）：快路径和补卡越出菜单时先问。guard 拒绝没确认的越出。`profile_menu` 覆盖这一整张卡。
+- 1.31.0（2026-12-05）：越出写入菜单时开工先问。扩大菜单，或只这一单记 `profile_menu`。
 - 1.30.0（2026-12-02）：这一节只管改源码。提交前的更新不看 svn_update。
 - 1.29.0（2026-12-02）：开工打开审计报告的 land。裁定后的改动走这一轮。
 - 1.28.0（2026-12-01）：同一逻辑问题改三次未解决就停手，断点取证后再等开工。
-- 1.27.0（2026-11-30）：同一张活卡的 svn update 只在用户点名时做一次。
-- 1.26.0（2026-11-30）：拆合核对覆盖 trunk 与本地控制工程。
