@@ -1,11 +1,11 @@
-> 最新修改时间：2026-11-12 12:22 UTC+8
-> 版本号：1.13.0
+> 最新修改时间：2026-12-05 16:17 UTC+8
+> 版本号：1.14.0
 > 文档状态：生效
 > 读取等级：L1（查找模块配置时读取）
 
 # 0. 职责定位
 
-本文件是 `profiles/` 的目录索引。每个配置只有 4 个键。`allowed_write` 是目录前缀菜单（相对目标 `workspace_path`，跨工程写绝对路径）：discovery 从中挑 `write_paths`，越出时 `begin-implement` 与机检警告（`runtime/boundary.ps1` 一处开关可改成拒绝）；值为 `workspace_only` 时 guard 拒绝源码写入。实际可写以活卡 `write_paths` 为准。禁区与本地专用在 `targets/<id>.json`，禁改的具体文件写在对应卡片。行为、风险与验证在 [`../standards/_index.md`](../standards/_index.md)，不要写进配置正文。活动配置由 `project_cursor.md` 的 `active_profile` 引用。implement 不打开本目录。
+本文件是 `profiles/` 的目录索引。每个配置只有 4 个键。`allowed_write` 是目录前缀菜单（相对目标 `workspace_path`，跨工程写绝对路径）：discovery 从中挑 `write_paths`，越出时 `begin-implement` 与机检警告（`runtime/boundary.ps1` 一处开关可改成拒绝）；值为 `workspace_only` 时 guard 拒绝源码写入。实际可写以活卡 `write_paths` 为准。这张菜单不限制读。`Unity/Assets/Res/` 里本单点名的文本配置可以读，不改；贴图、模型、音频仍不读。禁区与本地专用在 `targets/<id>.json`，禁改的具体文件写在对应卡片。行为、风险与验证在 [`../standards/_index.md`](../standards/_index.md)，不要写进配置正文。活动配置由 `project_cursor.md` 的 `active_profile` 引用。implement 不打开本目录。
 
 # 1. 文件索引
 
@@ -45,8 +45,8 @@
 
 # 2. 版本历史
 
+- 1.14.0（2026-12-05）：`allowed_write` 不限制读。Res 的文本配置可以读。
 - 1.13.0（2026-11-12）：登记 `hand_animator`（t066）。
 - 1.12.0（2026-10-27）：登记 `pet_locomotion`（t049）。
 - 1.11.0（2026-10-18）：`allowed_write` 改为目录前缀菜单，配置只留 4 个键；行描述去掉已移走的禁区。
 - 1.10.0（2026-10-18）：更正脚本实际读取的键；本地专用改以 svn 忽略为准。
-- 1.9.0（2026-10-14）：本目录降为脚本门禁；行为与风险移入 `cards/`。

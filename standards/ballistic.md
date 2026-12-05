@@ -15,7 +15,7 @@
 
 - 作者面：SkillEditor `BallisticConfig` 是唯一权威（目录 `globalconfig/ballistic`，无 s；资产 `ballistics_m{怪}_{Key}`）。D = 以发射点为圆心的水平半径，终点必在圆上；正算统一走 `DirectionalPathEval`：`fire + dir×D×p + right×X + up×Y + dir×Z`。
 - 转换：`SampleBallisticCurves` 把曲线求值写入 OffsetPositions。有前向距离且 X 曲线已有关键点时，采样条数等于 X 的关键点数，不是按 D 再细分；两个关键点写出的 Copy 就是两点直线。不再写 `animDistance`（trunk r8924 已删该字段和 `useAnimDistance`）。只转轨迹再由本地 Launch 把飞行秒写入 `Copy.Time`、D 写入 `Copy.Distance`。
-- 运行：`pos = 挂点 + rate×L×fwd + right×X + up×Y + L×Z×fwd`。定点几何（`useBallisticGeometry`）的长度是 `Copy.Distance`，时长是 `Copy.Time`（有 overrideSpeed 时用 Distance/speed）。没有这面几何时，怪物 L 仍是节点 speed × 子弹 Buff 秒，Time 与 Distance 都为 0 才用 Copy。采样点数 = OffsetPositions.Count，相邻点直线插值。（几何分支读 Time/Distance 未验证）
+- 运行：`pos = 挂点 + rate×L×fwd + right×X + up×Y + L×Z×fwd`。定点几何（`useBallisticGeometry`）的长度是 `Copy.Distance`，时长是 `Copy.Time`（有 overrideSpeed 时用 Distance/speed）。没有这面几何时，怪物 L 仍是节点 speed × 子弹 Buff 秒，Time 与 Distance 都为 0 才用 Copy。采样点数 = OffsetPositions.Count，相邻点直线插值。阶段松开进轨会打开这面几何，姿态和位移共用拷贝上的秒（t073，用户核对）。调试器未读 totalTime。
 - 二阶段：`BTDelaySpellUnitAtPos` 挂在 OnEachLaunchChildren，当帧只盖章；进度到了摘掉 TrackMove、换 AI 移动，寿命/速度/命中/行为写在同一发上，原地不吸附。
 - 关键入口：`SpellUnitHelper.cs` 留公共类型和定点创建入口。`SpellUnitHelperDelay.cs` 到进度摘下，下一拍再追击。`SpellUnitHelperLaunch.cs` 算挂点位姿并握住。`SpellUnitHelperCreate.cs` 组装弹体、飞行时长和落地动画。`SpellUnitHelperLife.cs` 轨迹结束和寿命结束。另有 `SpellUnitTrackMoveComponentSystem.cs`、`BuffVMCreateBuffUnitHandler.cs`、`SpellUnitVisualAttach*`、Bridge `SpellConversionEngine.ConfigWriter.cs`。
 
@@ -27,10 +27,10 @@
 - 出生点是挂点表在发射相位那一帧（帧号 = 出手秒 × 采样帧率），曲线第 0 帧必须 (0,0,0)；末点 Y 相对出生点，贴地 ≈ 负的出手高度，否则碰不到地不爆炸。
 - 枪口表按发射相位采样。子 Buff 复制父的 LaunchStartTimeMs 和 LaunchDurationMs，不复制 AlreadyRate。相位 = (现在 − 起点) / 时长，夹在 0 到 1。时长是这次根运动的 TotalDuration，不是表的帧数，也不是别的 Buff 的 Duration。等待只推迟创建。设置根运动成功才把起点改成这一刻；同动作还在播时默认不改。播放动画不改起点（t064，用户核对）。不要把表垫到 Timeline 帧数。
 - 骨架挂点轨道按 `RootMotionComponent.motionType` 现取，动作切换后还在飞的子弹会跟新轨道。
-- 二阶段：轨迹未 Awake / startTimeStamp=0 / totalTime 无效时进度「不可读」，只盖章，不能当成 1。进度 1 与 Buff 到期同帧，必须在结束分支 DelayDispose 之前处理；找到节点后再置 fired。节点 LifeTimeMs 不延长创建 Buff 和根技能 Buff，宿主时长仍是到期时钟。摘下只离开轨迹；追击和寿命子节点不放在 TrackMove 的更新栈里（t063，用户核对）。
-- Buff 发射的弹体不走定点创建，转向速度是 0。追击会 TurnToUnit，角速度为 0 时不写旋转，弹体保持弹道朝向。摘下时若转向速度约等于 0，把 TurnSpeedBase 写成一圈每秒，与定点创建相同。不改 50_ai，不改 200017501、200017504（2000175，用户核对）。
+- 二阶段：轨迹未 Awake / startTimeStamp=0 / totalTime 无效时进度「不可读」，只盖章，不能当成 1。进度 1 与 Buff 到期同帧，必须在结束分支 DelayDispose 之前处理；找到节点后再置 fired。节点 LifeTimeMs（检视器称作用时间）从摘下起算，到点只停 AI 位移，不销毁弹体，不延长创建 Buff 和根技能；宿主时长仍是到期时钟。它不决定子节点何时执行，子节点里的异步等待自己计时。拿作用时间跳过这段等待，取位置和特效会在摘下当帧发生。追击和子节点不放在 TrackMove 的更新栈里。带等待的子节点不要走 FireWaitChildren，那条路径不接受 Yield（t063 宿主不被拉长；t073 分时钟，用户核对）。进度未到时服务端 Buff 图要 Yield 到摘下再跑子节点；直接成功会拆掉图，子节点里的销毁弹体不会执行。BTDispatcher 没有 BTDestroySpellUnit 的处理器，客户端碰到它直接成功。宿主到期会收掉还在 Yield 的图，时长要盖住摘下后的等待。客户端取位置时单位可能已经没了，空单位不读 Position（t096，用户核对）。
+- Buff 发射的弹体不走定点创建，转向速度是 0。追击会 TurnToUnit，角速度为 0 时不写旋转，弹体保持弹道朝向。摘下时若转向速度约等于 0，把 TurnSpeedBase 写成一圈每秒，与定点创建相同。不改 50_ai，不改 200017501。200017504 后来按用户要求改过阶段飞行和作用时间（t073，用户核对）。
 - 定点节点的 HitActions 不是空的时，摘下拆掉弹体上的 SpellUnitHitActionsComponent，再按该节点的列表新建。飞行命中在 BTCreateBuffUnit，摘下后的命中在 BTDelaySpellUnitAtPos，两份可以不是同一套。客户端预测也会换，新容器的同步 Id 和快照里的不一样（200017504，用户核对）。
-- 二阶段不新建技能体（重开动画会停顿一帧）；前面不要挂「等待轨迹结束」。客端寿命结束特效靠同步字段在移除/预测超时时补放，同配置同节点约 0.5 米 500ms 内只放一次；不改共用的 `50_ai` 超时，也不改 `Config/Spell/2000175-正步炸弹鸟-炸弹小鸟/` 的 200017501、200017504 两份行为树。
+- 二阶段不新建技能体（重开动画会停顿一帧）；前面不要挂「等待轨迹结束」。客端寿命结束特效靠同步字段在移除/预测超时时补放，同配置同节点约 0.5 米 500ms 内只放一次；不改共用的 `50_ai` 超时。200017501 仍不因二阶段去改。200017504 的阶段飞行和作用时间是后来按用户要求改过的，不要再当成冻结（t073，用户核对）。
 - 二阶段动画沿用出生时的 Animator：拆轨迹动画组件再挂、交叉淡化一次；不走 AnimatorParamHelper，不调 `Animator.Update(0)`。
 - 怪物不走 ClampThrowPosAboveGround；SpellUnit 盒子有半高，Y 终点不扣会提前 OnHitGround。
 - 弹体预制体根上若有 Rotation 曲线，进池关掉 Animator 时会把一份默认旋转写进这颗物体自己的 Transform。出池不重置本地旋转，下一发就歪，并且正、歪交替。服务器转的是父对象，池根也不存这份值。删掉根上的 Rotation 曲线即可，不要在公共出生或回池口改所有弹体（vfxmodel_c_projectile_109，用户删曲线后核对）。
@@ -41,5 +41,5 @@
 # 3. 怎么验证
 
 - 只转轨迹后 Copy.Time 是飞行秒、Copy.Distance 是水平 D；拷贝上不再有 animDistance。关贴附后不再拉扯；四发水平方向跟客户端枪口。（Time/Distance 写入未在游戏内核对）
-- 二阶段：进度 0.9 先飞再摘；进度 1 飞完进入追击、不在终点销毁；提前命中不炸寿命特效。定点弹到进度后离开轨迹并追击，机头朝向目标，宿主 Buff 不被节点存活拉长，到期拆掉弹体。客户端已经预测超前时，回滚不再因写同步 Id 空引用而停预测（2000175，用户核对）。
+- 二阶段：进度 0.9 先飞再摘；进度 1 飞完进入追击、不在终点销毁；提前命中不炸寿命特效。定点弹到进度后离开轨迹并追击，机头朝向目标，宿主 Buff 不被节点存活拉长。已经提交的弹体不随宿主到期拆掉，要删靠销毁弹体，且服务端 Buff 图必须走到它。客户端已经预测超前时，回滚不再因写同步 Id 空引用而停预测（2000175，用户核对）。
 - 109：原地连发，只在轨迹里销毁，每发出生朝向都跟施法者，不再一发正一发歪（用户删根 Rotation 曲线后核对）。

@@ -102,6 +102,7 @@
     "parent_task_id": { "type": "string" },
     "resume_task_id": { "type": "string" },
     "parked": { "type": "boolean" },
-    "parked_by": { "type": "string" }
+    "parked_by": { "type": "string" },
+    "svn_update": { "type": "string", "enum": ["done", "skipped"] }
   }
 }

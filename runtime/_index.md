@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-24 17:40 UTC+8
-> 版本号：2.43.0
+> 最新修改时间：2026-12-02 14:14 UTC+8
+> 版本号：2.44.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -17,7 +17,7 @@
   入口：`powershell -File runtime/etctl.ps1 <command> [<task_id>]`
 - [`begin-implement.ps1`](./begin-implement.ps1)  
   职责：把活卡升到 implement，再导出 packet。`write_paths` 越出 profile `allowed_write` 前缀时警告。  
-  副作用：写游标、`current.md`、`current_scope.json`。无 SVN。  
+  副作用：写游标、`current.md`、`current_scope.json`。报告 `ready` 且 `land` 未开时把 `land` 写成 `open`。无 SVN。  
   非独立入口，由 `etctl.ps1 begin-implement` 调用。
 - [`promote.ps1`](./promote.ps1)  
   职责：活卡 idle 时把候选写入活卡。`parked` 包按原阶段提回（含 implement），卡上的 `resume_task_id` 一并提回。**活动槽** `commit_plan.json` 还有未交笔则拒绝（可先 `etctl hold-plan` 暂留）；每笔都已提交则先把活动槽重置为空。`held_commit_plan.json` **不挡** promote。提回时划掉这张卡 `write_paths` 里正好对上的 held 文件，目录项不拆。`-ParkedBy` 只认 `parked_by` 等于该号的一张候选；没有则不提，多张则拒绝。  
@@ -79,7 +79,7 @@
   职责：审计报告的字段核对、held 重合、跳过路径和 diff 指纹。多出来的字段拒绝，避免改法混进事实。文件不在或被忽略才记入 `skipped`。未入库但文件在的整文件写入 diff。  
   副作用：无。非独立入口，由 `audit.ps1` 与 `check-workspace.ps1` dot-source。
 - [`audit.ps1`](./audit.ps1)  
-  职责：`audit-begin` 在 implement 或 awaiting_verify 且还没有报告时创建 `contracts/audit/<task_id>.json`，写入单号、`scope_revision`、diff 指纹、held 重合和 `skipped`，并导出 `contracts/audit/<task_id>.diff`（UTF-8 统一 diff；为空则不开审）。`audit-reopen` 只在 `ready` 时清掉事实再开一审，轮次不动。`audit-rework` 只把 `audit_round` 加 1，最多 2，不改事实。`audit-end` 核对事实条目后改为 ready；单号与文件名不一致则拒绝。`audit-cancel` 只在 `running` 或 JSON 坏了时删掉报告和同名 diff。`audit-status` 只读对照修订号和 diff。没有模板。  
+  职责：`audit-begin` 在 implement 或 awaiting_verify 且还没有报告时创建 `contracts/audit/<task_id>.json`，写入单号、`scope_revision`、diff 指纹、held 重合、`skipped` 和 `land` 为 `closed`，并导出 `contracts/audit/<task_id>.diff`（UTF-8 统一 diff；为空则不开审）。`audit-reopen` 只在 `ready` 时清掉事实再开一审，轮次不动，`land` 重新写成 `closed`。`audit-rework` 只把 `audit_round` 加 1，最多 2，不改事实。`audit-end` 核对事实条目后改为 ready；单号与文件名不一致则拒绝。`audit-cancel` 只在 `running` 或 JSON 坏了时删掉报告和同名 diff。`audit-status` 只读对照修订号和 diff。没有模板。  
   副作用：begin 与 reopen 写报告和 diff；rework 只改轮次数字；end 只把 `status` 改成 ready；cancel 删除这份 running 报告。可能调用 `svn diff`。不改源码。  
   非独立入口，由 `etctl.ps1` 调用。机检 dot-source 其中的对照函数。
 - [`schema/audit.schema.json`](./schema/audit.schema.json)  
@@ -89,8 +89,8 @@
 
 # 2. 版本历史
 
+- 2.44.0（2026-12-02）：开工把 ready 报告的 land 写成 open。新开审重新写成 closed。
 - 2.43.0（2026-11-24）：活动槽没有未交笔时，next-id 和 idle 收成空。还有未交笔且不是当前活卡，next-id 拒绝。
 - 2.42.0（2026-11-24）：未入库但文件在的整文件进 diff。提回时划掉活卡 write_paths 里正好对上的 held 文件。
 - 2.41.0（2026-11-23）：还有未交笔时不提回。活动槽清空后按 parked_by 提回刚被插的那张。
 - 2.40.0（2026-11-23）：findings 最多 7 条。old_logic 按语义合并，单独最多 2 条。
-- 2.39.0（2026-11-23）：审计 diff 改为 UTF-8 统一 diff。导出为空则不开审。

@@ -87,6 +87,22 @@ def run_svn(root, args):
         raise SystemExit("svn " + args[0] + " failed")
     return done
 
+def schedule_deletes(root, paths):
+    # 版本库里有、工作副本已删的路径是删除，不是丢文件。! 先登记 svn delete。
+    missing = []
+    for rel in paths:
+        if (root / rel).exists():
+            continue
+        flag = run_svn(root, ["status", "--depth", "empty", rel]).stdout[:1]
+        if flag == "!":
+            run_svn(root, ["delete", rel])
+            continue
+        if flag == "D":
+            continue
+        missing.append(rel)
+    if missing:
+        raise SystemExit("missing files: " + ", ".join(missing))
+
 def add_unversioned(root, paths):
     for rel in paths:
         info = subprocess.run(["svn", "info", rel], cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -124,9 +140,7 @@ def commit_unit(plan, unit, dry):
     root = Path(str(unit.get("workspace_path") or ""))
     if not root.is_dir():
         raise SystemExit("workspace_path missing: " + str(root))
-    missing = [p for p in paths if not (root / p).exists()]
-    if missing:
-        raise SystemExit("missing files: " + ", ".join(missing))
+    schedule_deletes(root, paths)
     refuse_local_only(root, paths)
     text = message_of(plan, unit)
     if dry:

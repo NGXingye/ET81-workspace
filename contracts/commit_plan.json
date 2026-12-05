@@ -1,5 +1,48 @@
 {
-  "task_id": "none",
-  "summary": "",
-  "units": []
+  "task_id": "t097",
+  "summary": "爬塔开战确认改接 Common 的 SmallPopUpPanel，遮罩不参与缩放，旧确认窗去掉。",
+  "units": [
+    {
+      "id": "u1",
+      "title": "开战弹窗 SmallPopUpPanel 与组件表缩放目标",
+      "hook_task": "128",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Common/SmallPopUpPanelComponent.cs",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Common/SmallPopUpPanelComponent.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Common/SmallPopUpPanelComponentSystem.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Common/SmallPopUpPanelComponentSystem.cs.meta",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIGen/Common/SmallPopUpPanelComponentGen.cs",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIGen/Common/SmallPopUpPanelComponentGen.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/Common/SmallPopUpPanelComponentSystemGen.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/Common/SmallPopUpPanelComponentSystemGen.cs.meta",
+        "Unity/Assets/Res/YIUI/Common/Prefabs/SmallPopUpPanel.prefab",
+        "Unity/Assets/Res/YIUI/Common/Prefabs/SmallPopUpPanel.prefab.meta"
+      ],
+      "status": "committed",
+      "committed_rev": "10387"
+    },
+    {
+      "id": "u2",
+      "title": "准备区改开 SmallPopUpPanel，并去掉旧确认窗",
+      "hook_task": "128",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerPrepClient.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/DynBlockComponentSystemView.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMClimbingTower.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerPrepConfirmViewComponentSystem.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/TowerPrepConfirmViewComponentSystem.cs.meta",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/TowerPrepConfirmViewComponent.cs",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/TowerPrepConfirmViewComponent.cs.meta",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/TowerPrepConfirmViewComponentGen.cs",
+        "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/TowerPrepConfirmViewComponentGen.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/ClimbingTower/TowerPrepConfirmViewComponentSystemGen.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/ClimbingTower/TowerPrepConfirmViewComponentSystemGen.cs.meta"
+      ],
+      "status": "committed",
+      "committed_rev": "10390"
+    }
+  ],
+  "omitted": []
 }

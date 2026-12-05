@@ -43,7 +43,7 @@ function Test-AuditItems($Items, [string]$Kind, [string[]]$Required, [string[]]$
 function Test-AuditReport($Obj, [string]$Stem, [switch]$Closing) {
     $errors = New-Object System.Collections.Generic.List[string]
     if (-not $Obj) { $errors.Add('invalid json'); Write-Output -NoEnumerate $errors; return }
-    $bad = Test-NameSet $Obj @('task_id', 'scope_revision', 'status', 'result', 'diff_hash', 'held_overlap', 'skipped', 'audit_round', 'findings', 'old_logic', 'out_of_scope')
+    $bad = Test-NameSet $Obj @('task_id', 'scope_revision', 'status', 'result', 'diff_hash', 'held_overlap', 'skipped', 'audit_round', 'land', 'findings', 'old_logic', 'out_of_scope')
     if ($bad) { $errors.Add('unknown field ' + $bad) }
     if ([string]$Obj.task_id -ne $Stem) { $errors.Add('task_id must match file name') }
     if ([string]$Obj.scope_revision -notmatch '^\d+$') { $errors.Add('scope_revision required') }
@@ -60,6 +60,8 @@ function Test-AuditReport($Obj, [string]$Stem, [switch]$Closing) {
     }
     $round = Get-JsonProp $Obj 'audit_round'
     if ($null -eq $round -or [string]$round -notmatch '^\d+$' -or [int]$round -gt 2) { $errors.Add('audit_round must be 0..2') }
+    $land = Get-JsonProp $Obj 'land'
+    if ($null -ne $land -and @('closed', 'open') -notcontains [string]$land) { $errors.Add('land must be closed or open') }
     $fn = Test-AuditItems (Get-JsonProp $Obj 'findings') 'findings' @('path', 'line', 'fact', 'conflict', 'conflict_from', 'certainty', 'dimension') @('path', 'line', 'fact', 'conflict', 'conflict_from', 'impact', 'certainty', 'certainty_basis', 'dimension') @{ conflict_from = @('goal', 'plan', 'standards', 'source'); certainty = @('verified', 'inferred'); dimension = @('root', 'authority', 'impact', 'generality', 'cost', 'old_intent') } $errors
     $on = Test-AuditItems (Get-JsonProp $Obj 'old_logic') 'old_logic' @('path', 'line', 'kind', 'fact', 'label', 'goal_relation') @('path', 'line', 'kind', 'fact', 'svn_note', 'intent_trace', 'dependents', 'goal_relation', 'label') @{ kind = @('removed', 'rewritten', 'bypassed'); goal_relation = @('direct', 'bypass'); label = @('bug', 'intentional', 'unknown') } $errors
     $oc = Test-AuditItems (Get-JsonProp $Obj 'out_of_scope') 'out_of_scope' @('path', 'line', 'fact') @('path', 'line', 'fact') @{} $errors
@@ -69,7 +71,6 @@ function Test-AuditReport($Obj, [string]$Stem, [switch]$Closing) {
     if ($Closing -and $result -eq 'none' -and ($fn + $on + $oc) -gt 0) { $errors.Add('result none cannot contain items') }; if ($Closing -and $result -eq 'items' -and ($fn + $on + $oc) -lt 1) { $errors.Add('result items needs at least one') }
     Write-Output -NoEnumerate $errors
 }
-
 function Get-HeldOverlap([string]$Root, [string]$Workspace, [string[]]$Writes) {
     $hits = New-Object System.Collections.Generic.List[string]
     $heldPath = Join-Path $Root 'contracts\held_commit_plan.json'
@@ -175,7 +176,6 @@ function Get-AuditSnapshot([string]$Workspace, [string[]]$Writes, [switch]$Expor
     if ($added.Length -gt 0) { $diff = (([string]$diff).TrimEnd() + "`n" + $added.ToString().TrimEnd()).TrimStart() }
     return [pscustomobject]@{ hash = $hash; skipped = $skipped; diff = $diff; failed = [bool]$svnBlank }
 }
-
 function Write-OpenAudit($Ctx, [int]$Round) {
     $scope = $Ctx.scope
     $writes = @()
@@ -205,6 +205,7 @@ function Write-OpenAudit($Ctx, [int]$Round) {
   "held_overlap": $(ConvertTo-JsonStringArray $overlap),
   "skipped": $(ConvertTo-JsonStringArray $skipped),
   "audit_round": $Round,
+  "land": "closed",
   "findings": [],
   "old_logic": [],
   "out_of_scope": []
@@ -220,7 +221,6 @@ function Write-OpenAudit($Ctx, [int]$Round) {
         diff_path = ('contracts/audit/' + $Ctx.live + '.diff'); status = 'running'
     } | ConvertTo-Json -Compress:$false
 }
-
 function Test-AuditReports([hashtable]$State, [string]$WorkspaceRoot) {
     $dir = Join-Path $WorkspaceRoot 'contracts\audit'
     if (-not (Test-Path -LiteralPath $dir)) { return }

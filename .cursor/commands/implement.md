@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-30 11:30 UTC+8
-> 版本号：1.26.0
+> 最新修改时间：2026-12-02 14:39 UTC+8
+> 版本号：1.30.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /implement 时由 Cursor 注入）
 
@@ -30,31 +30,32 @@
 同一思路失败两次：先列出它依赖了哪些卡片条目或假设，逐条对照源码核实，再继续；不要沿同一方向接着打补丁。
 # 2. SVN 新鲜度
 
-范围：只对路径做 `svn update`——白名单、`read_paths`、`write_paths`、报错堆栈命中的文件。status 为 `?`、`I` 的本地路径与 `add_file` 新文件不做 update，不算失败。禁止整树 update；不碰 `Library/`、`Res/`、`Bundles/`。基准见 [`AGENTS.md`](../../AGENTS.md)。
+范围：只对当时的 `write_paths` 做 `svn update`。status 为 `?`、`I` 的本地路径与 `add_file` 新文件不做 update，不算失败。禁止整树 update；不碰 `Library/`、`Res/`、`Bundles/`。基准见 [`AGENTS.md`](../../AGENTS.md)。
 
-何时 update：
+记号在 `current_scope.json` 的 `svn_update`，取值 `done` 或 `skipped`。只改这个字段，不升 `scope_revision`。
 
-1. 开工：保持现有做法，对 `write_paths` 白名单 scoped update。
-2. 中途小范围 update 后再分析：行为与别人描述或最新版本对不上；切换到另一个模块或报错出现新文件；连续两次「对不上」的失败。
-3. 本单自己改出来的编译错误：默认不 update，先修自己的改动。
+1. 没有这个字段：问要不要先更新，然后停手。不更新，不改源码。
+2. 用户要：更新一次，记 `done`，再改。
+3. 用户不要：记 `skipped`，再改。
+4. 已是 `done` 或 `skipped`：不再更新。后补的路径也不自动更新。本单自己的编译错误也不更新。
+5. 用户明确说再更新：再更新一次当时的 `write_paths`，记 `done`。
 
-Trunk 上动手分析前先做廉价检查：对关键文件 `svn status` 加 `svn log -l 3`（或 `svn info`）。有近期相关提交就先 update 再分析。
-
-没有 update 就下结论时，回复里明确写「基于本地 WC，未对齐最新 SVN」。
+`svn status` / `svn info` 可以看，不因此更新。没更新就下结论时，回复写「基于本地 WC，未对齐最新 SVN」。这一节只管改源码。用户已授权提交时，提交前的更新见 AGENTS，不看这个记号。
 # 3. 执行
 
-`powershell -File runtime/etctl.ps1 begin-implement`。失败则停。只消费 stdout。
+`powershell -File runtime/etctl.ps1 begin-implement`。失败则停。只消费 stdout。已有 `ready` 审计报告且 `land` 未开时，这条命令会把 `land` 写成 `open`，然后再改源码。审计裁定里要改的内容走这一轮，不另开口令。
 
 - 首次（`implement_round` 为 1 且无 `verify_feedback`）：先查卡（见 §1），再按 `plan` 改 `write_paths`。只打开这些文件核对后改。禁止通读 `read_paths`、禁止重推改法、禁止把本单扩成 `plan` 未写的重构。文件与 plan 明显不符则停手。
 - 开工核对 `plan`：trunk 或本地控制工程的脚本是否写了拆 / 合 / 不动及理由（信号见 [`code_structure.md`](../../standards/code_structure.md)，按需查卡）；技能流水线任务末行是否写了本次让 [`skill_spec.md`](../../standards/skill_spec.md) 前进哪一步、是否新增约定或补丁。缺了不拒绝、不为此改 `plan`，在开工回复里补一句判断；新增补丁由 `/harvest` 登记。
 - 测不过：保持 implement，追加 `verify_feedback`，`implement_round+1`；按 §1 的触发条件决定是否再查卡，再读 `read_paths` 并思考。可把与现有 `write_paths` 同目录或被其直接引用的文件追加进包。满 3 轮 `blocked`。审计返工不走这一轮，见 [`audit-apply.md`](./audit-apply.md)。
+- 同一逻辑问题第三次改完仍未解决：停手，不改第四次，不因此 `blocked`，不增加 `implement_round`。在 `evidence` 加一条，写问题和断点（类型与方法），不升 `scope_revision`。能用 Unity MCP 下断点并读到数据就自己取数；不能就列出断点，请用户在 Rider 打断并回传数据。结论写入 `evidence` 后停住，等用户再发 `/implement` 才按结论改。
 
-按 §2 做 scoped `svn update`。本单改到的脚本，注释只按 AGENTS §3：用 Unity 类型名和 API 名写抽象的一条，不举例子，不照抄文件里已有注释。改完删掉复述、例子和含糊句。没碰到的旧注释不动。禁止读编辑器 md。`etctl check` 后请用户验证。不要自动 harvest，不要 `svn commit`。
+按 §2 决定是否更新。已记下则跳过。本单改到的脚本，注释只按 AGENTS §3：用 Unity 类型名和 API 名写抽象的一条，不举例子，不照抄文件里已有注释。改完删掉复述、例子和含糊句。没碰到的旧注释不动。禁止读编辑器 md。`etctl check` 后请用户验证。不要自动 harvest，不要 `svn commit`。
 
 # 4. 版本历史
 
+- 1.30.0（2026-12-02）：这一节只管改源码。提交前的更新不看 svn_update。
+- 1.29.0（2026-12-02）：开工打开审计报告的 land。裁定后的改动走这一轮。
+- 1.28.0（2026-12-01）：同一逻辑问题改三次未解决就停手，断点取证后再等开工。
+- 1.27.0（2026-11-30）：同一张活卡的 svn update 只在用户点名时做一次。
 - 1.26.0（2026-11-30）：拆合核对覆盖 trunk 与本地控制工程。
-- 1.25.0（2026-11-26）：注释按 AGENTS，用 Unity 类型名和 API 名，不照抄文件里的旧注释。
-- 1.24.0（2026-11-20）：审计返工不增加 `implement_round`。
-- 1.23.0（2026-11-12）：注释规范覆盖本单改到的脚本，不限于进 SVN 的。
-- 1.22.0（2026-11-12）：注释按 AGENTS 分要写、改写、不改；写完删复述。

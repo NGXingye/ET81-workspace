@@ -1,4 +1,4 @@
-# Non-entry. Invoked by etctl.ps1 begin-implement. Writes cursor/contract/scope then prints packet. No SVN.
+﻿# Non-entry. Invoked by etctl.ps1 begin-implement. Writes cursor/contract/scope then prints packet. No SVN.
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
 $WorkspaceRoot = Split-Path -Parent $RuntimeRoot
@@ -152,6 +152,27 @@ if ($needWrite) {
     $cursorText = Set-MdField $cursorText 'blocked' 'false'
     $cursorText = Set-HeaderTime $cursorText $stamp
     Write-Utf8 $cursorPath $cursorText
+}
+
+$taskId = [string]$scope.task_id
+$auditPath = Join-Path $WorkspaceRoot ('contracts/audit/' + $taskId + '.json')
+if ($taskId -and (Test-Path -LiteralPath $auditPath)) {
+    $auditText = Read-Utf8 $auditPath
+    $auditObj = $auditText | ConvertFrom-Json
+    $landNow = ''
+    if ($auditObj.PSObject.Properties.Name -contains 'land') { $landNow = [string]$auditObj.land }
+    # 只改 land。整份重写会打乱报告里的事实。
+    if ([string]$auditObj.status -eq 'ready' -and $landNow -ne 'open') {
+        $nl = "`n"
+        if ($auditText.Contains("`r`n")) { $nl = "`r`n" }
+        if ($landNow -eq 'closed') {
+            $auditText = [regex]::Replace($auditText, '"land"\s*:\s*"closed"', '"land": "open"', 1)
+        } else {
+            $opened = '"audit_round": $1,' + $nl + '  "land": "open",'
+            $auditText = [regex]::Replace($auditText, '"audit_round"\s*:\s*(\d+)\s*,', $opened, 1)
+        }
+        Write-Utf8 $auditPath $auditText
+    }
 }
 
 & (Join-Path $RuntimeRoot 'etctl.ps1') packet

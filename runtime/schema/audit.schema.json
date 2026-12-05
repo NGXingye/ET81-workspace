@@ -14,6 +14,7 @@
     "held_overlap": { "type": "array", "items": { "type": "string" } },
     "skipped": { "type": "array", "items": { "type": "string" } },
     "audit_round": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "land": { "type": "string", "enum": ["closed", "open"] },
     "findings": {
       "type": "array",
       "maxItems": 7,

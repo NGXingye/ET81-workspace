@@ -86,13 +86,16 @@ if (Test-Path -LiteralPath $cursorPath) {
 $status = ''
 if ($cursor -and $cursor['task_status']) { $status = [string]$cursor['task_status'] }
 if ($phase -eq 'idle' -or $status -eq 'idle') { Write-GuardResult $false 'live card is idle' $false }
-# 锁在报告 status 上。另做锁文件的话，收尾漏关就会一直写不了源码。
-$auditPath = Join-Path $WorkspaceRoot ('contracts\audit\' + [string]$scope.task_id + '.json')
-if (Test-Path -LiteralPath $auditPath) {
-    $audit = Get-Content -LiteralPath $auditPath -Raw -Encoding UTF8 | ConvertFrom-Json
-    $auditState = [string]$audit.PSObject.Properties['status'].Value
-    if ($auditState -eq 'running') { Write-GuardResult $false 'audit running' $false }
-}
+    # 锁在报告上，不另做锁文件。ready 且 land 未开时拒绝；begin-implement 才打开。
+    $auditPath = Join-Path $WorkspaceRoot ('contracts\audit\' + [string]$scope.task_id + '.json')
+    if (Test-Path -LiteralPath $auditPath) {
+        $audit = Get-Content -LiteralPath $auditPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $auditState = [string]$audit.PSObject.Properties['status'].Value
+        if ($auditState -eq 'running') { Write-GuardResult $false 'audit running' $false }
+        $land = ''
+        if ($audit.PSObject.Properties.Name -contains 'land') { $land = [string]$audit.land }
+        if ($auditState -eq 'ready' -and $land -ne 'open') { Write-GuardResult $false 'audit land closed' $false }
+    }
 if ($status -ne 'in_progress') { Write-GuardResult $false ('task_status ' + $status + ' does not allow source writes') $false }
 
 $route = ''

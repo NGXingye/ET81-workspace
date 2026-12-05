@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-27 15:20 UTC+8
-> 版本号：2.3.14
+> 最新修改时间：2026-12-03 16:55 UTC+8
+> 版本号：2.3.16
 > 文档状态：生效
 > 读取等级：L1（改发射物阶段 BT / 分阶段Buff单位 时）
 
@@ -40,26 +40,28 @@
   2. Stage 字段 = 能力配置盖章（`ballisticId`、`HitActions`、`CollisionDurationMs`、`AnimState`、挂点/特效名）——不是 Children。
   3. Children = 离散生命周期事件后的反应 BT（如 `等待轨迹走完` → `AddBuff`）。仅当产品要「每次命中再跑整棵 BT」才考虑新「等待命中」节点——现在不做。
 - **作者面三类发射语义（交叉引用）**：管线「是逻辑 / 是阶段 / 是事件」互斥；**是阶段**才映射本卡 Stages。**是事件**的 Buff 加在这颗发射物身上，停在当时坐标，用 EventRefKey 引用，不占触碰角色/环境 hit-fx 号。判断可以写在 00，不必写在本节点的 Children。边界在 `skill_tree`，本卡不复制整段转化。
-- **Case A 弹着点爆炸（已验证）**：同树 `BTCreatePhaseBuffUnit.Children` → `等待轨迹走完` → `AddBuff(爆炸Buff号)`。AddBuff 把黑板 `Pos`/`HitPositions` 戳进子 Buff `SpellTarget.HitPosition`（`BuffHelper.TryStampChildHitPosition*`）。爆炸 Buff 自带 Duration + 点特效/`CastShape`；创建 Buff 不必覆盖爆炸窗。勿用接入冲击；勿在 EnterTrack 下挂 0–1 进度事件（除非将来要 progress∈(0,1) 且不停轨）。
+- **Case A 弹着点爆炸**：同树 `BTCreatePhaseBuffUnit.Children` → `等待轨迹走完` → `AddBuff`。AddBuff 把黑板落点写入子 Buff 的 `SpellTarget.HitPosition`。服务端形状读这个值。客户端表现树在 `M2C_BuffAdd` 时就跑，普通 Buff 的组件更新更晚；启动时命中点不是零才把 `HitPosition` 放进添加消息，客户端先写回再跑树。玩家技能根不放。独立状态仍把命中点写入 `TargetPosition`。爆炸表现用位置创建特效，`Pos` 为空时不查黑板，读 `HitPosition`。创建 Buff 特效的挂点不读这个落点。落点播出尚未在这次修复后核对（未验证）。
 - **Case B 施法者烘焙挂点爆炸（设计）**：01（或外层动画 Buff）`AddBuff(新号)`，新号自带 LaunchPoint 烘焙 + 独立 Duration；不走弹体 Stages，不用接入冲击。
 - 入口：`SpellUnitCreatePhaseHelper`；async BT Handler；BuffVM `BuffVMCreatePhaseBuffUnitHandler`；客户端 `SpellUnitPhasePresentInvokeHandler` / present 组件。
 - 甜点顺序：骨 → 特效? → 逻辑 → 持握? → 轨 → 播放动画? → 碰撞?。无表现可略过骨/特效。无接入碰撞则略过碰撞 Stage。要跟骨头走且不飞出，用持握，不要把该挂点烘焙成轨迹。
 - 仍可单独挂旧三节点：握持挂点 / 释放进轨 / 命中开关。杂志类继续用旧创建。
 
 
-- **EnterBone→EnterTrack 同 Unit**：Create 握持→ReleaseToTrack，不新建弹体；present TryConsume 只换皮。握持/Create 采挂点进度优先用烘焙时钟 elapsed/(Positions.Count/SampleFrameRate)（对齐 AtMs），避免 LaunchDurationMs==0 或快照强制 rate=0 采到第 0 帧导致骨皮接不上。**进轨起飞**：`EnterTrack.TrackSeekMs` 显式配置弹道切入点（→ `ResolveTrackSeekRate` → `SeekToRateForHoldRelease`）；默认 0 从头。多等前段平段是弹道资源问题，不是 Stages 又等了一遍 AtMs；要跳过平段请填 `TrackSeekMs`（如 50054 填 1967），勿写死 rate、勿按 AtMs 自动 seek。
+- **EnterBone→EnterTrack 同 Unit**：Create 握持→ReleaseToTrack，不新建弹体；present TryConsume 只换皮。松开进轨的挂点行用 `EnterTrack.AtMs` × `SampleFrameRate` / 帧数（`ResolveSampleRateAtMs`），不读施法进度。施法进度是 `(now-LaunchStartTimeMs)/LaunchDurationMs`，只有已过时间正好是 AtMs 且 `LaunchDurationMs` 等于表长时才是同一帧。握持跟骨把已过时间 / `TimeScale` 送进同一函数；没有表长时仍用 `LaunchDurationMs`。创建单位没有阶段毫秒，仍走自己的施法进度。**进轨起飞**：`TrackSeekMs` 只寻弹道相位，默认 0 从头，不按 AtMs 自动 seek。无接入轨迹的阶段创建不装 `SpellUnitPhysicsMoveSpec`，物理体保持 Kinematic；`ballisticId<=0` 的全局动力学兜底留给旧创建。
 
 
 # 2. Speed 与时钟
 
 - 阶段节点**不暴露 Speed**；时空归 `BallisticCopy` 的 `Time` 与 `Distance`。`animDistance`、`useAnimDistance` 已删除。
-- EnterTrack 握持后再挂 TrackMove：须 `useBallisticGeometry=true`，否则 `duration*speed(=0)` 零前进距。
+- EnterTrack 握持后再挂 TrackMove：须 `useBallisticGeometry=true`，否则 `duration*speed(=0)` 零前进距。飞行秒和距离因此来自拷贝，不来自宿主时长乘节点速度。客户端动画按这条轨迹进度采样（t073，姿态用户核对）。
 - 是阶段时，阶段 AtMs 是施法起点的绝对时刻，主树不为阶段 Buff 插入 `BTTimeWaitAsync`。逻辑形状没有阶段列表，仍按自己的起点在主树上等待。阶段 Buff 的 Duration 用武装持续时间，不再减去接入骨骼。
 - 接入轨迹本身不阻塞后续阶段；轨完用 `等待轨迹走完`（开火早于 `DelayDispose`）。
 
 # 3. 坑和不变
 
-- 接入轨迹切入段用 `TrackSeekMs` 显式配置；多等前段平段是弹道资源，不是自动 seek 写死 rate。
+- 接入轨迹切入段用 `TrackSeekMs` 显式配置；多等前段平段是弹道资源，不是自动 seek 写死 rate。挂点表的行用 `EnterTrack.AtMs`，不用施法进度；进度对不上时会读到更低的行，弹道再减高度就进地下。（t089，用户核对）
+- 轨完爆炸的客户端用位置创建特效，`Pos` 留空。空 `Pos` 不能拿去查 `BTEnv`。落点放在 `M2C_BuffAdd` 的 `HitPosition` 里，表现树之前写回。玩家技能根不带。挂点特效不读它。（t093，空键红字已见；落点播出未验证）
+- 无接入轨迹的阶段创建不装 `SpellUnitPhysicsMoveSpec`。`ballisticId<=0` 的全局动力学兜底只留给旧创建。开关在运行时代理上，不进旧创建节点检视器。（t089，用户核对）
 - 同一颗 GameObject 出池再上骨：对象池只收回根 TRS，attack3 把朝向写在根 `localRotation`。复位抄回预制体根旋转和缩放，不改根 `localPosition`；挂上骨头前再把根 `localPosition` 抄回预制体，否则上一发留下的世界坐标会变成下一发的局部位置。不要 Rebind 后再 Play 当前状态，那会重新进入 attack3。同一发跟骨或飞行中的不洗。飞行中若开过 `updateWhenOffscreen` 或 `forceMatrixRecalculationPerRender`，出池必须关掉，否则停掉的 Animator 仍按上一发末帧蒙皮。
 - 跟骨皮进轨换父会空一两帧：换父发生在本帧蒙皮更新之后。提前摘骨、补裁剪、渲染时重算矩阵都消不掉，且重算会把上一发末帧留在池里。不要提前 `EnterTrack`，不要改活骨骼或缩放。
 
@@ -84,7 +86,7 @@
 2. 01 等待后创 04；关键帧与动画轴对齐；晚创已过 AtMs 立即落地。
 3. 同 SpellUnitId 两子 Buff：先入轨者不摘后发者骨皮；各 Buff 严格领养自己的 present。
 4. `接入轨迹 → 播放动画(更大 AtMs)`：飞中切到指定 AnimState。
-5. Case A：Children 挂 `等待轨迹走完`→`AddBuff`；轨完爆炸在弹着点（非施法目标点）；创建 Buff 短命、爆炸 Duration 独立；弹体 DelayDispose 后特效仍播完。
+5. Case A：Children 挂 `等待轨迹走完`→`AddBuff`；添加消息带上非零落点后，位置创建特效出现在弹着点。创建 Buff 短命、爆炸 Duration 独立；弹体 DelayDispose 后特效仍播完。这次修复后的落点播出尚未核对（未验证）。
 6. 服务端无 present 占键；客户端 AtMs 到可见骨皮；有接入逻辑后才有权威 Unit/碰撞；仅接入骨骼不 Create（present + CleanupPresentForBuff 到期销毁）。
 7. 旧「创建Buff单位」行为不变；trunk 与 Bridge ScriptsET 成对。
 8. 已有 `PhysicsShape` 的 SpellUnit，未勾接入碰撞再转包围盒，形状还在；勾了接入碰撞再转，形状按这一发写上。还没有形状的无碰撞转盒仍无 Trigger/Box。

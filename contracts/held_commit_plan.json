@@ -10,6 +10,36 @@
       "intent": "只转轨迹时按本地白名单读弹道，不走共享字典",
       "blocker": "LocalBallisticWhitelist 在 svn ignore 的 SkillSyncHeadless.cs。单独提交 ConfigWriter 会让别人编不过。",
       "source_task": "t067"
+    },
+    {
+      "id": "common-button-font",
+      "target_id": "trunk",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn01.prefab",
+        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn02.prefab",
+        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn03.prefab",
+        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn04.prefab"
+      ],
+      "intent": "四个公共按钮的字号和字色有本地改动",
+      "blocker": "这是共用按钮预制体，不是开战弹窗这一单。放进本单会把公共按钮样式一起提交。",
+      "source_task": "t097"
+    },
+    {
+      "id": "small-popup-sprites",
+      "target_id": "trunk",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_maskFullRect.png",
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_maskFullRect.png.meta",
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_panel_s_FullRect.png",
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_panel_s_FullRect.png.meta",
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_chectpoint_base.png",
+        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_chectpoint_holk.png"
+      ],
+      "intent": "开战弹窗用到的遮罩、底图和勾选图",
+      "blocker": "目标禁止提交 Res 下的 png。弹窗预制体引用了这些图，不能跟脚本同一笔交。",
+      "source_task": "t097"
     }
   ]
 }

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-30 14:03 UTC+8
-> 版本号：1.21.0
+> 最新修改时间：2026-12-02 14:39 UTC+8
+> 版本号：1.23.0
 > 文档状态：生效
 > 读取等级：L1（改控制面运行时、trunk 或本地控制工程前必读）
 
@@ -31,7 +31,7 @@
 1. discovery 或改 runtime：读本文件与当前契约、`current_scope.json`、模块配置（若有）。`/implement` 以 `etctl begin-implement` 的 stdout 为准，不要为开工重读本文件。
 2. 改源码按 [`.cursor/commands/implement.md`](../.cursor/commands/implement.md)。禁止对目标工程全树搜索。禁止读 runtime 源码。
 3. 运行时：只打开 `runtime/_index.md` 已登记文件。
-4. 仅当 `write_paths` 非空、`allowed_write` 不是 `workspace_only`，且契约为 `active` 或（`route=fast` 且用户已授权）时，按 §3 对 `write_paths` 做 `svn update`；status 为 `?`、`I` 的本地路径与 `add_file` 新文件不做 update，不算失败；其余失败则停止。其它 discovery 禁止 svn update。
+4. 改源码前的 `svn update` 按 AGENTS：scope 无 `svn_update` 先问再停；`done` 或 `skipped` 不再更新；用户明确说再更新才再更新一次 `write_paths`。`?`、`I` 与 `add_file` 不做 update，不算失败；更新失败则停止。未获选择前禁止 svn update。`route=fast` 同样先看这个记号。用户已授权提交时，每一笔提交前更新这一笔已在版本库的路径，不看 `svn_update`。
 5. 再改文件。源码树内的写入须通过 `etctl guard <path>`（规则在 `runtime_code.md`）。Cursor 钩子会代跑，不通过则写不进去。
 6. `powershell -File runtime/etctl.ps1 check`。
 7. 同步地图、`runtime/_index.md` 或 `targets/`（若路径/脚本/目标集合变了）。
@@ -41,11 +41,12 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 
 # 3. SVN 更新与授权提交
 
-他人可能每天提交。改当前目标前必须把**本单允许写的路径**更新到最新，不要默认对整个目标做一次全树 `svn update`（资源与 Library 体积大）。
+他人可能每天提交。改源码前，同一张活卡不默认反复更新。没有 `svn_update` 时先问；用户点名才对当时的 `write_paths` 更新一次。不要对整个目标做全树 `svn update`（资源与 Library 体积大）。用户已授权提交时，提交前只更新这一笔里已在版本库的路径，不看 `svn_update`。
 
 | 步骤 | 规则 |
 |---|---|
-| 更新 | 对契约/配置的 `allowed_write` 目录或文件执行 `svn update` |
+| 更新 | 改源码前仅用户点名的那一次，对当时的 `write_paths`。记 `svn_update` 为 `done` 或 `skipped`。已记下则跳过 |
+| 提交前 | 用户已授权的那一笔，先更新该笔已在版本库的路径，再 commit。不看 `svn_update`。冲突或失败则停，不提交 |
 | 更新成功 | 重读文件。基准见 [`AGENTS.md`](../AGENTS.md)。对不齐则停下说明，不改那份提交 |
 | 更新失败 | 冲突、锁定、阻碍、网络错误：立即 `blocked`，停止改码。禁止自行 revert 他人文件或 `--accept` 覆盖 |
 | 状态 | 动手前看 scoped `svn status`；白名单内已有不明改动则停下问用户 |
@@ -102,8 +103,8 @@ C# 细规未定时：只改白名单内现有文件或按基线放置新建；�
 
 # 7. 版本历史
 
+- 1.23.0（2026-12-02）：授权提交前更新这一笔已在版本库的路径，不看 svn_update。
+- 1.22.0（2026-11-30）：同一张活卡的 svn update 只在用户点名时做一次。
 - 1.21.0（2026-11-30）：开工拒绝空的目标路径。没有工单号时提交说明不写 `task:`。
 - 1.20.0（2026-11-30）：三棵树分开。拆合阈值归结构卡，`local_only` 只留本文件。
 - 1.19.0（2026-11-30）：脚本结构覆盖 trunk 与本地控制工程，不写业务名。
-- 1.18.0（2026-11-09）：`--fill` 遇暂留相交也退出码 1，收口先停下。
-- 1.17.0（2026-11-09）：held 按工作区匹配；符号相交只报告，`--verify` 不通过。

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-11 11:49 UTC+8
-> 版本号：1.3.0
+> 最新修改时间：2026-12-05 16:17 UTC+8
+> 版本号：1.4.0
 > 文档状态：生效
 > 读取等级：L1（需要框架、程序集、放置或验证事实时读取）
 
@@ -34,7 +34,7 @@
 - 回滚快照的并行恢复不继承调用线程的同步上下文，见 `_index.md` 跨模块的坑。
 - 风格：Tab 宽 4、禁 `var`、大括号必写、块作用域命名空间、用项目 `Log` 不用 `Console`；改已有文件保留原行尾。
 - trunk 内 `Documents/ET框架/Unity工程架构.md` 写的 Unity/C# 版本已过时，不采用。
-- 全局禁碰：`**/Generate/`、`Unity/Library/`、`Unity/Assets/Res/`、`Unity/Bundles/`、`Bin/`、`obj/`、`Share/Share.SourceGenerator/`、`Share/joltc/`。
+- 全局禁碰：`**/Generate/`、`Unity/Library/`、`Unity/Bundles/`、`Bin/`、`obj/`、`Share/Share.SourceGenerator/`、`Share/joltc/`。`Unity/Assets/Res/` 的文本配置按 AGENTS 可读，贴图、模型、音频不读。
 - Core / Loader / 协议生成 / 跨模块批量改动属高风险，先标 `blocked` 再与用户商量。
 - 要在游戏里看见的脚本，写正在打开的那份工程。Trunk 与 BridgeEditor 是两份工作副本，写到没运行的那份，GM 列表和场景里都没有。
 
@@ -42,3 +42,7 @@
 
 - Model/Hotfix 的 Share、Server：dotnet 构建 + ET 分析器，服务端警告即错误。
 - ModelView、HotfixView、YIUI：Unity 编辑器内编译；命令行编不全客户端。批处理入口 `Unity/scripts/unity.ps1`。
+
+# 4. 版本历史
+
+- 1.4.0（2026-12-05）：Res 的文本配置可以读。贴图、模型、音频仍不读。
