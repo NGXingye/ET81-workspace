@@ -119,7 +119,11 @@ if ($outsideMenu.Count -gt 0 -and $menuChoice -ne 'task') {
     Write-BeginError ('write_paths outside profiles/' + $profileForMenu + '.json; ask to widen the menu or set profile_menu task')
 }
 
+$currentProfile = [string]$cursor['active_profile']
+if ($currentProfile -and $currentProfile -ne 'none' -and $currentProfile -ne $profileForMenu) { Write-BeginError 'active_profile conflicts with profile_id' }
+if ($cStatus -eq 'active' -and $contract['profile_ref'] -and $contract['profile_ref'] -ne ('profiles/' + $profileForMenu + '.json')) { Write-BeginError 'profile_ref conflicts with profile_id' }
 $needWrite = -not (
+    $currentProfile -eq $profileForMenu -and
     $cStatus -eq 'active' -and
     $phase -eq 'implement' -and
     [string]$cursor['task_status'] -eq 'in_progress'
@@ -160,6 +164,7 @@ if ($needWrite) {
 
     $cursorText = Read-Utf8 $cursorPath
     $cursorText = Set-MdField $cursorText 'task_status' 'in_progress'
+    $cursorText = Set-MdField $cursorText 'active_profile' $profileForMenu
     $cursorText = Set-MdField $cursorText 'blocked' 'false'
     $cursorText = Set-HeaderTime $cursorText $stamp
     Write-Utf8 $cursorPath $cursorText

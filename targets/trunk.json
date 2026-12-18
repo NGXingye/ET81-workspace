@@ -6,7 +6,10 @@
   "editor": "unity",
   "local_only": [
     "Unity/Assets/Scripts/HotfixView/Client/Module/GM/GM_Command_CastTimelineTrace.cs",
-    "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/CastTimelineDebug.cs"
+    "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/CastTimelineDebug.cs",
+    "Unity/Assets/Scripts/Editor/BuildEditor/LocalPhonePackage.cs",
+    "Unity/Assets/Scripts/HotfixView/Client/Module/Version/LocalPhoneHotUpdateUrl.cs",
+    "Unity/Assets/Resources/phone-hotupdate-url.txt"
   ],
   "forbidden": [
     "Unity/Library/",
@@ -38,6 +41,7 @@
     {"id": "15", "for": "技能逻辑开发相关（包括带有行为树）"},
     {"id": "32", "for": "技能配置相关资源"},
     {"id": "137", "for": "世界地图相关"},
-    {"id": "23", "for": "模型动画控制相关"}
+    {"id": "23", "for": "模型动画控制相关"},
+    {"id": "100320", "for": "工具开发 "} 
   ]
 }

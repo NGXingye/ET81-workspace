@@ -60,14 +60,23 @@ if (Test-Path -LiteralPath $CursorPath) {
     if ([string]::IsNullOrWhiteSpace($sourceRoot)) { Add-CheckError $State 'SOURCE_ROOT' 'empty' }
     elseif (-not (Test-Path -LiteralPath $sourceRoot)) { Add-CheckError $State 'SOURCE_ROOT' $sourceRoot }
     else {
-        $versionFile = Join-Path $sourceRoot 'Unity/ProjectSettings/ProjectVersion.txt'
-        $flatVersion = Join-Path $sourceRoot 'ProjectSettings/ProjectVersion.txt'
-        if (-not (Test-Path -LiteralPath $versionFile) -and (Test-Path -LiteralPath $flatVersion)) { $versionFile = $flatVersion }
-        $expect = Get-BaselineUnityVersion $WorkspaceRoot
-        if (-not (Test-Path -LiteralPath $versionFile)) { Add-CheckError $State 'UNITY_VERSION' $versionFile }
-        elseif (-not $expect) { Add-CheckWarning $State 'UNITY_VERSION' 'baseline has no Unity version' }
-        elseif ((Get-Content -LiteralPath $versionFile -Raw -Encoding UTF8) -notmatch [regex]::Escape($expect)) {
-            Add-CheckWarning $State 'UNITY_VERSION' ('ProjectVersion.txt does not match baseline ' + $expect)
+        $skipUnity = $false
+        $sourceFull = [IO.Path]::GetFullPath($sourceRoot).TrimEnd('\')
+        foreach ($t in @(Get-TargetObjects $WorkspaceRoot)) {
+            if (-not $t.workspace_path) { continue }
+            $targetFull = [IO.Path]::GetFullPath([string]$t.workspace_path).TrimEnd('\')
+            if ($targetFull -eq $sourceFull -and [string]$t.editor -eq 'other') { $skipUnity = $true }
+        }
+        if (-not $skipUnity) {
+            $versionFile = Join-Path $sourceRoot 'Unity/ProjectSettings/ProjectVersion.txt'
+            $flatVersion = Join-Path $sourceRoot 'ProjectSettings/ProjectVersion.txt'
+            if (-not (Test-Path -LiteralPath $versionFile) -and (Test-Path -LiteralPath $flatVersion)) { $versionFile = $flatVersion }
+            $expect = Get-BaselineUnityVersion $WorkspaceRoot
+            if (-not (Test-Path -LiteralPath $versionFile)) { Add-CheckError $State 'UNITY_VERSION' $versionFile }
+            elseif (-not $expect) { Add-CheckWarning $State 'UNITY_VERSION' 'baseline has no Unity version' }
+            elseif ((Get-Content -LiteralPath $versionFile -Raw -Encoding UTF8) -notmatch [regex]::Escape($expect)) {
+                Add-CheckWarning $State 'UNITY_VERSION' ('ProjectVersion.txt does not match baseline ' + $expect)
+            }
         }
     }
     $idle = ($cursorFields['task_status'] -eq 'idle')
@@ -146,6 +155,10 @@ if (Test-Path -LiteralPath $ContractPath) {
         }
         $prof = [string]$scopeObj.profile_id
         if (-not $prof -or $prof -eq 'none') { $prof = [string]$cursorFields['active_profile'] }
+        if ($cf -and $cf['contract_status'] -eq 'active' -and $prof) {
+            if ($cursorFields['active_profile'] -ne 'none' -and $cursorFields['active_profile'] -ne $prof) { Add-CheckError $State 'PROFILE' 'active_profile conflicts with profile_id' }
+            if ($cf['profile_ref'] -ne ('profiles/' + $prof + '.json')) { Add-CheckError $State 'PROFILE' 'profile_ref conflicts with profile_id' }
+        }
         if ([string]$scopeObj.phase -ne 'idle' -and $prof -and $prof -ne 'none') { Test-ProfileMenu $State $WorkspaceRoot $scopeObj $prof }
         $planObj = Get-JsonObject (Join-Path $WorkspaceRoot 'contracts/commit_plan.json')
         if ($planObj -and [string]$scopeObj.phase -ne 'idle') {

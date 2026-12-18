@@ -14,14 +14,14 @@
 # 1. 怎么运转
 
 - 作者面：SkillEditor `BallisticConfig` 是唯一权威（目录 `globalconfig/ballistic`，无 s；资产 `ballistics_m{怪}_{Key}`）。D = 以发射点为圆心的水平半径，终点必在圆上；正算统一走 `DirectionalPathEval`：`fire + dir×D×p + right×X + up×Y + dir×Z`。
-- 转换：`SampleBallisticCurves` 把曲线求值写入 OffsetPositions。有前向距离且 X 曲线已有关键点时，采样条数等于 X 的关键点数，不是按 D 再细分；两个关键点写出的 Copy 就是两点直线。不再写 `animDistance`（trunk r8924 已删该字段和 `useAnimDistance`）。只转轨迹再由本地 Launch 把飞行秒写入 `Copy.Time`、D 写入 `Copy.Distance`。
+- 转换：只转轨迹加载已有 `BallisticCopy{id}.asset`，没有则失败，不再 `SampleBallisticCurves`。飞行秒写入 `Copy.Time`，水平距离沿用 Copy，不从 BallisticConfig 的 D 覆盖。不再写 `animDistance`（trunk r8924 已删该字段和 `useAnimDistance`）。轨迹技能未跑。（未验证）
 - 运行：`pos = 挂点 + rate×L×fwd + right×X + up×Y + L×Z×fwd`。定点几何（`useBallisticGeometry`）的长度是 `Copy.Distance`，时长是 `Copy.Time`（有 overrideSpeed 时用 Distance/speed）。没有这面几何时，怪物 L 仍是节点 speed × 子弹 Buff 秒，Time 与 Distance 都为 0 才用 Copy。采样点数 = OffsetPositions.Count，相邻点直线插值。阶段松开进轨会打开这面几何，姿态和位移共用拷贝上的秒（t073，用户核对）。调试器未读 totalTime。
 - 二阶段：`BTDelaySpellUnitAtPos` 挂在 OnEachLaunchChildren，当帧只盖章；进度到了摘掉 TrackMove、换 AI 移动，寿命/速度/命中/行为写在同一发上，原地不吸附。
 - 关键入口：`SpellUnitHelper.cs` 留公共类型和定点创建入口。`SpellUnitHelperDelay.cs` 到进度摘下，下一拍再追击。`SpellUnitHelperLaunch.cs` 算挂点位姿并握住。`SpellUnitHelperCreate.cs` 组装弹体、飞行时长和落地动画。`SpellUnitHelperLife.cs` 轨迹结束和寿命结束。另有 `SpellUnitTrackMoveComponentSystem.cs`、`BuffVMCreateBuffUnitHandler.cs`、`SpellUnitVisualAttach*`、Bridge `SpellConversionEngine.ConfigWriter.cs`。
 
 # 2. 坑和不变量
 
-- 不要把 TrackMove 改成 Z 当米。`animDistance` 与 `useAnimDistance` 已删除，不要再写这两个字段。已 ÷D 的资产不要重复转。场景弧在鼓包里，进 BallisticConfig 要先烘焙。只转轨迹只拷已有曲线。X/Y 是米、Z 是偏移/D，不要从 Copy 反解回场景弧。
+- 不要把 TrackMove 改成 Z 当米。`animDistance` 与 `useAnimDistance` 已删除，不要再写这两个字段。已 ÷D 的资产不要重复转。场景弧在鼓包里，进 BallisticConfig 要先烘焙。只转轨迹只认已有 BallisticCopy，不从 BallisticConfig 重采样。X/Y 是米、Z 是偏移/D，不要从 Copy 反解回场景弧。
 - 曲线 0～1 是这一发从出生到结束的进度，没有全局播放头；源曲线末时间对齐子弹 Buff 飞行秒，不是技能总长。
 - 空中「拉扯」先查视觉贴附，不是采样或碰撞。贴附不再由 `useAnimDistance` 开关。不要为关贴附去上游清 Z 曲线。
 - 出生点是挂点表在发射相位那一帧（帧号 = 出手秒 × 采样帧率），曲线第 0 帧必须 (0,0,0)；末点 Y 相对出生点，贴地 ≈ 负的出手高度，否则碰不到地不爆炸。
@@ -40,6 +40,6 @@
 
 # 3. 怎么验证
 
-- 只转轨迹后 Copy.Time 是飞行秒、Copy.Distance 是水平 D；拷贝上不再有 animDistance。关贴附后不再拉扯；四发水平方向跟客户端枪口。（Time/Distance 写入未在游戏内核对）
+- 只转轨迹后 Copy.Time 是飞行秒；Distance 沿用共享 Copy 上已有的值，不再用 BallisticConfig 的 D 覆盖。拷贝上不再有 animDistance。关贴附后不再拉扯；四发水平方向跟客户端枪口。（轨迹技能未跑，未验证）
 - 二阶段：进度 0.9 先飞再摘；进度 1 飞完进入追击、不在终点销毁；提前命中不炸寿命特效。定点弹到进度后离开轨迹并追击，机头朝向目标，宿主 Buff 不被节点存活拉长。已经提交的弹体不随宿主到期拆掉，要删靠销毁弹体，且服务端 Buff 图必须走到它。客户端已经预测超前时，回滚不再因写同步 Id 空引用而停预测（2000175，用户核对）。
 - 109：原地连发，只在轨迹里销毁，每发出生朝向都跟施法者，不再一发正一发歪（用户删根 Rotation 曲线后核对）。

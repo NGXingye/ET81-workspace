@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-05 16:43 UTC+8
-> 版本号：1.20.0
+> 最新修改时间：2026-12-16 21:14 UTC+8
+> 版本号：1.24.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中爬塔 / TowerView / 任务栏 / TowerWinView 时读取）
 
@@ -7,7 +7,7 @@
 
 > 速览：爬塔的 YIUI 界面（关卡分页、楼梯背景、主界面任务栏、胜利界面）加上客户端与服务端同一套的层解锁三闸和爬塔 GM。
 > 最大风险：手改 Gen / 运行时改预制体布局被 YIUI 数据绑定覆盖，以及只改客户端被服务端记账拒绝。
-> 做对的标准：第一页右下为第 1 层、两端滑动卡死；任务栏显示「已击杀/总数」；锁提示与服务端判定一致。
+> 做对的标准：第一页右下为第 1 层、两端滑动卡死；任务栏显示「已击杀/总数」；锁提示与服务端判定一致；可挑战自由层再进和上线都从准备区重开，主线层仍续打。
 >
 > 门禁：`profiles/climbing_tower.json`
 
@@ -17,21 +17,21 @@
 - 层号显示只走 CDE：代码 SetValue `u_DataLayerNNum / FinishStateN / IsSelectN`，前提是原件已把每个 Text_Title 反向绑到对应键并点生成。
 - 任务栏只走 CDE：Panel_Task01/02/03 的击杀、总数、完成、怪物进度条都 SetValue。total≤0 整行隐藏。机关没有配置总数，行保持隐藏。数字只绑 Panel_Unfinished；Panel_Finished 在预制体里保持不勾选。
 - 三闸 AND（0 跳过）：PreFloorID（已通关层达到该号）、PreStoryRaidID（最高可抵达 `MaxStoryRaidId` 必须大于该号；清完推图 N 后进度写成 N+1，所以填 N 要等 N 打满）、PreQuestID（任务完成）。主线比较在客户端 `IsStoryPreMet`、服务端 `IsFloorUnlocked` 与 `TryRecordTowerFloorClear`，三处同一口径。任务闸是 `TowerFloorQuestUnlockHelper` 与 `TowerFloorQuestUnlockServerHelper`。
-- 当前层击杀分普通怪、Boss 两份存档（`towerKilledMonsterCount` / `towerKilledBossCount`），另存剩余复活和分组击杀。服务端按整图累加并封顶，Pack 直推。人还在塔里关游戏不改当前层，上线仍续这一层。主动离开把层号抄到 `towerProgressFloorId`，再把 `CurrentTowerFloorId` 写成 0，击杀和复活次数不动；再进同一层时恢复层号后清暂存。`EndTowerChallenge` 把暂存清 0。
-- 出怪和额度分开。`MonsterCount` / `BossCount` 只是本层清图额度（任务栏分母、击杀封顶、够数过关），不决定刷几只，也不随层去改场景。实际刷怪是该图任务召唤：`summonId` 等于场景 `MonsterBatches.batchId`，一批里有几个点就刷几只；同一 `RaidID`+`MapID` 的层共用这些批次。已在同一副本再进下一层会强制新建实例，击杀位却在玩家任务变量上（`varName` 空则 `.SummonMonster_{任务}_{状态}_{地图}_{副本}_{召唤Id}`，不含层号）。换层只清层击杀数，不把这些变量置 0。要重刷已击杀的点，把该图各批次的变量置 0。
+- 当前层击杀分普通怪、Boss 两份存档（`towerKilledMonsterCount` / `towerKilledBossCount`），另存剩余复活和分组击杀。服务端按整图累加并封顶，Pack 直推。主线层（Mode 1）人还在塔里关游戏不改当前层，上线仍续这一层；主动离开把层号抄到 `towerProgressFloorId`，再把 `CurrentTowerFloorId` 写成 0，击杀和复活次数不动，再进同一层时恢复层号后清暂存。可挑战自由层（Mode 2，且不是已通关又 `AllowReChallenge == 0`）不续打：再进和人还在图里上线都清击杀、复活和该图各批次召唤击杀变量，并把 `towerCombatFloorId` 写成 0。已通关且不可重挑战的层仍补满击杀，不整层重置。`EndTowerChallenge` 把暂存清 0。
+- 出怪和额度分开。`MonsterCount` / `BossCount` 只是本层清图额度（任务栏分母、击杀封顶、够数过关），不决定刷几只，也不随层去改场景。实际刷怪是该图任务召唤：`summonId` 等于场景 `MonsterBatches.batchId`，一批里有几个点就刷几只；同一 `RaidID`+`MapID` 的层共用这些批次。已在同一副本再进下一层会强制新建实例，击杀位却在玩家任务变量上（`varName` 空则 `.SummonMonster_{任务}_{状态}_{地图}_{副本}_{召唤Id}`，不含层号）。主线层换层只清层击杀数，不把这些变量置 0。可挑战自由层再进或上线时，按该 `RaidID`+`MapID` 的每一条怪物召唤把变量置 0，不能只清 `TryFindMonsterSummon` 返回的第一条。爬塔不写 `PlayerRaidData`，新开的一间按这些变量刷怪。
 - 首通额外 RewardKind=2：`GuaranteedDrop == 1` 的行全部发放且不进权重；其余行仍按 Probability 抽一条，权重全 0 退回第一条。Probability 等于 100 没有特殊含义。Kind 1 仍抽一条，Kind 4 仍按配置全发。
 - 关卡奖励预览：`Mode == 2` 且配了扫荡则只显示 Kind 4，否则显示 Kind 1 和 2。同一 ItemId 合成一张，数量相加。图标挂组件表 `u_ComRewardList1`–`5`，该引用必须指到本格的 `Panel_Rewards`。
-- 未扫荡页右侧：`RewardKind` 1 挂 `u_ComClearRewardList`，2 挂 `u_ComFirstClearRewardList`。两个键都指到各自 Scroll 的 Content。数量用配置值，不乘扫荡次数。旧键 `u_ComInfoRewardLIst` 已从组件表去掉。
+- 未扫荡页右侧：`RewardKind` 1 挂 `u_ComClearRewardList`，2 挂 `u_ComFirstClearRewardList`。两个键都指到各自 Scroll 的 Content。数量用配置值，不乘扫荡次数。旧键 `u_ComInfoRewardLIst` 已从组件表去掉。可扫荡层的扫荡奖励挂 `u_ComSweepRewardList`，必须指到 `Content_Retry`，只列 RewardKind 4。次数是 `u_DataSweepCount` 和 `u_DataSweepTotal`，上限是这一次的 `MaxSweepTaskCount`。减到 1，加到该上限。最大按钮先按体力能付的次数，再被该上限封顶。体力不够点扫荡，确认框标题扫荡失败、正文体力不足。关闭界面时扫荡预览和另外三组一起清。（t109，用户核对）
 - 正式胜利从 `YIUIMgrComponent.Inst.Root` 打开 ClimbingTowerPanel 再开 TowerWinView，仍发通关协议。GM 预览才设 GmPreviewOpen。倒计时归零与下一层按钮同一口径：`u_DataIsNextFloorOpen == 1` 走已有的进入下一层，否则离开。先关窗再发挑战。人还在本层时不要把 `towerWinTriggeredFloorId` 清 0，主界面会立刻再开胜利窗；进层后 `ClearTowerTaskList` 会清这个号。
 - 主界面爬塔放 `MainPanelComponentSystem.ClimbingTower.cs`，不要再往 `MainPanelComponentSystem.cs` 里叠。`OnEventOpenClimbingTowerAction` 与 `OnEventOutClimbingTowerAction` 留在大文件：生成器只扫这一份，参数名必须是 `self`。
 - 主界面功能按钮只读单位上的 `FunctionOpenComponent.OpenedFunctionIds`（`FunctionOpenHelper.IsOpen`），不读任务进度，也不按 `TaskState` 补开。编号由该状态进入动作里的 `QuestActionOpenFunction` 在 `GotoState` 时写入并同步。爬塔是 `ClimbingTower`（3），配在任务 5 状态 5 的进入动作。人已经停在后面的状态，或只重导 `QuestConfigCatagory.bytes`，都不会补写；要补就跳回状态 5 再进一次。人在爬塔图内时 `u_DataShowClimbingTowerBtn` 仍写 0。显隐不记在主界面字段上。
-- 未开战进塔就是准备区。客户端阶段只认 `PlayerData.TowerCombatFloorId` 是否等于 `CurrentTowerFloorId`，不认阻挡开关。这个号从 `PlayerSaveDataComponent.towerCombatFloorId` 抄过来再 `Pack`，不进 `CopyTowerRunState`。确认窗在仍是准备区、且目标是有效阻挡时打开：碰上，或屏幕点到 `NpcInteractType.DynamicBlock`。有效阻挡是 `DynSceneObjType.DynBlock`，且 `PhysicsShape` 不是 `PhysicsEmptyShape`，不认配置 id。没有这种阻挡就不能确定。确定复用已在本层的 `C2M_TowerChallenge`：还在等确定时先确定，不二次扣体力、不再传送，并把本图有效阻挡全部关掉。`MonsterGroupSleepComponent` 只让整场跳过行为树，不停物理。清掉该号后，下次进同一层再走准备区。
+- 未开战进塔就是准备区。客户端阶段只认 `PlayerData.TowerCombatFloorId` 是否等于 `CurrentTowerFloorId`，不认阻挡开关。这个号从 `PlayerSaveDataComponent.towerCombatFloorId` 抄过来再 `Pack`，不进 `CopyTowerRunState`。确认窗在仍是准备区、且目标是有效阻挡时打开：碰上，或屏幕点到 `NpcInteractType.DynamicBlock`。有效阻挡是 `DynSceneObjType.DynBlock`，且 `PhysicsShape` 不是 `PhysicsEmptyShape`，不认配置 id。没有这种阻挡就不能确定。确定复用已在本层的 `C2M_TowerChallenge`：还在等确定时先确定，不二次扣体力、不再传送，并把本图有效阻挡全部关掉。`MonsterGroupSleepComponent` 只让整场跳过行为树，不停物理。清掉该号后，下次进同一层再走准备区。传送前只把 `towerCombatFloorId` 写成 0 并落盘，不调用 `TowerPrepServer.Reset`。
 - 准备区确认窗是 Common 面板 `SmallPopUpPanel`，不再是 `ClimbingTowerPanel` 的 `TowerPrepConfirmView`。爬塔面板已经开着就用它所在场景的 `YIUIRoot`，否则用 `YIUIMgrComponent.Inst.Root`。不要为这张弹窗再打开爬塔面板，关闭时也不要关它。打开不要发 `SetMainPanelActive` 把主界面淡出；关掉弹窗时在当时的 UI 根场景上把主界面设回显示。勾选是 `u_DataChecked`。开关缩放只写组件表字段 `u_ComPanel_Window`，根 `RectTransform` 保持 `Vector3.one`。入口是 `TowerPrepClient.Open` 和 `ClearSkipToday`。旧确认 View 的 C# 和预制体已删。（t097，用户核对）
 - 右上角显隐绑 `u_DataShowTopRight`，比较值为 1。准备区该值为 1、`u_DataIsClimbingTower` 为 0；开战为 0 和 1。准备区 `u_DataMapLayoutHold` 为 1，两块地图根保持激活，只改预制体上已有的 `CanvasGroup`。不运行时加组件，不设 `LayoutElement.ignoreLayout`。准备区不写 `u_DataMapZoomed`。
 - 入口红点是 `Button_ClimbingTower/RedDotBindItem_2` 的 Key17。`TowerUnlockRedDotHelper` 用 `SetTips` 再 `SetCount`。节点保持激活，数量 0 时 CanvasGroup alpha 为 0。标记放 PlayerPrefs，不放主界面字段。
 - 胜利界面 `ClimbingTowerPanel.YIUIOpen` 停用左摇杆并 `NotifyMoveStickReleased`，关闭再启用。主界面隐藏只淡 CanvasGroup，停不住已经按住的移动。
 - 进图 `Panel_Toastmap` 留在 `MainPanelComponentSystem.RefreshToastMap`。当前层 `ReviveMode` 为无限复活时整段不打开。有限复活才播：播放期间停掉 `u_DataShowClimbingMark` 的显隐绑定，数字写 `TowerFloorConfig.ReviveCount`，播完再启用绑定并置假。
-- 准备区确认窗勾选记在客户端 PlayerPrefs，键按玩家号，到期取场景 `Fiber.ServerNow` 的次日 6 点。继续装备和开启挑战关闭时都记。到期前再碰有效阻挡不再开窗，直接确定开战。GM 重置准备区要在客户端清掉这份记录。
+- 准备区确认窗勾选记在客户端 PlayerPrefs，键按玩家号，到期取场景 `Fiber.ServerNow` 的次日 6 点。打开时 `u_DataChecked` 写成真。不关掉勾，离开和开战都记，到期前再碰不再开窗，直接确定开战。关掉勾则这次不记，下次仍弹并再次默认勾上。GM 重置准备区要在客户端清掉这份记录。（t098，用户核对）
 - 准备区任务引导不按引导号放行。`QuestState.GuideId` 大于 0，且 `MapId` 等于当前场景地图、人还在准备区，才启动整棵树。推图只看 `GuideId`。开战停整棵树。10031 仍是一棵顺序：点击在前，最后一个子节点是显示寻路路线。10107 只做解锁飞线。
 - 显示寻路路线读 `PathwayConfig`。路径 `Map` 与 `Scene.Name` 一致（可只差 `_runtime`）时画到该条 X、Y、Z。对不上时，当前场景只绑了一条路径就用那条，否则不画。空 `Map` 仍画该条坐标。爬塔场景里单点点击直接成功，顺序才能跑到后面的寻路线。
 - 关键入口：`YIUISystem/ClimbingTower/ClimbingTowerPanelComponentSystem.cs`、`TowerPrepClient.cs`、`YIUISystem/Common/SmallPopUpPanelComponentSystem.cs`、`TowerViewComponentSystem.cs`、`Item_Stage1ComponentSystem.cs`、`TowerWinViewComponentSystem.cs`、`HotfixView/Client/RedDot/TowerUnlockRedDotHelper.cs`、`YIUISystem/Main/MainPanelComponentSystem.ClimbingTower.cs`、`MainFunctionOpenView.cs`、`Hotfix/Server/Demo/Map/Tower/TowerPrepServer.cs`、`Model/Share/Quest/Action/QuestActionOpenFunction.cs`、`HotfixView/Client/Module/Guide/BTGuide_RouteShowHandler.cs`、`BTGuide_GuideClick_SingleNodeHandler.cs`。
@@ -48,6 +48,7 @@
 - `UIDataBindActive` 检查器上的「值」是 `Refresh` 写下的快照。运行中以 MainPanel(Clone) 数据表为准。比较值写成 0 时，数据写 1 仍把 `Panel_TopRight` 关掉。（t090，用户核对）
 - 整场休眠若把物理档打成 Sleep，怪会停在生成时的离地高度。只停行为树。（t090，用户核对浮空）
 - 准备区地面引导不要拿空气墙或动态物件当终点。线的终点是路径管理里绑了当前 Runtime 场景名的路径点。顺序里点击失败会停住，后面的寻路线不会跑；寻路线不要挂在点击的子节点上。只改引导资产不生成数据，运行仍是旧树。（t091，用户核对）
+- 战斗教学的武器弹道预览不走 `PathwayConfig`。那根线挂在 1 级武器挂点上，按 `InjuryTrajectoryType` 选全局表。细则在 `guide`。
 - 当日不再提示只在客户端。服务端重置准备区清不到 PlayerPrefs。只在一个关闭按钮上记，另一个关掉就丢。（t091，用户核对）
 - 准备区整场休眠挡不住宠物攻击。`AI_PetAttackHandler.Check` 看场景 `MonsterGroupSleepComponent.Sleeping`，不看单只距离休眠，也不看安全区。（t091，用户核对）
 - 准备区点击开战不要再查 `IsBlockActivated`。碰撞上这道检查留给已经关掉的阻挡。普通阻挡关掉后交互类型是 `NpcInteractType.None`。多显示对象里常驻挖洞才会在关掉后仍保持 `DynamicBlock`，准备区这面墙不走那一支。开战之后准备区已经结束，点击也不会再开窗。（t094，开窗尚未在运行中核对）
@@ -64,9 +65,12 @@
 - GM 页签 `EGMType.ClimbingTower=13`（12 已被机械臂占用）；ServerGM 目录只加爬塔命令。GM 第二次打开同一胜利界面时点道具高亮不稳定（已知未收口）。
 - 整数键的字典用 ArrayOfArrays。Document 配整数键会在离开存档时 SerializeKeyString，无法退出。旧的整图击杀字典只用于把已有进度并进普通怪/Boss，不作为现行计数。
 - 主动离开不要调用 `EndTowerChallenge`，它会把击杀清掉。暂存层号不要写进旧的 `towerFloorKillCounts`，那份旧数据在当前层为 0 时会把人送回塔里。
+- 可挑战自由层有两道门。只改 `BeginTowerChallenge` 时，人还在塔里下线或死机仍从 `C2G_EnterMapHandler` 回到旧实例，而且击杀数先按存档取了最大值。清进度要在这次合并之后、回到旧实例之前，再 `GotoRaid` 另开一间。`TowerPrepServer.Reset` 会在传送前推送，和旧图移除撞在同一队列上。置 0 召唤变量会让共用这张图的主线层已击杀点也再刷。（t109，用户核对）
 - 奖励父节点绑到 `Panel_Reward` 时，隐藏模板会把 ImageBg 关掉，图标挂成它的兄弟。不要按名字再找 `Panel_Rewards`。
 - 右侧奖励的 ScrollRect 不要挂在带标题的那一层，遮罩会裁掉标题。Content 的 ContentSizeFitter 只开横向 Preferred Size 时，高度停在窄条上，图标被压扁；纵向也要 Preferred Size。两组 Content 不能绑同一个节点，后刷新的会清掉先挂上的道具。
-- 组件表删了键但没重新生成时，打开仍会 `FindComponent`，报「组件表中没有这个组件」。子 CDE 被删后列表里留下 null，报「存在null对象的childCde」；在 CDE 总表点自动检查，按当前层级重收。手改生成类下次点生成会被覆盖。
+- 组件表删了键但没重新生成时，打开仍会 `FindComponent`，报「组件表中没有这个组件」。子 CDE 被删后列表里留下 null，报「存在null对象的childCde」；在 CDE 总表点自动检查，按当前层级重收。手改生成类下次点生成会被覆盖。点生成在已有事件方法后面再写出空方法时，删掉空的那份。生成类去掉的子组件字段不要写回生成类，手写引用一起删。（t109，用户核对）
+- 扫荡次数绑 `u_DataSweepCount` 与 `u_DataSweepTotal`。填充串没有占位时画面不跟数据走。`MaxSweepTaskCount` 是这一次的上限，没有按日累计。（t109，用户核对）
+- 待整理：`TowerViewComponentSystem` 已超过 1500 行，扫荡次数和奖励预览仍写在这个文件里。
 - 表里首通额外的 `GuaranteedDrop` 全是 1 时，该层额外全部掉落，不再多选一。想抽一条要把参与抽取的行改成 0。
 - 不按配置顺序或刷怪点列表拆怪。那样会把后加载批次里没打过的怪一起拆掉，差几只卡关。任务批次里已经记上击杀位的槽位，重进不再刷；没记上的点会再刷。同一层击杀计数接着走。
 - 两层共用一张爬塔图时，先打的层把召唤击杀位置上后，后一层新建实例仍跳过这些点，图是空的，任务栏额度却是后一层自己的 `MonsterCount`。召唤 Id 不编码数量，也不按层切换。重刷要置 0 的是击杀变量，不是改层表数量。（地图 10007 第七、八层，用户核对空图；批次与变量名读配置）
@@ -75,4 +79,4 @@
 
 # 3. 怎么验证
 
-入口红点：体力跨过一整份消耗才亮，进页面后下一份才再亮；通关或 GM 跳任务后体力够下一层即亮；GM 回退锁上后再解开，体力够消耗再亮；登录后进度仍是 0 的同步不误亮；下线前灭的重进仍灭，亮的仍亮。第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；下一层可进时倒计时归零进入下一层，右上角和怪物计数是新层；不可进时仍离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。未通关层退出再进，普通怪和 Boss 计数续上；击杀变量里已记下的点不再刷，没记下的点会再刷。两层共用一张图时，先打完的层会让后一层这些点也不刷，任务栏总数仍是后一层自己的 `MonsterCount`。主动离开后再登录停在进塔前的地图，再进同一层击杀还在。任务已过解锁状态但爬塔按钮不在时，看 `OpenedFunctionIds` 有没有 3；没有就跳回状态 5 再进一次，出现 3 后按钮为 1。只重导任务二进制不补这个号。人在爬塔图内按钮仍为 0。加载未完成就碰空气墙，只出确认窗，不闪选关页，不报面板已归属另一场景；关掉后再碰，要等关闭后的冷却。开战弹窗遮罩立刻满屏，缩放只在 `u_ComPanel_Window`；不要为弹窗再开 ClimbingTowerPanel。本图没有类型为阻挡且碰撞形状非空的动态物件时停在准备，不能开战；有则碰上或点到都弹窗，确定后这些阻挡一起关掉，不认配置 id。勾选当日不再提示后，两个关闭都记住，次日 6 点前再碰直接开战；GM 重置准备区后再出窗。准备区宠物不打。进塔准备区不弹出点击，地面线画到本场景路径点；退出推图点击还在；确定开战后这棵引导停掉。确定后再进同一层是战斗，因为已开战层号对上当前层，不因为墙关掉。从大厅再开选关页，`TowerView` 仍在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。
+入口红点：体力跨过一整份消耗才亮，进页面后下一份才再亮；通关或 GM 跳任务后体力够下一层即亮；GM 回退锁上后再解开，体力够消耗再亮；登录后进度仍是 0 的同步不误亮；下线前灭的重进仍灭，亮的仍亮。第一页 1–5、第二页 6–10 有字；翻到第三组只有 Image_Bg 克隆；进关显示 0/b，杀一只任务栏加 1，total=0 的行不显示；下一层可进时倒计时归零进入下一层，右上角和怪物计数是新层；不可进时仍离开；锁提示分「前置关卡 / 主线推图 / 前置任务」。前置推图填 N 时，人停在推图 N 的 0% 该层仍锁，N 打满后主线闸通过。主线层未通关退出再进，普通怪和 Boss 计数续上；击杀变量里已记下的点不再刷，没记下的点会再刷。可挑战自由层退出再进，或人还在该层下线、死机后重新登录，计数为 0，先在准备区，该图各批次已击杀的点会再刷，登录进的是新开的一间。已通关且不可重挑战的自由层不整层清空。两层共用一张图时，自由层把召唤变量置 0 会让主线层这些点也再刷，任务栏总数仍是各层自己的 `MonsterCount`。主线层主动离开后再登录停在进塔前的地图，再进同一层击杀还在。任务已过解锁状态但爬塔按钮不在时，看 `OpenedFunctionIds` 有没有 3；没有就跳回状态 5 再进一次，出现 3 后按钮为 1。只重导任务二进制不补这个号。人在爬塔图内按钮仍为 0。加载未完成就碰空气墙，只出确认窗，不闪选关页，不报面板已归属另一场景；关掉后再碰，要等关闭后的冷却。开战弹窗遮罩立刻满屏，缩放只在 `u_ComPanel_Window`；不要为弹窗再开 ClimbingTowerPanel。本图没有类型为阻挡且碰撞形状非空的动态物件时停在准备，不能开战；有则碰上或点到都弹窗，确定后这些阻挡一起关掉，不认配置 id。弹窗默认勾上；不关掉则离开和开战都记住，次日 6 点前再碰直接开战；关掉勾则下次仍弹并再次默认勾上。GM 重置准备区后再出窗。准备区宠物不打。进塔准备区不弹出点击，地面线画到本场景路径点；退出推图点击还在；确定开战后这棵引导停掉。确定后再进同一层是战斗，因为已开战层号对上当前层，不因为墙关掉。从大厅再开选关页，`TowerView` 仍在。Mode 1 预览是通关加首通，同一物品一张；Mode 2 且有扫荡只显示扫荡。未扫荡页选中一层，首通只出 Kind 2、通关只出 Kind 1，多过视口可以横滑，图标完整。可扫荡层右侧列出 Kind 4。次数在 1 和 `MaxSweepTaskCount` 之间，加减和最大会改左边的数字。体力不够点扫荡，标题扫荡失败、正文体力不足。关掉再开，扫荡奖励还在。杀满后 Layer3 上 ClimbingTowerPanel 与 MainPanel 同级，并完成服务端结算。

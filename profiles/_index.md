@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-05 17:23 UTC+8
-> 版本号：1.16.0
+> 最新修改时间：2026-12-11 21:42 UTC+8
+> 版本号：1.18.0
 > 文档状态：生效
 > 读取等级：L1（查找模块配置时读取）
 
@@ -42,11 +42,14 @@
 - [`hand_animator.json`](./hand_animator.json)  
   职责：左右手攻击武器的四套主状态机；只写 Unit 表现目录。  
   读取时机：`active_profile` 为 `hand_animator` 时。
+- [`phone_package.json`](./phone_package.json)  
+  职责：本地手机包初始设置；写 `setup.cmd`、`setup.ps1`、`GlobalConfig.asset` 与 `LocalPhonePackage.cs`。  
+  读取时机：`active_profile` 为 `phone_package` 时。
 
 # 2. 版本历史
 
+- 1.18.0（2026-12-11）：`phone_package` 菜单加上 `setup.cmd`。
+- 1.17.0（2026-12-11）：登记 `phone_package`。菜单只含初始设置的三个文件。
 - 1.16.0（2026-12-05）：坏菜单拒绝。快路径和补卡越出菜单时 guard 同样拒绝。
 - 1.15.0（2026-12-05）：菜单改成 JSON。越出菜单时开工拒绝，只这一单才记 `profile_menu`。
 - 1.14.0（2026-12-05）：`allowed_write` 不限制读。Res 的文本配置可以读。
-- 1.13.0（2026-11-12）：登记 `hand_animator`（t066）。
-- 1.12.0（2026-10-27）：登记 `pet_locomotion`（t049）。

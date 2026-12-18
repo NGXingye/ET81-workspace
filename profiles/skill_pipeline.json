@@ -12,6 +12,27 @@
     "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/BuffSensorSystem.Pose.cs",
     "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/SpellUnit/SpellUnitFollowLaunchPointHelper.cs",
     "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/Equip/DamageShapeHelper.cs",
-    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/Equip/DamageShapeHelper.Prepared.cs"
+    "C:/myProject/trunk/Unity/Assets/Scripts/Hotfix/Share/Module/Unit/Equip/DamageShapeHelper.Prepared.cs",
+    "Assets/Scripts/App/Comm/Battle/behaviac_generated/types/Effect/BallisticSystem.cs",
+    "Assets/Scripts/App/Comm/Config/BallisticConfig.cs",
+    "Assets/Scripts/App/Comm/Config/GlobalConfig.cs",
+    "Assets/Scripts/App/Comm/EditorTools/BallisticBakeService.cs",
+    "Assets/Resources/config/globalconfig/ballistic",
+    "Assets/Resources/prefabs/vfxmodel/vfxmodel_c/vfxmodel_c_projectile/vfxmodel_c_projectile_102/vfxmodel_c_projectile_102.prefab.meta",
+    "Assets/Resources/textures/scene/comm/water/story_map_1_water_mask_4.tga.meta",
+    "Assets/Resources/textures/ui/uivfx/ui/ui_tuitu1_tex.png.meta",
+    "Assets/Resources/textures/ui/uivfx/ui/ui_tuitu2_tex.png.meta",
+    "Assets/Resources/animations/ui/uivfx/anim_effecttype_common_1_timeline_loop.playable.meta",
+    "Assets/Resources/meshs/vfxmodel/vfxmodel_c/vfxmodel_c_projectile/vfxmodel_c_projectile_158.meta",
+    "Assets/Resources/materials/model/equip_c/equip_c_sub11/equip_c_sub11_61300",
+    "Assets/Resources/materials/model/equip_c/equip_c_sub11/equip_c_sub11_61301",
+    "Assets/Resources/materials/scene/tower_map/tower_map_10035.meta",
+    "Assets/Resources/prefabs/model/monster_c/monster_c_100288_death",
+    "Assets/Resources/prefabs/vfx/vfx_c/vfx_c_base_high/vfx_c_base_high_energy.meta",
+    "Assets/Resources/prefabs/vfx/vfx_c/vfx_c_base_low.meta",
+    "Assets/Resources/prefabs/vfx/vfx_pet/vfx_pet_a04.meta",
+    "Assets/Resources/textures/model/equip_c/equip_c_sub11/equip_c_sub11_61300",
+    "Assets/Resources/textures/model/equip_c/equip_c_sub11/equip_c_sub11_61301",
+    "Assets/Resources/textures/vfxmodel/vfxmodel_c/vfxmodel_c_projectile/vfxmodel_c_projectile_50186.meta"
   ]
 }

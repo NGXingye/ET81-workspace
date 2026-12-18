@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-20 18:56 UTC+8
-> 版本号：1.3.0
+> 最新修改时间：2026-12-12 10:32 UTC+8
+> 版本号：1.4.0
 > 文档状态：生效
 > 读取等级：L1（控制面自身任务时读取）
 
@@ -18,7 +18,8 @@
 # 2. 坑和不变量
 
 - `runtime/` 下脚本必须登记在 `runtime/_index.md`，否则机检报错；新增 scope 字段要同时改 schema、`check-helpers.ps1` 允许列表、`idle.ps1` 的空闲禁用列表。
-- `profiles/<id>.json` 只有 4 个键。`allowed_write` 为 `workspace_only` 时 guard 拒绝一切源码写入；否则是目录前缀数组。缺文件、坏 JSON 或 `allowed_write` 无效时，机检报错，开工在改状态前拒绝，guard 也拒绝。`write_paths` 越出时开工和 guard 都拒绝，除非活卡 `profile_menu` 为 `task`。这个记号覆盖这一整张卡。机检对越出仍只警告 `PROFILE_MENU`。
+- `profiles/<id>.json` 只有 4 个键。`allowed_write` 为 `workspace_only` 时 guard 拒绝一切源码写入。其它项必须含斜杠：以斜杠结尾的是目录前缀，否则按全路径精确匹配。没有斜杠的文件名无效。缺文件、坏 JSON 或 `allowed_write` 无效时，机检报错，开工在改状态前拒绝，guard 也拒绝。`write_paths` 越出时开工和 guard 都拒绝，除非活卡 `profile_menu` 为 `task`。这个记号覆盖这一整张卡。机检对越出仍只警告 `PROFILE_MENU`。
+- 游标 `source_root` 对上的目标 `editor` 为 `other` 时，机检不查该目录下的 Unity `ProjectVersion.txt`。Unity 工程目标仍要查。
 - 本地专用写目标 `local_only`，改完跑 `etctl sync-ignores`；机检 `IGNORE_DRIFT` 表示本机 svn 忽略没跟上。
 - 受管理 md 必须四行版头、`# 0. 职责定位` 开头、版本历史收尾且最多 5 条；游标、活契约、候选索引不写历史。
 - 改 md 前先看 `global_rules/md_governance.md`；改键值看 `kv_budget.md`。

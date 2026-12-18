@@ -4,6 +4,7 @@
   "profile_status": "active",
   "allowed_write": [
     "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/ClimbingTower/",
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Common/SmallPopUpPanelComponentSystem.cs",
     "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/ClimbingTower/",
     "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/ClimbingTower/",
     "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/",

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-05 17:23 UTC+8
-> 版本号：2.46.0
+> 最新修改时间：2026-12-18 22:10 UTC+8
+> 版本号：2.50.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -32,7 +32,7 @@
   副作用：写该索引。无 SVN。  
   非独立入口，由 `promote.ps1`、`interrupt.ps1`、`idle.ps1` dot-source。`.cursor/hooks/sync-candidate-index.ps1` 在候选 JSON 写入或删除后调用。机检调用其中的对照函数。
 - [`check-workspace.ps1`](./check-workspace.ps1)  
-  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.json` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀时机检警告 `PROFILE_MENU`，开工则拒绝，除非活卡 `profile_menu` 为 `task`。活卡非空闲时，活动槽 `task_id` 必须是空或就是这张活卡。  
+  职责：机检实现（文档、游标、契约、JSON 范围、候选包、知识索引、脚本登记与体积）。知识索引检查：`standards/_index.md` 的链接都存在，且每个 `profiles/<id>.json` 都被某张 `standards/<模块>.md` 点名。边界：目标 `local_only` 不在本机 svn global-ignores 里（`IGNORE_DRIFT`）、`write_paths` 越出 profile 前缀时机检警告 `PROFILE_MENU`，开工则拒绝，除非活卡 `profile_menu` 为 `task`。活卡非空闲时，活动槽 `task_id` 必须是空或就是这张活卡。`source_root` 对上的目标 `editor` 为 `other` 时，不查 Unity 版本文件。  
   副作用：无。非独立入口，由 `etctl.ps1 check` 调用。
 - [`check-helpers.ps1`](./check-helpers.ps1)  
   职责：机检函数库（版头、键值、行数、JSON、基线 Unity 版本（读 `standards/framework.md`）、候选包、知识索引）。  
@@ -61,9 +61,17 @@
 - [`guard.ps1`](./guard.ps1)  
   职责：源码写入门禁。`etctl guard <path>` 在写 `source_root` 或任一目标 `workspace_path` 下的文件前判定；不通过则退出码 2。不写文件、无 SVN。规则见 `global_rules/runtime_code.md`。  
   入口：`powershell -File runtime/etctl.ps1 guard <path>`。Cursor 钩子 `.cursor/hooks/guard-source.ps1` 在写工具和会改文件的 shell 前调用本脚本。
+- [`knowledge.py`](./knowledge.py)
+  `etctl context '关键词'` 只读返回至多两张卡的速览、坑和跨模块约束。`etctl docs '相对路径|相对路径'` 只读生成基线；编辑后加 `-Before <基线> -Bump minor -Note '摘要'`，只更新有变化的文档和必要的知识索引。`-DryRun` 预览。新卡在创建前取基线。
+- [`test-control.py`](./test-control.py)
+  `py -3 runtime/test-control.py`：隔离副本测试收口和裁决，不写真实工作副本。
+- [`finalize.py`](./finalize.py)
+  `etctl diagnose` 只读；`etctl finalize <task_id>` 核验计划与收口记录，调用 idle，失败回滚。无 SVN 写入。
+- [`plan_review.py`](./plan_review.py)
+  提交检查的文件裁决与指纹，非独立入口。
 - [`check-commit-plan.py`](./check-commit-plan.py)  
-  职责：用 `svn status --xml` 对照 `Unity/Assets/Scripts` 和提交计划。`--fill` 把与计划新增符号有交集、且不在 held 的漏文件补进未提交笔，没有交集的写入 `omitted`。held 按工作区匹配：无交集视同已覆盖，有交集不补进、不写入 `omitted`。`--fill` 与 `--verify` 遇到「暂留相交」退出码都为 1。  
-  副作用：`--fill` 写 `contracts/commit_plan.json`。不 `svn commit`。  
+  职责：核对 Scripts。仅自动补配套 meta，符号相交需确认，不自动扩大脚本范围。
+  副作用：`--fill` 或用户确认后的 `--exclude <相对路径> --workspace <工作副本> --note <原因>` 写活动计划。无 SVN 写入。
   入口：`py -3 runtime/check-commit-plan.py --fill` 或 `--verify`。
 - [`held_paths.py`](./held_paths.py)  
   职责：按工作区匹配 held 模块路径。目录项覆盖其下文件。`strike` 只划掉正好对上的文件，目录项保留并提示改成剩余文件列表。  
@@ -91,8 +99,8 @@
 
 # 2. 版本历史
 
+- 2.50.0（2026-12-18）：按需读取知识，按正文变更维护文档版头和历史。
+- 2.49.0（2026-12-18）：开工对齐模块；提交按文件裁决；diagnose 诊断，finalize 记账收口。
+- 2.48.0（2026-12-14）：补进计划的新笔不代填工单号。
+- 2.47.0（2026-12-11）：`editor` 为 `other` 的目标不做 Unity 版本检查。
 - 2.46.0（2026-12-05）：坏菜单开工前拒绝。快路径和补卡越出菜单时，guard 同样拒绝，除非 `profile_menu` 为 `task`。
-- 2.45.0（2026-12-05）：写入菜单改读 JSON。越出菜单时开工拒绝，只这一单才认 `profile_menu`。
-- 2.44.0（2026-12-02）：开工把 ready 报告的 land 写成 open。新开审重新写成 closed。
-- 2.43.0（2026-11-24）：活动槽没有未交笔时，next-id 和 idle 收成空。还有未交笔且不是当前活卡，next-id 拒绝。
-- 2.42.0（2026-11-24）：未入库但文件在的整文件进 diff。提回时划掉活卡 write_paths 里正好对上的 held 文件。

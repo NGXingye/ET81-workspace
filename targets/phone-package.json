@@ -1,0 +1,11 @@
+{
+  "target_id": "phone-package",
+  "display_name": "phone-package",
+  "workspace_path": "C:\\myProject\\phone-package",
+  "vcs": "git",
+  "editor": "other",
+  "local_only": [
+    "setup.ps1",
+    "setup.cmd"
+  ]
+}

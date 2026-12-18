@@ -7,39 +7,46 @@
       "paths": [
         "Assets/Scripts/Editor/SpellConversion/SpellConversionEngine.ConfigWriter.cs"
       ],
-      "intent": "只转轨迹时按本地白名单读弹道，不走共享字典",
-      "blocker": "LocalBallisticWhitelist 在 svn ignore 的 SkillSyncHeadless.cs。单独提交 ConfigWriter 会让别人编不过。",
+      "intent": "只转轨迹读取已有 BallisticCopy，没有则失败。飞行时间写 Time，距离沿用 Copy。",
+      "blocker": "轨迹技能还没跑。Engine.cs 仍调用 ConvertToBallisticCopy，提交前先和那份调用对齐。",
       "source_task": "t067"
     },
     {
-      "id": "common-button-font",
+      "id": "t101",
       "target_id": "trunk",
       "workspace_path": "C:\\myProject\\trunk",
       "paths": [
-        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn01.prefab",
-        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn02.prefab",
-        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn03.prefab",
-        "Unity/Assets/Res/YIUI/Common/Prefabs/Comm_Btn04.prefab"
+        "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.cs",
+        "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs",
+        "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs.meta",
+        "Unity/Assets/Scripts/Model/Share/Demo/HybridLS/HLSMoveComponent.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs.meta",
+        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs.meta",
+        "Unity/Assets/Scripts/Model/Share/Module/JoltPhysicsUnity/Configs/PositionMorphData.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/JoltPhysicsUnity/Shapes/PhysicsDecoratedShape.cs",
+        "Unity/Assets/Scripts/Hotfix/Share/Module/Spell/PositionMorphAnimComponentSystem.cs"
       ],
-      "intent": "四个公共按钮的字号和字色有本地改动",
-      "blocker": "这是共用按钮预制体，不是开战弹窗这一单。放进本单会把公共按钮样式一起提交。",
-      "source_task": "t097"
+      "intent": "右摇杆连续追赶和防反摆，角色栏点按切换；武器 IK 与服务端编译清理同卡留下",
+      "blocker": "用户暂不提交。HLSMoveComponentSystem.cs 冲突已按 r10902 叠回右摇杆。",
+      "source_task": "t101"
     },
     {
-      "id": "small-popup-sprites",
-      "target_id": "trunk",
-      "workspace_path": "C:\\myProject\\trunk",
+      "id": "skill-editor-ballistic-local",
+      "target_id": "SkillEditor",
+      "workspace_path": "C:\\myProject\\SkillEditor",
       "paths": [
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_maskFullRect.png",
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_maskFullRect.png.meta",
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_panel_s_FullRect.png",
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_panel_s_FullRect.png.meta",
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_chectpoint_base.png",
-        "Unity/Assets/Res/YIUI/Common/Sprites/Atlas1/common_chectpoint_holk.png"
+        "Assets/Scripts/App/Comm/Config/GlobalConfig.cs",
+        "Assets/Scripts/App/Comm/Config/BallisticConfig.cs",
+        "Assets/Scripts/App/Comm/EditorTools/BallisticBakeService.cs",
+        "Assets/Resources/config/globalconfig/ballistic"
       ],
-      "intent": "开战弹窗用到的遮罩、底图和勾选图",
-      "blocker": "目标禁止提交 Res 下的 png。弹窗预制体引用了这些图，不能跟脚本同一笔交。",
-      "source_task": "t097"
+      "intent": "本地管线仍写 BallisticConfig 曲线，补回被 SVN 删掉的索引",
+      "blocker": "提交会把 SVN 已删除的 BallisticConfig 加回公共工程。t108 形状技能已跑通，轨迹还没验，这几份仍不交。",
+      "source_task": "t106"
     }
   ]
 }

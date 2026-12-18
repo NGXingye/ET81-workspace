@@ -22,7 +22,7 @@ alwaysApply: false
 2. project_cursor.md
 3. `contract_ref` 非 none：`contracts/current.md` 与 `contracts/current_scope.json`
 4. `phase` 为 `implement`：同 §1 `/implement`
-5. `standards/_index.md`：按 `active_profile` 与需求关键词命中 1–2 张卡，读其「速览」与「坑和不变量」；再扫文末「跨模块的坑」
+5. `powershell -File runtime/etctl.ps1 context '模块名 需求关键词'`：只读命中卡的速览、坑及跨模块约束。无命中、误命中或缺节再按 `standards/_index.md` 手动路由 1–2 张卡，不重复读取。
 6. `target_id` 非 none：`targets/<id>.json`
 7. 仍缺框架事实：`standards/framework.md`
 8. 选 `write_paths` 时打开 `profiles/<id>.json`：`allowed_write` 是目录前缀数组，从中挑。越出先问：扩大这份 JSON，或只这一单在活卡写 `profile_menu` 为 `task`。坏菜单，以及没确认的越出，开工和 guard 都拒绝。机检对越出只警告

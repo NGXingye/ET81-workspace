@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-24 11:10 UTC+8
-> 版本号：1.19.0
+> 最新修改时间：2026-12-14 14:48 UTC+8
+> 版本号：1.20.0
 > 文档状态：生效
 > 读取等级：L1（路径发现或登记变更时读取）
 
@@ -31,7 +31,7 @@
 - [`global_rules/_index.md`](./global_rules/_index.md) — 文档法、键值预算、代码门禁、运行时写法。
 - [`contracts/_index.md`](./contracts/_index.md) — 唯一活卡与 scope、候选分析包平时 3 份最多 5 份、活动提交计划 `commit_plan.json`。`held_commit_plan.json` 只收不在 `local_only`、且这轮不交的文件。
 - [`profiles/_index.md`](./profiles/_index.md) — 长期写入菜单（JSON，脚本读）；这一单的文件在活卡。知识在 `standards/`，可以点多份菜单，也可以不点。
-- [`targets/_index.md`](./targets/_index.md) — 编辑目标 JSON。提交工单号在 `hook_tasks`，不提交的路径在 `local_only`。
+- [`targets/_index.md`](./targets/_index.md) — 编辑目标 JSON。`hook_tasks` 只是工单号备忘，写计划不填。不提交的路径在 `local_only`。
 - [`standards/_index.md`](./standards/_index.md) — 模块知识卡（关键词路由 + 跨模块的坑）、收口账与 trunk 文档授权审计。
 - [`runtime/_index.md`](./runtime/_index.md) — 已登记运行时脚本与 schema；未登记脚本禁止存在。调度入口 `runtime/etctl.ps1`（`check`、`next-id`、`promote`、`interrupt`、`begin-implement`、`idle`、`hold-plan`、`guard`、`audit-begin`、`audit-reopen`、`audit-rework`、`audit-end`、`audit-cancel`、`audit-status`）。
 
@@ -75,8 +75,8 @@
 
 # 6. 版本历史
 
+- 1.20.0（2026-12-14）：写提交计划不代选工单号。
 - 1.19.0（2026-11-24）：导航补上审计口令。ready 只表示报告可以处理。
 - 1.18.0（2026-11-20）：登记可选审计口令。报告不进候选。
 - 1.17.0（2026-11-19）：插队只换卡。候选平时 3，最多 5。
 - 1.16.0（2026-11-11）：held 不收 local_only，只收这轮不交、以后还能交的文件。
-- 1.15.0（2026-11-09）：补上活动提交计划、held 模块索引、etctl 与收口后的提交窗口。

@@ -1,9 +1,13 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
+    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'diagnose', 'finalize', 'context', 'docs', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
     [string]$Command = 'check',
     [Parameter(Position = 1)]
     [string]$TaskId,
+    [string]$Changed,
+    [string]$Before,
+    [string]$Note,
+    [ValidateSet('time','patch','minor','major')][string]$Bump = 'minor',
     [switch]$Strict,
     [switch]$DryRun
 )
@@ -30,6 +34,14 @@ function Write-PacketError([string]$Msg) {
 }
 
 switch ($Command) {
+    { $_ -in @('context','docs') } {
+        $opts = @($Command, $TaskId, '--bump', $Bump)
+        if ($Before) { $opts += @('--before', $Before) }
+        if ($Note) { $opts += @('--note', $Note) }
+        if ($DryRun) { $opts += '--dry-run' }
+        & py -3 -X utf8 (Join-Path $RuntimeRoot 'knowledge.py') @opts
+        exit $LASTEXITCODE
+    }
     'check' {
         $check = Join-Path $RuntimeRoot 'check-workspace.ps1'
         if ($Strict) { & $check -Strict } else { & $check }
@@ -169,6 +181,10 @@ switch ($Command) {
     }
     'sync-ignores' {
         & (Join-Path $RuntimeRoot 'sync-svn-ignores.ps1') -DryRun:$DryRun
+        exit $LASTEXITCODE
+    }
+    { $_ -in @('diagnose','finalize') } {
+        & py -3 -X utf8 (Join-Path $RuntimeRoot 'finalize.py') $Command $TaskId $Changed
         exit $LASTEXITCODE
     }
     'idle' {

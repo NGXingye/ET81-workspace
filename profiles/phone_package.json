@@ -1,0 +1,11 @@
+{
+  "module_id": "phone_package",
+  "module_name": "本地手机包",
+  "profile_status": "active",
+  "allowed_write": [
+    "C:/myProject/phone-package/setup.ps1",
+    "C:/myProject/phone-package/setup.cmd",
+    "C:/myProject/trunk/Unity/Assets/Resources/GlobalConfig.asset",
+    "C:/myProject/trunk/Unity/Assets/Scripts/Editor/BuildEditor/LocalPhonePackage.cs"
+  ]
+}

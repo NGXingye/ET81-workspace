@@ -5,6 +5,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import held_paths
+from plan_review import review
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "contracts" / "commit_plan.json"
 TARGETS = ROOT / "targets"
@@ -22,7 +23,9 @@ def save_plan(path, plan):
     Path(path).write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 def svn_out(root, args):
     done = subprocess.run(["svn", *args], cwd=str(root), capture_output=True)
-    return b"" if done.returncode != 0 else done.stdout
+    if done.returncode:
+        raise SystemExit(done.stderr.decode('utf-8', 'replace'))
+    return done.stdout
 def dirty_map(root):
     if not (Path(root) / SCRIPTS).is_dir():
         return {}
@@ -64,30 +67,18 @@ def match_local_only(key, entries):
 def is_local_only(root, rel):
     key = norm(rel).replace("\\", "/").lower()
     return match_local_only(key, local_only_of(root))
-def is_local_only_any(rel):
-    key = norm(rel).replace("\\", "/").lower()
-    for path in TARGETS.glob("*.json"):
-        target = json.loads(path.read_text(encoding="utf-8"))
-        entries = [str(p).replace("\\", "/").lower() for p in target.get("local_only") or []]
-        if match_local_only(key, entries):
-            return True
-    return False
 def workspaces(plan):
     found = []
     for unit in plan.get("units") or []:
         root = str(unit.get("workspace_path") or "")
-        if root and root not in found and (Path(root) / SCRIPTS).is_dir(): found.append(root)
+        if unit['status'] == 'committed':
+            continue
+        if not root or not Path(root).is_dir():
+            raise SystemExit('工作副本不存在: ' + root)
+        if not (Path(root) / SCRIPTS).is_dir() and any(norm(p).startswith(SCRIPTS + '/') for p in unit['paths']):
+            raise SystemExit('缺少 Scripts: ' + root)
+        if root not in found and (Path(root) / SCRIPTS).is_dir(): found.append(root)
     return found
-def cs_count(paths):
-    return sum(1 for rel in paths if norm(rel).endswith(".cs"))
-def next_id(plan):
-    nums = [int(unit["id"][1:]) for unit in plan["units"] if re.fullmatch(r"u\d+", str(unit.get("id") or ""))]
-    return "u" + str(max(nums or [0]) + 1)
-def digit_hook(plan, unit):
-    hook = str((unit or {}).get("hook_task") or "")
-    if hook.isdigit():
-        return hook
-    return next((str(item.get("hook_task") or "") for item in plan["units"] if str(item.get("hook_task") or "").isdigit()), "")
 def unit_symbols(plan):
     bags = {}
     for unit in plan.get("units") or []:
@@ -107,143 +98,69 @@ def owner_unit(plan, rel):
         if rel in [norm(item) for item in unit.get("paths") or []]:
             return unit
     return None
-def append_unit(plan, bags, root, paths, hook, symbol, fresh):
-    uid = next_id(plan)
-    plan["units"].append({"id": uid, "title": "补上 " + (symbol or "相关脚本"), "hook_task": hook, "workspace_path": root, "paths": paths, "status": "pending"})
-    bags[uid] = set(fresh)
-def place(plan, bags, root, rel, dirty, fresh, hit):
-    meta = rel + ".meta"
-    paths = [rel]
-    if rel.endswith(".cs") and meta in dirty and meta not in covered(plan) and (Path(root) / meta).is_file():
-        paths.append(meta)
-    best = None
-    best_n = 0
-    for unit in plan["units"]:
-        if str(unit.get("workspace_path") or "") != root:
-            continue
-        count = len(hit & bags.get(unit["id"], set()))
-        if count > best_n:
-            best_n = count
-            best = unit
-    extra_cs = 1 if rel.endswith(".cs") else 0
-    if best and best.get("status") != "committed" and cs_count(best["paths"]) + extra_cs <= 8:
-        best["paths"].extend(paths)
-        bags[best["id"]] = bags.get(best["id"], set()) | fresh
-        return
-    append_unit(plan, bags, root, paths, digit_hook(plan, best), sorted(hit)[0] if hit else "", fresh)
-def fill(path):
+def check_plan(args):
+    path = args.plan
     plan = load_plan(path)
-    bags = unit_symbols(plan)
-    known = set().union(*bags.values()) if bags else set()
-    added, marked, crossed = [], [], []
-    roots = workspaces(plan)
-    plan_covered = covered(plan)
-    skipped_held, skipped_local = [], []
-    omitted = []
-    seen = set()
-    for item in plan.get("omitted") or []:
-        rel = norm(item.get("path") or "")
-        if not rel or rel in plan_covered or any(held_paths.held_match(root, rel) for root in roots) or is_local_only_any(rel) or rel in seen:
-            continue
-        omitted.append(item)
-        seen.add(rel)
-    for root in roots:
-        dirty = dirty_map(root)
-        pending = [rel for rel in dirty if rel not in plan_covered and not held_paths.held_match(root, rel) and not is_local_only(root, rel) and not rel.endswith(".meta")]
-        for _ in range(6):
-            moved = False
-            for rel in list(pending):
-                if dirty[rel] == "conflicted":
-                    continue
-                fresh = tokens_of(change_text(root, rel, "", dirty[rel]))
-                hit = fresh & known
-                if not hit:
-                    continue
-                place(plan, bags, root, rel, dirty, fresh, hit)
-                plan_covered = covered(plan)
-                known |= fresh
-                pending.remove(rel)
-                added.append(rel)
-                moved = True
-            if not moved:
-                break
-        for rel in dirty:
-            if rel in covered(plan) or rel in seen:
-                continue
-            if held_paths.held_match(root, rel):
-                fresh = tokens_of(change_text(root, rel, "", dirty[rel]))
-                (crossed if fresh & known else skipped_held).append(rel)
-                continue
-            if is_local_only(root, rel):
-                skipped_local.append(rel)
-                continue
-            cs = rel[:-5] if rel.endswith(".meta") else ""
-            owner = owner_unit(plan, cs) if cs else None
-            if owner and owner.get("status") != "committed":
-                owner["paths"].append(rel)
-                added.append(rel)
-                continue
-            note = "有冲突，不自动纳入" if dirty[rel] == "conflicted" else "Scripts 中有改动，但和本计划新增符号没有交集"
-            omitted.append({"path": rel, "note": note})
-            seen.add(rel)
-            marked.append(rel)
-    plan["omitted"] = omitted
-    save_plan(path, plan)
-    def show(label, rows):
-        print(label + " " + str(len(rows)) + " 个")
-        for rel in rows:
-            print("  " + rel)
-    show("补进", added)
-    show("标注", marked)
-    if skipped_held:
-        show("暂留已覆盖", skipped_held)
-    if crossed:
-        show("暂留相交，需决定", crossed)
-    if skipped_local:
-        show("local_only 跳过", skipped_local)
-    return 1 if crossed else 0
-def verify(path):
-    plan = load_plan(path)
-    pending = [unit["id"] for unit in plan.get("units") or [] if unit.get("status") != "committed"]
-    missed, marked, held_hit, crossed, local_hit = [], [], [], [], []
-    notes = {norm(item.get("path") or ""): str(item.get("note") or "") for item in plan.get("omitted") or []}
-    seen = covered(plan)
-    bags = unit_symbols(plan)
-    known = set().union(*bags.values()) if bags else set()
+    errors, omitted, approved = [], [], set()
+    if args.exclude and not (args.workspace and args.note):
+        raise SystemExit('需要 --workspace 和 --note')
     for root in workspaces(plan):
+        units = [u for u in plan['units'] if u['workspace_path'] == root and u['status'] != 'committed']
+        if not units:
+            continue
+        group = {'units': units}
+        known = set().union(*unit_symbols(group).values())
         for rel, item in dirty_map(root).items():
-            if rel in seen:
+            if item == 'conflicted':
+                errors.append('冲突: ' + rel)
                 continue
-            if held_paths.held_match(root, rel):
-                fresh = tokens_of(change_text(root, rel, "", item))
-                (crossed if fresh & known else held_hit).append(rel)
+            if rel in covered(group) or is_local_only(root, rel):
                 continue
-            if is_local_only(root, rel):
-                local_hit.append(rel)
+            held = held_paths.held_match(root, rel)
+            owner = owner_unit(group, rel[:-5]) if rel.endswith('.cs.meta') else None
+            if owner:
+                if args.fill and not held:
+                    owner['paths'].append(rel)
+                    print('补配套文件:', rel)
+                else:
+                    errors.append('缺配套文件: ' + rel)
                 continue
-            marked.append(rel + "  " + notes[rel]) if rel in notes else missed.append(rel)
-    if pending:
-        print("未提交：" + " ".join(pending))
-    def block(title, rows):
-        print(title)
-        print("  无" if not rows else "\n".join("  " + rel for rel in rows))
-    block("漏提交", missed)
-    block("已标注", marked)
-    block("暂留已覆盖", held_hit)
-    block("暂留相交，需决定", crossed)
-    if local_hit:
-        print("local_only 跳过 " + str(len(local_hit)) + " 个")
-    if not missed and not marked and not crossed:
-        print("Scripts 范围内没有漏提交")
-    return 1 if missed or marked or crossed else 0
+            if args.exclude and Path(root) == Path(args.workspace) and rel in args.exclude:
+                review(plan, root, rel, item, held, args.note)
+                approved.add(rel)
+            decision = review(plan, root, rel, item, held)
+            if decision:
+                print('已确认排除:', rel)
+                continue
+            if decision is False:
+                errors.append('裁决已失效: ' + rel)
+                continue
+            hit = known & tokens_of(change_text(root, rel, '', item))
+            if hit:
+                errors.append(('暂留相交: ' if held else '需确认: ') + rel + ' (' + ', '.join(sorted(hit)[:4]) + ')')
+            elif not held:
+                omitted.append(dict(path=rel, note='与本计划新增符号无交集'))
+                print('提示: 无符号交集', rel)
+    if args.exclude and set(args.exclude) != approved:
+        raise SystemExit('排除项必须是对应工作副本中未列入计划的实际改动')
+    if (args.fill or args.exclude) and any(u['status'] != 'committed' for u in plan['units']):
+        plan['omitted'] = omitted
+        save_plan(path, plan)
+    for error in errors:
+        print(error)
+    if not errors:
+        print('没有待裁决项')
+    return int(bool(errors))
 def main():
     parser = argparse.ArgumentParser(description="check commit plan against Scripts")
-    parser.add_argument("--fill", action="store_true")
-    parser.add_argument("--verify", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--fill", action="store_true")
+    mode.add_argument("--verify", action="store_true")
+    mode.add_argument('--exclude', action='append')
+    parser.add_argument('--workspace')
+    parser.add_argument('--note')
     parser.add_argument("--plan", default=str(PLAN))
     args = parser.parse_args()
-    if args.fill:
-        raise SystemExit(fill(args.plan))
-    raise SystemExit(verify(args.plan))
+    raise SystemExit(check_plan(args))
 if __name__ == "__main__":
     main()

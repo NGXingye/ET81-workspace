@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-28 14:40 UTC+8
-> 版本号：1.33.0
+> 最新修改时间：2026-12-09 11:30 UTC+8
+> 版本号：1.34.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中 SkillSync / 转化 / 提交原料或配置时读取）
 
@@ -30,11 +30,11 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
   | `SkillPipelineBridgePhase.cs` | 普通和阶段单位节点。事件挂接不在这里 |
   | `SkillPipelineBridgeEvents.cs` | 事件定义、Key 解析、轨完和碰撞挂接 |
   | `SkillPipelineBridgeBoxes.cs` | 转包围盒 Shape+Unit 双写。这次没写碰撞且已有 PhysicsShape 则跳过；还没有形状才清 Trigger/Box。空小件槽写成 None；动态形状按黄帧窗口对齐条数，关键帧保持挂点局部偏移；全帧相同或已是一帧则时长 1、帧率 30 |
-  | `SkillPipelineBridgeLaunch.cs` | 发射表采样、窗口裁剪和挂点换算；只转轨迹在共享重采样之后写攻击时长和水平距离。不装配阶段单位 |
+  | `SkillPipelineBridgeLaunch.cs` | 发射表采样、窗口裁剪和挂点换算。只转轨迹读取已有 BallisticCopy，没有则失败；飞行时间写入 Time，水平距离沿用 Copy。不装配阶段单位 |
   | `SkillPipelineCollisionBuff.cs` | 形状伤害和碰撞 Buff。事件绑定不在这里。伤害 Buff 的挂点只留黄帧窗口；Buff 时长是持续时间取整毫秒，碰撞时长是黄帧。没黄帧不拿持续时间顶。`AppendHits`/`Success` 看 `HasHardError`，`Errors` 里「提示：」不算硬失败 |
   | `SkillPipelineShapeSign.cs` | 把形状位置 Y 乘回正，再调用 Boxes 的挂点局部烘焙 |
 
-- 输出按钮：导出碰撞体、构建源数据、预检叠入在同一行（导出在最左，未验证）。下面是转包围盒、转技能树、转轨迹、取消等待、全量转技能树。主页没有调整 Timeline。提交配置仍在预检之后。只转轨迹先由共享引擎重采样并落盘 BallisticCopy。登记弹道时不走共享字典：这次转化按列表当前格建下标，读的时候再取那一格，结束就丢。别的转化模式仍走原来的字典。不改共享 GlobalConfig。飞行时间写入 `Copy.Time`、水平距离写入 `Copy.Distance` 由 `SkillPipelineBridgeLaunch` 在其后完成。`animDistance` 已删除，采样不再写它，也不再按它跳过。共享引擎整次转化仍用 Time×速度写 Distance，只转轨迹再覆盖这两项。
+- 输出按钮：导出碰撞体、构建源数据、预检叠入在同一行（导出在最左，未验证）。下面是转包围盒、转技能树、转轨迹、取消等待、全量转技能树。主页没有调整 Timeline。提交配置仍在预检之后。只转轨迹只加载已有的 `Assets/ConfigET/Spell/Ballistics/BallisticCopy{id}.asset`，没有这份共享 Copy 就失败，不再从 GlobalConfig 曲线重采样。飞行时间写入 `Copy.Time`，水平距离沿用 Copy 上已有的值。`animDistance` 已删除，不要再写。别的转化模式仍走原来的字典。不改共享 GlobalConfig。轨迹技能这轮没跑。（未验证）
 - trunk 落盘：Buff 与 Spell 同在 `Config/Spell/{id}-名/`（没有 `Config/Buff`）；SpellShape 由 Buff YAML 的 `spellShapesId` 反查；只有 Directional 才有 `Spell/Ballistics/BallisticCopy{id}.asset`；弹体碰撞落 `SpellUnit/{id}_{prefab}.asset`。Damage 的盒子是 SpellShape，位移在 buff 的 LaunchPointConfig。
 - 本地转出 Buff **描述语义**跟结构走（勿写「本地技能树 / 客户端表象 / 服务器逻辑」）：`技能主树`；挂点伤害（逻辑形状，Buff 加在施法者身上）；阶段单位；事件形状（Buff 加在发射物身上，停在当时坐标）。边界见 `skill_tree`。多段时主树写成 `技能主树 · 第N段 · {动画 common}`（转化器尚未按段拆多份主 Buff 时只标到第 1 段；日后 01/02/03 同格式套第 n 段）。`BTTimeWaitViewAsync` 的 **NodeTitle 保持「表现异步等待」**，不要改成「视图异步等待」。
 - 本地写出树的**首个**表现异步等待勾上 `AlignToLogicStart=true`；仍非整树权威时间轴，重转覆盖。见 `skill_spec` 补丁行。
@@ -51,7 +51,7 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - 同号已有目录时，正式名优先。名字是 skill_{id}、skill、new 或纯数字的占位目录不能当正式目录。枚举的第一个常是占位目录，再转会写进去，已入库的正式目录不动（2000182，用户核对）。
 - 「全量转技能树」不再拉取共享 SpellConversion。勾选后只处理当前技能号：已入库目录先 svn revert -R，再删其中文件，目录留下；未入库目录直接删，然后转。转化前不提交。未勾选不回退、不清空。转包围盒不因勾选清空目录（用户核对）。
 - 改或建弹道 Key 前先 `svn update` SkillEditor 的 globalconfig.asset，只改索引那一行，由预检同笔提交；转行为树前在 EditorAssetsComm 拉同一份。预检看发射点上有没有弹道 Key，不看主页是不是弹道类型。有 Key 就提交对应轨迹和索引并拉到中转；启用随机弹道时，这只怪物磁盘上的 Key 一并提交。没有 Key 不提交这两处。
-- 只转轨迹不要用 `ballisticConfigs.tryGetValue` 判断 Key 在不在。字典会留下空引用或另一份弹道，索引里已有的 Key 会被报成没有。按 `items` 当前格建下标，读的时候再取 Value，结束就丢。别的模式仍走原来的字典。不改共享 `GlobalConfig.cs`。（白名单尚未在转化里核对）
+- 只转轨迹不要用 `ballisticConfigs.tryGetValue` 判断 Key 在不在。没有共享 `BallisticCopy{id}.asset` 才失败。不从曲线重采样，也不再按 items 建白名单。别的模式仍走原来的字典。不改共享 `GlobalConfig.cs`。（轨迹技能未跑，未验证）
 - 发射物行为不再写成命中加 Buff。事件槽各写各的。碰撞触发有服务器号时，一条槽一个 SpellHitActionAddBuff：触碰角色用 BuffId_1 和 BuffId_3，触碰环境用 BuffId_2 和 BuffId_4，事件形状不写这条命中。是事件不从 BodyOn 另开 hit fx。引用同一 Key 的槽全是触碰环境时，事件 Buff 描述是事件环境，客户端用 BTCreateEffectOnPos；全是触碰角色时描述是事件角色，客户端用绑 HitPoint 的 BTCreateBuffEffect；含事件形状或两种触碰混用时描述保持事件形状（用户核对）。形状挂 BTCastShape，单位挂创建单位或阶段接入碰撞。轨迹走完有服务器号时，只在有轨迹的单位和阶段上等待，形状不写等待。载体无时服务器不写等待也不写效果；轨迹走完挂在这发已有的客户端树上，等到轨迹结束再播；碰撞触发复用只含客户端效果的 Buff，角色绑受击点，地面用位置，同一预制体同一目标不重复开号。（界面和 2000206 的转出已核对）
 - 顺序固定：原料 → 转化 → 配置 → 对齐 ConfigET。转化必须在预检成功之后；原料仍有 diff 时配置钮禁用；ConfigET 只在配置提交成功后对齐，不与 trunk 同批提交。
 - 预检会对磁盘已删的旧变体做 `svn delete`；Headless 只按精确后缀导入 `skill_{id}` 与 `skill_{id}_N`，避免长 ID 前缀误伤。
@@ -73,7 +73,7 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 - 逻辑形状和事件形状不要写成同一个标题。逻辑形状的描述是挂点伤害，Buff 加在该段施法者时间轴上，位移抄这一段的挂点。事件形状的描述才是「事件形状」，Buff 加在发射物上，停在当时坐标，不抄施法者挂点曲线。转技能树不写 SpellShape 文件；盒子要等转包围盒按挂点对上碰撞行。逻辑形状的形状号按四段 `vfxmodel_c_melee` 名或作者形状号填。2000207 第 3 段勾了是逻辑，转出的 Buff 标题仍是事件形状，对照格里 SpellShape 为空（用户所见；按新边界改写尚未验证）。
 - 逻辑形状的 Buff 时长用这一发的持续时间，毫秒取整。`BTCastShape` 的持续时长只用黄帧窗口：首尾按 30 帧率盖住的帧数，首尾都算，再换成毫秒。标记重复形状号时碰撞窗口仍用这段黄帧，不拉到绿色持续时间。父 Buff 里的等待不推进这个传感器，时钟从创建形状起算。盒子一闪就没时先看这个碰撞毫秒（t043，用户核对）。转树把间隔写成 100。attackType 为 2 或 4 时，触发次数上限是这段碰撞毫秒除以 100 再加 1；其余类型为 1。攻击距离和元素只在技能面显示。Buff 时长按持续时间取整毫秒，不按黄帧首尾帧数再换一次（用户核对）。
 - attackType 为 2 时，运行时仍用技能表的攻击时长和攻击频率盖掉节点上的持续时长、间隔和次数上限。类型 4 读节点上的次数。节点上的数不是类型 2 进游戏后的结算值（未验证）。
-- 本地写出的命中动作触发层级遮罩必须是全部层级。Bridge 旧类型没有该字段时存盘缺项，trunk 加载会跳过字段初始化，值变成 0，任何层都不触发，盒子碰上角色也不加受击 Buff。伤害的目标过滤写敌对（0 则谁都不打），伤害标识写普通。没有地面特效时不要把角色受击 Buff 填进地面槽。遮罩从 0 改成全部层级后受击特效会出现；转化器自己写出 All 这一步（未验证）。
+- 本地写出的命中动作触发层级遮罩必须是全部层级。Bridge 旧类型没有该字段时存盘缺项，trunk 加载会跳过字段初始化，值变成 0，任何层都不触发，盒子碰上角色也不加受击 Buff。伤害的目标过滤写敌对（0 则谁都不打），伤害标识写普通。没有地面特效时不要把角色受击 Buff 填进地面槽。遮罩从 0 改成全部层级后受击特效会出现。本地中转 `MakeDamageAction` 已写全部层级、敌对、普通。技能强度抄时间轴 `skillInfo.Damage`，怪物点伤不读它，不要保底成大于等于 1（t099，读码，未验证）。
 - 形状小件槽必须是字符串 None，空字符串对不上怪物发射表：三个匹配分支都进不去，Positions 留空，传感器不结算。GM 调试画的是形状关键帧，不走这套匹配，所以盒子在动、碰上没伤害。要写在交给共享形状写法之前的碰撞行上；写完再改已加载的资产，保存的仍是改之前那份。挂点名 Root 仍写成 None。
 - 共享形状写法不设置 FPS，缺省 60。动态形状的动画帧率固定 30，动画时长帧数等于黄帧窗口的采样条数，不改成采样数 / 检测秒数。检测时长用同一条数 / 30 秒，形状帧号和发射下标才是同一拍。把帧率抬到数百会把整段挂点挤进一次检测。漏写 30 时，同一批关键帧会比烘焙时长短一倍播完。
 - 转包围盒前更新 SpellShape 会同时拉 Bridge `Assets/ConfigET/SpellShape` 和主干 `Unity/Assets/Config/SpellShape`。报「冲突」时主干可以是干净的。树冲突常在 Bridge 那份：本地未纳入版本的形状文件挡住对面的新增。`svn revert` 这些冲突文件后再 update。只看主干会误以为没有冲突。
@@ -92,7 +92,7 @@ SkillEditor 管线输出格 → 预检叠入（提交原料：timeline + collide
 
 # 3. 怎么验证
 
-- 提交日志带前缀：原料 `task:15 特效相关，{怪物ID}，技能{技能ID}，Timeline和碰撞体提交`；配置 `task:32 特效相关，{怪物ID}，技能{技能ID}，配置提交`。缺前缀 pre-commit 报 E165001。
+- 提交日志带前缀：预检叠入的原料、提交配置、新形状号占位都用输出区填写的单号，形如 `task:{单号} 特效相关，{怪物ID}，技能{技能ID}，{事项}`。单号空着不提交，不再写死 task:15 或 task:32。缺前缀 pre-commit 报 E165001。（t112，用户核对）
 - 资源对照格：技能树和 AI 始终显示（AI 只列 trunk `Config/AI` 里文件名含技能号的已有行为树）；近战加 SpellShape；Directional 加轨迹与 SpellUnit；召唤不加轨迹和包围盒。源资源可热更，转化产物只在预检或转化完成时刷新，不在 OnGUI 扫 YAML。「缺失」只表示该 `spellShapesId` 在 trunk 没有文件。
 - timeline 提交「没有改动」时，先在 external 层 `svn status` 对比 BASE，无 M 就是已经入库。
 - 转包围盒后：逻辑形状文件名是 `{编号}_vfxmodel_c_melee_{编号}`；有挂点的形状小件槽是 None。姿态有变化时变换关键帧条数等于挂点采样数；全帧姿态相同则只留 1 帧（未验证）。Play 里角色转向时，盒子仍落在编辑器那只根坐标盒子上，碰上角色能结算。
