@@ -9,6 +9,7 @@
     "Unity/Assets/Scripts/HotfixView/Client/YIUIGen/ClimbingTower/",
     "Unity/Assets/Scripts/ModelView/Client/YIUIGen/ClimbingTower/",
     "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/",
+    "Unity/Assets/Scripts/HotfixView/Client/Module/MapPrepareArea/MapPrepareAreaClient.cs",
     "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Main/",
     "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Tower/",
     "Unity/Assets/Scripts/Hotfix/Server/Module/Unit/",

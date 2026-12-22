@@ -11,8 +11,8 @@ import finalize
 import knowledge
 
 
-def checker():
-    spec = importlib.util.spec_from_file_location('checker', Path(__file__).with_name('check-commit-plan.py'))
+def checker(filename='check-commit-plan.py'):
+    spec = importlib.util.spec_from_file_location('checker', Path(__file__).with_name(filename))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -26,6 +26,38 @@ class Control(unittest.TestCase):
         self.plan = self.root / 'plan.json'
         self.unit = dict(id='u1', workspace_path=str(self.root), status='pending', paths=['Unity/Assets/Scripts/A.cs'])
         self.plan.write_text(json.dumps(dict(task_id='t123', units=[self.unit])))
+
+    def test_audit_reference(self):
+        ref = checker('audit-reference.py')
+        ref.ROOT = self.root
+        cards = self.root / 'contracts'
+        (cards / 'audit').mkdir(parents=True)
+        (self.root / 'targets').mkdir()
+        (self.root / 'targets/trunk.json').write_text(json.dumps(dict(workspace_path=str(self.root))))
+        scope = dict(target_id='trunk', task_id='t123', phase='implement', scope_revision=1)
+        (cards / 'current_scope.json').write_text(json.dumps(scope))
+        report = cards / 'audit/t123.json'
+        folder = self.root / 'Documents'
+        folder.mkdir()
+        name = '测试.md'
+        (folder / name).write_text('outside\na\nSymbol\nb\noutside', encoding='utf8')
+        args = argparse.Namespace(query='测试', docs=name, symbol='Symbol')
+        for state, rev in [('ready', 1), ('running', 2)]:
+            report.write_text(json.dumps(dict(task_id='t123', status=state, scope_revision=rev)))
+            with self.assertRaises(SystemExit):
+                ref.main(args)
+        report.write_text(json.dumps(dict(task_id='t123', status='running', scope_revision=1)))
+        for args.docs in ('../测试.md', '测试.md|测试.md|测试.md'):
+            with self.assertRaises(SystemExit):
+                ref.main(args)
+        args.docs = name
+        info = '<entry><relative-url>^/trunk/Documents/测试.md</relative-url><wc-info><schedule>normal</schedule></wc-info><commit revision="42"/></entry>'
+        status = '<entry><wc-status item="normal" props="none"/></entry>'
+        ref.entries = lambda folder, cmd: {name: ref.ET.fromstring(info if cmd == 'info' else status)}
+        self.assertEqual(ref.main(args)[0]['untrusted_lines'], {2:'a', 3:'Symbol', 4:'b'})
+        status = status.replace('normal', 'modified')
+        with self.assertRaises(SystemExit):
+            ref.main(args)
 
     def test_docs(self):
         import io

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-18 21:33 UTC+8
-> 版本号：5.121.0
+> 最新修改时间：2026-12-22 17:55 UTC+8
+> 版本号：5.135.0
 > 文档状态：生效
 > 读取等级：L1（每轮 /implement 开头、报错或新需求出现时按关键词路由）
 
@@ -12,15 +12,16 @@
 # 1. 卡片索引
 
 - [`framework.md`](./framework.md) — trunk ET8.1 框架与四个编辑器工程。关键词：框架、Core、Loader、Fiber、程序集、asmdef、放置、Generate、YIUI 落点、编译、验证、Combat、Numeric、背包、Quest、HLS、回滚快照、同步上下文、dotnet publish、CS0246。
-- [`skill_sync.md`](./skill_sync.md) — SkillEditor → Bridge 转化 → trunk Config 的本机同步与 SVN 提交。关键词：SkillSync、资源同步、转化到本地、转包围盒、SpellShape、HasBox、触发层级遮罩、BTCastShape、预检叠入、提交原料、提交配置、ConfigET、资源对照、只转轨迹、Headless、job.json、转换超时、单号、task:15、task:32、E165001、timeline svn、playable 提交、external、齐射、单次子弹发射、形状描述、JsonIgnore、全量转技能树、占位目录、EditorCustomPackages、3party、缺类型、技能强度、目标过滤。
-- [`skill_pipeline.md`](./skill_pipeline.md) — SkillEditor 本地技能管线（一页管线、轨迹页、构建 Timeline、近战、碰撞导出）。关键词：技能管线、技能构建管线、SkillPipeline、事件槽、事件形状、共享事件、碰撞触发、载体无、弹道轨迹页、发射页、HasBox、钉发射、构建 Timeline、调整 Timeline、召唤物、近战、Life、显示碰撞体、公共弹道、初始化为公共ID、弹道 Key、导出碰撞体、导出发射表、colliderdata、Launch Points Dict、launchPointsDict、csvdemo、变体、placeholder、Override、静态开关、碰撞盒旋转、根位移曲线、强脱离、弱脱离、攻击类型、attackType、落点矩形、补写动画曲线、随机概率、复用弹道、母体技能。
+- [`skill_sync.md`](./skill_sync.md) — SkillEditor → Bridge 转化 → trunk Config 的本机同步与 SVN 提交。关键词：SkillSync、资源同步、转化到本地、转包围盒、SpellShape、HasBox、触发层级遮罩、BTCastShape、预检叠入、提交原料、提交配置、ConfigET、资源对照、只转轨迹、Headless、job.json、转换超时、单号、task:15、task:32、E165001、timeline svn、playable 提交、external、齐射、单次子弹发射、形状描述、JsonIgnore、全量转技能树、占位目录、EditorCustomPackages、3party、缺类型、技能强度、目标过滤、形状间隔、HitInterval。
+- [`skill_pipeline.md`](./skill_pipeline.md) — SkillEditor 本地技能管线（一页管线、轨迹页、构建 Timeline、近战、碰撞导出）。关键词：技能管线、技能构建管线、SkillPipeline、事件槽、事件形状、共享事件、碰撞触发、载体无、弹道轨迹页、发射页、HasBox、钉发射、构建 Timeline、调整 Timeline、召唤物、近战、Life、显示碰撞体、公共弹道、初始化为公共ID、弹道 Key、导出碰撞体、导出发射表、colliderdata、Launch Points Dict、launchPointsDict、csvdemo、变体、placeholder、Override、静态开关、碰撞盒旋转、根位移曲线、强脱离、弱脱离、攻击类型、attackType、落点矩形、补写动画曲线、随机概率、复用弹道、母体技能、形状间隔、HitIntervalMs。
 - [`ballistic.md`](./ballistic.md) — 弹道全链：SkillEditor 弹道作者面、Copy 转换、trunk 飞行、弹体二阶段。关键词：弹道、BallisticConfig、BallisticCopy、OffsetPositions、Directional、D、攻击时长、animDistance、useAnimDistance、视觉贴附、拉扯、枪口表、LaunchPoint、诡弹、红点、出生点、定点延迟、轨迹进度、二阶段、寿命结束、作用时间、销毁弹体、BTDelaySpellUnitAtPos、2000175、2000010、海豹头球、转向速度、命中容器、根旋转曲线、进池朝向。
 - [`spell_unit_bt_phase.md`](./spell_unit_bt_phase.md) — 分阶段 Buff 单位的阶段管线与客户端 present。关键词：分阶段、阶段节点、BTCreatePhaseBuffUnit、接入骨骼、接入轨迹、接入碰撞、present、clientTempSpellUnit、预测弹、SpellUnitPhasePresent、位置创建特效。
 - [`skill_spec.md`](./skill_spec.md) — 技能流水线方向卡（目标、不变原则、覆盖范围、补丁清单）。关键词：技能规格、规格、补丁清单、转化器、零手改、回归样本、手改出口。
+- [`skill_tree.md`](./skill_tree.md) — 技能树结构、客户端技能攻击动画与 Buff 寿命边界。关键词：技能树、Buff、00、01、PlayAnim、PlayAction、BTAnimatorPlayAnim、Full_Layer、Synced Layer、同步层、empty、AnimationClipConfig、播放索引。
 - [`code_structure.md`](./code_structure.md) — trunk 与本地控制工程的拆 / 合 / 不动、先挪后改、注释。关键词：拆文件、合文件、巨石、大文件、partial、先挪后改、头注释、文件职责表、trunk、本地控制工程、行数。
 - [`monster_ai.md`](./monster_ai.md) — 怪物 AI、BuffVM 技能图、召唤/孵化/被动死亡、受击 Buff 四槽、怪物技能伤害与目标抗性。关键词：怪物、AI、NP树、NPBehave、老树、100002、current 为空、CharacterType、DetectionRange、ChaseRange、attack_range、min_attack_range、DistanceTrigger、MonsterSkillConfig、attack_distance、技能射程、base_damage、元素伤害、弹体均分、技能强度、目标过滤、火抗、全抗、BuffVM、BTRepeat、OnExit、AlreadyRate、攻击圈、召唤、孵化、出生施法、70006_ai_pet、脱离母体、被动死亡、BindPoint、受击特效、落点特效、BTCreateEffectOnPos、SpellHitActionAddBuff、BuffId_2、2000182、100282、2000178、槽登记、Current、姿态锁、时长钉住、宠物回人、lockBlend、TurnToUnitId、isAiming、普通宠物、MoveCommitVelocity、FightState、toRun、priorState、怪物召唤物、技能体追击、巡逻、追击、Norm_To_A、阶段进化、设置阶段、npPhase、npCastInPlace、阶段已过秒数、召唤位已满、写布尔黑板、移除单位。
-- [`root_motion.md`](./root_motion.md) — 技能根运动门控与烘焙查找键、出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、IsRootMotion、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点、npOwned、观察样本、RootMotionObservation。
-- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、TowerView、Item_Stage1、分页、楼梯背景、任务栏、已击杀、TowerWinView、离开倒计时、奖励 tip、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、TowerCombatFloorId、RewardKind、首通奖励、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量、TryFill、入口红点、Key17、StaminaCost、准备区、功能开启、OpenedFunctionIds、空气墙、有效阻挡、TowerPrepConfirmView、SmallPopUpPanel、u_ComPanel_Window、点击开战、引导线、PathwayConfig、当日不再提示、宠物攻击、自由层、AllowReChallenge、上线续打、扫荡次数、u_DataSweepCount、u_ComSweepRewardList、Content_Retry。
+- [`root_motion.md`](./root_motion.md) — 技能根运动的片段绑定、曲线烘焙和出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、AnimationClipConfig、片段绑定、RootMotionConfigId、SimpleFail、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点、npOwned、观察样本、RootMotionObservation。
+- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、TowerView、Item_Stage、Item_Stage1、Item_RewardPreview、Item_RewardPreviewComponent、Comm_Item_BaseItem、Comm_Item_BaseItem_New、RedDotBind、RedDotBindDynamicItem、RedDotIdBind、TowerFloorRewardViewHelper、分页、楼梯背景、任务栏、已击杀、TowerWinView、死亡表现、离开倒计时、奖励 tip、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、TowerCombatFloorId、RewardKind、首通奖励、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量、TryFill、入口红点、Key17、StaminaCost、准备区、功能开启、OpenedFunctionIds、空气墙、有效阻挡、TowerPrepConfirmView、SmallPopUpPanel、u_ComPanel_Window、点击开战、引导线、PathwayConfig、当日不再提示、宠物攻击、自由层、AllowReChallenge、上线续打、扫荡次数、u_DataSweepCount、u_ComSweepRewardList、Content_Retry、MapPrepareAreaClient、MapPrepareAreaComponent、PrepareActive、RestoreCombat、输入残留、ReleaseLeftMoveStick。
 - [`guide.md`](./guide.md) — 战斗引导的武器轨迹预览，以及按住右摇杆时的抛射地面指引。关键词：战斗引导、BTGuide_FightGuide、弹道引导线、引导特效、InjuryTrajectoryType、GlobalCommonConfig、guide_spurt、guide_projection、fightguide、10005、抛射地面指引、ThrowGroundGuideEffect、Type 34、ProjectionFootGuide。
 - [`scene_load.md`](./scene_load.md) — 进图身份、场景 bytes、Unity 场景与寻路。关键词：场景加载、场景数据、SceneConfig、scene_config、ScenesConfig、进图、切场景、SceneName、_runtime、Recast、小地图、minimap、地图表、MapConfig、pending、动态物件、怪物批次、DynSceneObj。
 - [`phone_package.md`](./phone_package.md) — 真机 Client 包与本地服。关键词：打包、APK、真机、手机、HybridCLR、Prebuild、Bundles/Code、AssetBundle、StreamingAssets、BuildPackage、Build Tool、GameServerIp、Code Mode、Client、Build Type、Release、CompileDllsOnly、setup.cmd、phone-package、启动本地服、30300、未知错误、热更、打热更、8081、Host、baseline、Publish-win-x64-virtual、VIRTUAL_ENV、trunkvirtual、win-x64、启动服务器、StartMachine、AppVersionChannel、inner、15%、FunPlugin、RootMotion。
@@ -63,9 +64,8 @@
 
 # 4. 版本历史
 
-- 5.121.0（2026-12-18）：抛射地面指引只在按住右摇杆时显示，不跟随锁定后的 Aiming。
-
-- 5.120.0（2026-12-18）：武器瞄准轴是局部负 X。基础偏移与运行时偏移分开，停止攻击只清运行时偏移。再次绑定不拿空 Target 覆盖缓存。
-- 5.119.0（2026-12-17）：抛射常驻地面指引走 GlobalCommonConfig Type 34，挂角色根。Type 8 仍只给教学抛物线。
-- 5.118.0（2026-12-17）：技能管线提交日志用输出区填写的单号。空着不提交，不再写死 task:15 或 task:32。
-- 5.117.0（2026-12-17）：只转轨迹只认已有 BallisticCopy，没有则失败，不再从 GlobalConfig 重采样。预览挂点不能用 searchPoint 退回的角色根；红点旁的字用黑色。
+- 5.135.0（2026-12-22）：简单怪 Full_Layer 不能做 Synced Layer，换基础控制器名要重导播放索引
+- 5.134.0（2026-12-22）：胜利界面等死亡表现收完再开
+- 5.133.0（2026-12-22）：Common 格子依赖 RedDotBindDynamicItem 上的 RedDotBind
+- 5.132.0（2026-12-22）：爬塔关键词补 PrepareActive 与 RestoreCombat
+- 5.131.0（2026-12-22）：主线已开战重登按 PrepareActive 恢复战斗，不重发首次开战事件

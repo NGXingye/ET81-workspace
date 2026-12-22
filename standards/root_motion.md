@@ -1,27 +1,28 @@
-> 最新修改时间：2026-11-16 15:40 UTC+8
-> 版本号：1.6.0
+> 最新修改时间：2026-12-21 14:26 UTC+8
+> 版本号：1.7.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中根运动 / 技能无位移 / 姿态维持时读取）
 
 # 0. 速览
 
-> 速览：技能的逻辑位移只来自烘焙的 RootMotionConfig 积分（Animator.applyRootMotion 关闭，动画只播骨骼）；由 SpellConfig 开关和 BT 节点共同决定是否积分。
-> 最大风险：开关没开或查找键不对，导致「动画在动、单位不动」。
-> 做对的标准：放技能时逻辑坐标随烘焙 TotalPosition 移动，不再报「没有找到根运动配置」。
+> 速览：技能的逻辑位移来自绑到动作片段上的根运动曲线（Animator.applyRootMotion 关闭，动画只播骨骼）。
+> 最大风险：曲线文件已经在，片段上的 RootMotionConfigId 仍是 0，节点失败，单位不动。
+> 做对的标准：该动作的曲线编号非 0，且曲线已随 AnimationClipConfig 一起导出；放技能时逻辑坐标随烘焙位移移动。
 >
 > 门禁：无（开工时按任务新建或借用相近 profile）
 
 # 1. 怎么运转
 
-`SpellConfig.IsRootMotion`（积分门控）→ 动画 Buff 上的 `BTSetRootMotion`（Motion Type）→ `RootMotionConfig.Get(hash(bakerId + "_" + GetRootMotionName(MotionType)))` → 积分位移。
+`BTSetRootMotion` 的 MotionType → 施法者 `AnimationClipConfig` 里该动作的片段 → 片段 `RootMotionConfigId` → `RootMotionConfig.Get` → 积分位移。
 
-- bakerId = PrefabName 最后一个 `_` 后的数字；名字字典命中用字典值，否则枚举名小写（Attack → `attack`）。配置按 Id 字段索引，不按文件名。
-- 关键入口：`BTSetRootMotionHandler.cs`、`BuffVMSetRootMotionHandler.cs`、`SpellConfig.cs`、`RootMotionConfig.cs`、`RootMotionGenerator.cs`。
+- 资源编号取预制体名末尾的数字；成长怪用当前等级对应的预制体。编号为 0、没有这个动作、或片段 `RootMotionConfigId` 为 0，都是未绑定。
+- 烘焙按 `hash("{角色Id}_{动作名}")` 写入曲线资产的 Id。运行时不再哈希，只读片段上记下的编号。配置按 Id 字段索引，不按文件名。
+- 关键入口：`SpellRootMotionConfigHelper.cs`、`BuffVMSetRootMotionHandler.cs`、`BTSetRootMotionHandler.cs`、`AnimationClipConfig.cs`、`AnimationClipScriptableObject.cs`、`RootMotionGenerator.cs`。
 
 # 2. 坑和不变量
 
-- 两个 Handler 不读 `SpellConfig.IsRootMotion`。没有 RootMotionComponent 才失败；设置根运动返回与否，节点都成功。返回成功才积分，并把本 Buff 的发射起点改成这一刻。同动作游标还有效时默认返回失败，起点不改，后面的枪口会顶到末帧。节点「是否能重复刷新」默认关；打开后同动作也从头再设，游标回到 0，起点改为这一刻。播放动画不改起点。AI 转身仍直接 SetRootMotion，不读技能开关（t064，用户核对）。
-- 查找键用 `attack`，不是 clip 名 `attack_forma`；烘焙器不手动指定 Attack 会写出 `{id}_attack_forma`，运行时不会读。两份可并存，只认 Id 对上的那份。
+- `BTSetRootMotionHandler` 和 `BuffVMSetRootMotionHandler` 都走 `TryStart`。未绑定、曲线无效、缺动画组件或根运动组件时是 `Rejected`，节点失败。BuffVM 打出 `SimpleFail: (None)`，技能根按执行失败移除。`Pending` 时 BuffVM 让出，老树等下一帧。受理后才积分，并把本 Buff 的发射起点改成这一刻。同动作还在播且未勾「是否能重复刷新」时不另起，起点不改，后面的枪口会顶到末帧。勾上后同动作也从头再设。播放动画不改起点。AI 转身仍直接 SetRootMotion（t064，用户核对）。
+- 烘焙只写 `Config/RootMotion/{角色Id}_{动作名}.asset`，不写 `AnimationClipConfig`。动作名用枚举小写，Attack 是 `attack`，不会用片段名 `attack_forma`。要生效，在 `AnimationClip_*` 的「片段绑定列表」选中这份曲线；重扫片段只按片段名保留已有编号，不会补绑定。改完同时导出 `AnimationClipConfig` 和 `RootMotionConfig`。只留着曲线文件，运行时仍是未绑定（用户核对）。
 - BTSetRootMotion 加在随机选出的动画 Buff（01/03/05）上，排在 BTCastShape 前，不加在 master 00。
 - `SpellConfig.MotionType` 给 AI 施法前探障碍和位移长度用，必须与节点类型一致，不能删。
 - Inspector「启用根运动」要独立勾选；bool 与 `ShowIf` 放同一 BoxGroup 会被 Odin 整组藏掉。
@@ -34,4 +35,4 @@
 
 # 3. 怎么验证
 
-`Config/RootMotion/{bakerId}_attack.asset` 存在且 Id = hash("{bakerId}_attack")；勾开关后放技能单位有位移。
+该动作在 `AnimationClipConfig` 里的 `RootMotionConfigId` 非 0，导出的 `RootMotionConfig` 能按这个 Id 取到曲线。放技能单位有位移，不再报 `SimpleFail: (None)`。

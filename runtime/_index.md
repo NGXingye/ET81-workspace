@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-18 22:10 UTC+8
-> 版本号：2.50.0
+> 最新修改时间：2026-12-21 15:48 UTC+8
+> 版本号：2.51.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -61,6 +61,8 @@
 - [`guard.ps1`](./guard.ps1)  
   职责：源码写入门禁。`etctl guard <path>` 在写 `source_root` 或任一目标 `workspace_path` 下的文件前判定；不通过则退出码 2。不写文件、无 SVN。规则见 `global_rules/runtime_code.md`。  
   入口：`powershell -File runtime/etctl.ps1 guard <path>`。Cursor 钩子 `.cursor/hooks/guard-source.ps1` 在写工具和会改文件的 shell 前调用本脚本。
+- [`audit-reference.py`](./audit-reference.py)
+  `etctl audit-reference '路径关键词'` 只列候选。追加 `-Docs '相对路径|相对路径' -Symbol '具体符号'` 只读命中片段。限 trunk 同修订 running 审计，无缓存、无 SVN 写入。
 - [`knowledge.py`](./knowledge.py)
   `etctl context '关键词'` 只读返回至多两张卡的速览、坑和跨模块约束。`etctl docs '相对路径|相对路径'` 只读生成基线；编辑后加 `-Before <基线> -Bump minor -Note '摘要'`，只更新有变化的文档和必要的知识索引。`-DryRun` 预览。新卡在创建前取基线。
 - [`test-control.py`](./test-control.py)
@@ -99,8 +101,8 @@
 
 # 2. 版本历史
 
+- 2.51.0（2026-12-21）：仅在审计中按疑点参考 SVN 文档，独立核实后再提炼知识。
 - 2.50.0（2026-12-18）：按需读取知识，按正文变更维护文档版头和历史。
 - 2.49.0（2026-12-18）：开工对齐模块；提交按文件裁决；diagnose 诊断，finalize 记账收口。
 - 2.48.0（2026-12-14）：补进计划的新笔不代填工单号。
 - 2.47.0（2026-12-11）：`editor` 为 `other` 的目标不做 Unity 版本检查。
-- 2.46.0（2026-12-05）：坏菜单开工前拒绝。快路径和补卡越出菜单时，guard 同样拒绝，除非 `profile_menu` 为 `task`。

@@ -1,14 +1,80 @@
 {
-  "task_id": "t116",
-  "summary": "修复角色同地图复活后双手 IK 持续失效",
+  "task_id": "t123",
+  "summary": "爬塔清图后等死亡表现和结算缓冲再开胜利界面",
   "units": [
     {
       "id": "u1",
-      "title": "同图复活时解除 IK 死亡标志并按左右手装备恢复目标权重",
-      "hook_task": "",
+      "title": "胜利界面等死亡表现收完并留结算缓冲再打开",
+      "hook_task": "900539",
       "workspace_path": "C:\\myProject\\trunk",
-      "paths": ["Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/AnimatorComponentSystem.Binding.cs"],
-      "status": "pending"
+      "paths": [
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/MainPanelComponentSystem.ClimbingTower.cs"
+      ],
+      "status": "committed",
+      "committed_rev": "11280"
+    }
+  ],
+  "omitted": [],
+  "reviewed_exclusions": [
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "ec489f10faa0dc9c2259a1e42ead7ca9e187ab6e7ff761691f9b7c455ddf9ca5"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs.meta",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "5af2605cd10b9a6e8f839a70015ea123198c5d11e528efe4cc6312ca447b8d8d"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "e1130ae758ca69f92d7974e0e4beeef50f4b5a4f519c541659173a2decb58455"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs.meta",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "4dbdc9617321643d4b95353483903db5254091dd29634226d0f8d2ab18f23790"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "2b2b86ffc9b8bbfdcaad9a1a198212ecd01e249f0eae2d569b2a1dbfe2dcc941"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "e855b4fd38e99a1b71dec510efbb282a70fb94e79a5d80f214984d613e17260e"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs.meta",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "22e1a5895d3eea78a3df9111d4bdce6c7b8078bb70ce92af11d3a8de79a0e8cf"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Model/Share/Demo/HybridLS/HLSMoveComponent.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "a8e6e4c1e4407c8a41459632eac8c698db4cf092d96340d52e763bea3e32cce7"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "bf02e929544331137fabe40aaf28f42a34fa0276fdca1c7dd3ec96d2357c692c"
+    },
+    {
+      "workspace_path": "C:\\myProject\\trunk",
+      "path": "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs.meta",
+      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
+      "fingerprint": "76346394cb694b932c373d3237c521d455d4552204b79e0cb75bfc471a0a64e8"
     }
   ]
 }

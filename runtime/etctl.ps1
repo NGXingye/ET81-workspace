@@ -1,12 +1,14 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'diagnose', 'finalize', 'context', 'docs', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
+    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'diagnose', 'finalize', 'context', 'docs', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-reference', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
     [string]$Command = 'check',
     [Parameter(Position = 1)]
     [string]$TaskId,
     [string]$Changed,
     [string]$Before,
     [string]$Note,
+    [string]$Docs,
+    [string]$Symbol,
     [ValidateSet('time','patch','minor','major')][string]$Bump = 'minor',
     [switch]$Strict,
     [switch]$DryRun
@@ -34,6 +36,13 @@ function Write-PacketError([string]$Msg) {
 }
 
 switch ($Command) {
+    'audit-reference' {
+        $opts = @($TaskId)
+        if ($Docs) { $opts += @('--docs', $Docs) }
+        if ($Symbol) { $opts += @('--symbol', $Symbol) }
+        & py -3 -X utf8 (Join-Path $RuntimeRoot 'audit-reference.py') @opts
+        exit $LASTEXITCODE
+    }
     { $_ -in @('context','docs') } {
         $opts = @($Command, $TaskId, '--bump', $Bump)
         if ($Before) { $opts += @('--before', $Before) }

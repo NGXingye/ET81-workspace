@@ -1,7 +1,7 @@
-> 最新修改时间：2026-11-07 14:20 UTC+8
-> 版本号：1.2.3
+> 最新修改时间：2026-12-22 17:55 UTC+8
+> 版本号：1.3.0
 > 文档状态：生效
-> 读取等级：L1（定技能树结构 / 多段动画 / Buff 寿命边界 / 发射物阶段 / 技能攻击 PlayAnim·PlayAction 分流时读取）
+> 读取等级：L1（定技能树结构 / 多段动画 / Buff 寿命边界 / 发射物阶段 / 技能攻击 PlayAnim·PlayAction 分流 / 怪物技能动画不播时读取）
 
 # 0. 速览
 
@@ -90,6 +90,7 @@
 
 - 同一单位 `ParameterActionReady` 后禁止再用 `BTAnimatorPlayAnim` 播攻击（Legacy 攻击硬拒、无回退）。升模板的单位：**新技能默认 PlayAction**。
 - 怪物施法锁移动时攻击语义是全身 / Full（现路径 Upper=0、Full=1）；Upper 对怪技能价值低，**不全局删**（玩家走攻与存量选层仍可能用到）。
+- 简单怪 `BTAnimatorPlayAnim` 把攻击写到 `Full_Layer` 并拉高该层权重。`Full_Layer` 必须是独立层，不能做成 `Upper_Layer` 的 Synced Layer。
 - PlayAction 暂不覆盖 Attack5+/Accident、无 Full 绑定、非技能主 Animator；那些仍走旧入口或其它节点。
 
 ## 1.9 编排收口：距离或子 Buff 到期
@@ -110,6 +111,8 @@
 - **不把「01/02/03 连续号」写成已实现**：随机 01/03/05 是现状；顺序多段号分配待 sync / converter。
 - 根运动：`BTSetRootMotion` 在**被选中的动画 Buff**上，不在 00。
 - **技能攻击动画**：按单位档分流见 §1.8；Ready 后禁止 PlayAnim 播攻击；不把 PlayAnim/PlayAction 拧进同一 Controller 分 Upper/Full。
+- 简单怪技能有特效和伤害、身体却停在 idle 或 `Full_Layer` 一直 `empty` 时，先看 `Full_Layer` 是否 Synced Layer。同步层不能 `Play`/`GotoState`，出手仍把该层权重拉到 1；待机只清 Upper、不清 Full，空全身层会盖住 Base。改成独立层并保留 `attack` 状态后，攻击才能切进去（用户核对）。
+- 换了基础 Controller 名字后技能动画不播、层一直 `empty` 时，先重导 `AnimationClipConfig`。客户端播放索引按基础控制器名查找，索引里没有这个名字时绑定不发布，技能树仍可走特效和伤害（用户核对）。
 - 应然 / 现状 / 待转化器三者分开写；冲突时以运行验证为准并标疑似过时。
 
 # 3. 怎么验证
@@ -119,6 +122,7 @@
 - 发射物：一弹从创建到命中无第二次 Create 交接；阶段切换可见于组件 / 日志，而非 Destroy+Create。
 - 回归：随机变体 01/03/05 与 root_motion 仍成立；重转不丢「一动画一 Buff」原则说明。
 - 攻击节点：简单怪技能树无 PlayAction；已升 ParameterAction 的精英/Boss 技能攻击无 PlayAnim。
+- 简单怪出手：`Full_Layer` 不是 Synced Layer，能从 `empty` 进入 `attack`，身体播到该怪攻击片段。
 
 # 4. 版本历史
 
