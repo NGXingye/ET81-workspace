@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-11 21:42 UTC+8
-> 版本号：1.18.0
+> 最新修改时间：2026-12-23 16:55 UTC+8
+> 版本号：1.19.0
 > 文档状态：生效
 > 读取等级：L1（查找模块配置时读取）
 
@@ -15,6 +15,9 @@
 - [`control.json`](./control.json)  
   职责：控制面自身任务；`allowed_write` 为 `workspace_only`。  
   读取时机：`active_profile` 为 `control` 时。
+- [`map_modification.json`](./map_modification.json)  
+  职责：自由推图地图改造，预留专属业务目录，不含共用准备区、背包、协议和爬塔。  
+  读取时机：分析地图启动装置、普通局与改造局时。
 - [`climbing_tower.json`](./climbing_tower.json)  
   职责：爬塔面板/关卡列表；写 ClimbingTower 四件套及 Main、GM、服务端 Tower 相关目录。  
   读取时机：`active_profile` 为 `climbing_tower` 时。
@@ -48,8 +51,8 @@
 
 # 2. 版本历史
 
+- 1.19.0（2026-12-23）：登记自由推图地图改造草稿菜单 `map_modification`。
 - 1.18.0（2026-12-11）：`phone_package` 菜单加上 `setup.cmd`。
 - 1.17.0（2026-12-11）：登记 `phone_package`。菜单只含初始设置的三个文件。
 - 1.16.0（2026-12-05）：坏菜单拒绝。快路径和补卡越出菜单时 guard 同样拒绝。
 - 1.15.0（2026-12-05）：菜单改成 JSON。越出菜单时开工拒绝，只这一单才记 `profile_menu`。
-- 1.14.0（2026-12-05）：`allowed_write` 不限制读。Res 的文本配置可以读。

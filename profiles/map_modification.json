@@ -1,0 +1,12 @@
+{
+  "module_id": "map_modification",
+  "module_name": "自由推图地图改造",
+  "profile_status": "draft",
+  "allowed_write": [
+    "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/",
+    "Unity/Assets/Scripts/Model/Server/Demo/Map/MapModification/",
+    "Unity/Assets/Scripts/HotfixView/Client/Module/MapModification/",
+    "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/MapModification/",
+    "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/MapModification/"
+  ]
+}

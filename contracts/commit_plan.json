@@ -1,17 +1,55 @@
 {
-  "task_id": "t123",
-  "summary": "爬塔清图后等死亡表现和结算缓冲再开胜利界面",
+  "task_id": "t127",
+  "summary": "自由推图启动图走装置面板，确认后播 close 并按表挂特效，拆墙改为 3 秒。",
   "units": [
     {
       "id": "u1",
-      "title": "胜利界面等死亡表现收完并留结算缓冲再打开",
-      "hook_task": "900539",
+      "title": "装置视图按准备区和提交锁播 close、挂特效和芯片",
+      "hook_task": "100416",
       "workspace_path": "C:\\myProject\\trunk",
       "paths": [
-        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/MainPanelComponentSystem.ClimbingTower.cs"
+        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs",
+        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/MapDeviceViewComponentSystem.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/MapDeviceViewComponentSystem.cs.meta",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/DynSceneObjViewComponentSystem.cs",
+        "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/DynSceneObj/DynSceneObjComponentSystem.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/Unit/DynSceneObj/DynSceneObjComponent.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/Config/ExcelJsonTypes.cs"
       ],
       "status": "committed",
-      "committed_rev": "11280"
+      "committed_rev": "11623"
+    },
+    {
+      "id": "u2",
+      "title": "自由推图启动图打开装置面板，提交锁管准入和追踪刷新",
+      "hook_task": "100416",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/HotfixView/Client/Module/MapPrepareArea/MapPrepareAreaClient.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/DynBlockComponentSystemView.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/MapModification/MapDevicePanelComponentSystem.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/MainPanelComponentSystem.MapDeviceTracing.cs",
+        "Unity/Assets/Scripts/HotfixView/Client/Demo/Map/MapPrepareAreaUpdated_RefreshHandler.cs"
+      ],
+      "status": "committed",
+      "committed_rev": "11624"
+    },
+    {
+      "id": "u3",
+      "title": "自由推图启动图确认后提交并延迟 3 秒拆墙",
+      "hook_task": "100416",
+      "workspace_path": "C:\\myProject\\trunk",
+      "paths": [
+        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/FreePushPrepServer.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/FreePushRetrofitServer.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/MapPrepareAreaEnded_FreePushHandler.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Unit/Bag/MapRetrofitItemUseHelper.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMResetFreePushPrepareHandler.cs",
+        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRebuildFreePushRoomHandler.cs"
+      ],
+      "status": "committed",
+      "committed_rev": "11625"
     }
   ],
   "omitted": [],
@@ -19,62 +57,44 @@
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "ec489f10faa0dc9c2259a1e42ead7ca9e187ab6e7ff761691f9b7c455ddf9ca5"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "9a73e21a8184cf1fa5dad30798b9fff74b4ba39609fbb286613138b2c5feb3b5"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs.meta",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "5af2605cd10b9a6e8f839a70015ea123198c5d11e528efe4cc6312ca447b8d8d"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "76e4264adddf91f98a746ad9abb9982ddf73fd1e558e072eef7ca2ca6bff8a0b"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "e1130ae758ca69f92d7974e0e4beeef50f4b5a4f519c541659173a2decb58455"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "c8f29f241d7f460a780b116b5999bafe9fdf4a0d335de1c153a6e187427e0bd7"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs.meta",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "4dbdc9617321643d4b95353483903db5254091dd29634226d0f8d2ab18f23790"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "2b2b86ffc9b8bbfdcaad9a1a198212ecd01e249f0eae2d569b2a1dbfe2dcc941"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "a3a4ab4aaa2a05479de22d8c22100d6ea870c4dfda95bf8b785d67cac54c6d9f"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "e855b4fd38e99a1b71dec510efbb282a70fb94e79a5d80f214984d613e17260e"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "17cf78264ff7add174ebbb389819bd11fec8121bf1457eb8379bee9a4403d0d9"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs.meta",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "22e1a5895d3eea78a3df9111d4bdce6c7b8078bb70ce92af11d3a8de79a0e8cf"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Model/Share/Demo/HybridLS/HLSMoveComponent.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "a8e6e4c1e4407c8a41459632eac8c698db4cf092d96340d52e763bea3e32cce7"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "bf02e929544331137fabe40aaf28f42a34fa0276fdca1c7dd3ec96d2357c692c"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "0ca459f4afeec9aac35e2cbc789f63cfc4fffab0dbba04917c4cee741b9e8126"
     },
     {
       "workspace_path": "C:\\myProject\\trunk",
       "path": "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs.meta",
-      "note": "用户确认排除暂留的右摇杆相关路径，只提交爬塔脚本",
-      "fingerprint": "76346394cb694b932c373d3237c521d455d4552204b79e0cb75bfc471a0a64e8"
+      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
+      "fingerprint": "b2d73b1fcb4ccd7296faa6c51bd2fc5792d1ffb8f6f1a528972e2f4cfb5524f7"
     }
   ]
 }

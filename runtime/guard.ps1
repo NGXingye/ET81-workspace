@@ -160,6 +160,10 @@ foreach ($w in $writes) {
         if ($outsideSet.ContainsKey([string]$w)) {
             Write-GuardResult $false ('write_paths outside profiles/' + $profileId + '.json; ask to widen the menu or set profile_menu task') $false
         }
+        if ($phase -eq 'implement') {
+            py -3 -X utf8 "$PSScriptRoot/grant.py" guard
+            if ($LASTEXITCODE -ne 0) { Write-GuardResult $false 'implementation grant invalid or held elsewhere' $false }
+        }
         Write-GuardResult $true '' $false
     }
 }

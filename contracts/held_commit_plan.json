@@ -1,6 +1,17 @@
 {
   "modules": [
     {
+      "id": "t124-bridge-phase", "target_id": "BridgeEditor", "workspace_path": "C:\\myProject\\BridgeEditor",
+      "paths": [
+        "Assets/ScriptsET/Model/Share/Module/Spell/BT/Action/BTCreateBuffUnit.cs",
+        "Assets/ScriptsET/Hotfix/Share/Module/Spell/SpellUnitCreatePhaseHelper.cs",
+        "Assets/ScriptsET/Hotfix/Share/Module/Spell/BuffVM/BuffVMCreateBuffUnitHandler.cs"
+      ],
+      "intent": "Bridge 分阶段创建保留节点弹体配置。",
+      "blocker": "独立仓库；阶段助手混有物理回退和进轨签名差异，需单独核对并验证预览。",
+      "source_task": "t124"
+    },
+    {
       "id": "bridge-ballistic-whitelist",
       "target_id": "BridgeEditor",
       "workspace_path": "C:\\myProject\\BridgeEditor",

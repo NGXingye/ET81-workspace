@@ -12,8 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "contracts" / "commit_plan.json"
 TEMPLATE = ROOT / "contracts" / "_template_commit_plan.json"
 def load_plan(path):
-    if not path.is_file():
-        raise SystemExit("missing " + str(path))
+    if not path.is_file(): raise SystemExit("missing " + str(path))
     return json.loads(path.read_text(encoding="utf-8"))
 def save_plan(path, plan):
     path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -30,14 +29,11 @@ def check_plan(plan):
         if not uid or uid in ids:
             raise SystemExit("unit id missing or duplicated")
         ids.add(uid)
-        if not str(unit.get("title") or "").strip():
-            raise SystemExit(uid + " needs title")
+        if not str(unit.get("title") or "").strip(): raise SystemExit(uid + " needs title")
         for rel in unit.get("paths") or []:
             key = str(unit.get("workspace_path") or "") + "|" + rel.replace("\\", "/")
-            if key in seen:
-                raise SystemExit("path in two units: " + rel)
-            if ".." in Path(rel).parts:
-                raise SystemExit("path must stay inside workspace: " + rel)
+            if key in seen: raise SystemExit("path in two units: " + rel)
+            if ".." in Path(rel).parts: raise SystemExit("path must stay inside workspace: " + rel)
             seen.add(key)
 def confirm_overlap(unit, extract, dry, live):
     if not live:
@@ -162,11 +158,10 @@ def enable_gray():
         return bool(kernel.SetConsoleMode(handle, mode.value | 4))
     except OSError:
         return False
-def show_verify(path):
-    script = ROOT / "runtime" / "check-commit-plan.py"
-    done = subprocess.run([sys.executable, str(script), "--verify", "--plan", str(path)])
+def show_tool(path, script, args):
+    done = subprocess.run([sys.executable, str(ROOT / "runtime" / script), *args, "--plan", str(path)])
     if done.returncode not in (0, 1):
-        print("验证失败")
+        print("检查失败")
     input("回车继续")
 def run_menu(path, dry, live, extract):
     use_gray = enable_gray()
@@ -183,7 +178,7 @@ def run_menu(path, dry, live, extract):
                 if use_gray:
                     line = "\033[90m" + line + "\033[0m"
             print(line)
-        print("编号回车提交，r 刷新，v 验证完整性，q 退出")
+        print("编号回车提交，r 刷新，v 验证完整性，d 核对版本，q 退出")
         try:
             picked = input("> ").strip()
         except EOFError:
@@ -193,7 +188,10 @@ def run_menu(path, dry, live, extract):
         if picked.lower() == "r":
             continue
         if picked.lower() == "v":
-            show_verify(path)
+            show_tool(path, "check-commit-plan.py", ["--verify"])
+            continue
+        if picked.lower() == "d":
+            show_tool(path, "check-commit-fresh.py", [])
             continue
         if not picked.isdigit():
             continue

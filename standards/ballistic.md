@@ -1,5 +1,5 @@
-> 最新修改时间：2026-11-18 15:47 UTC+8
-> 版本号：1.10.0
+> 最新修改时间：2026-12-23 23:09 UTC+8
+> 版本号：1.11.0
 > 文档状态：生效
 > 读取等级：L1（关键词命中弹道 / Copy / 枪口 / 定点延迟 / 二阶段时读取）
 
@@ -16,7 +16,8 @@
 - 作者面：SkillEditor `BallisticConfig` 是唯一权威（目录 `globalconfig/ballistic`，无 s；资产 `ballistics_m{怪}_{Key}`）。D = 以发射点为圆心的水平半径，终点必在圆上；正算统一走 `DirectionalPathEval`：`fire + dir×D×p + right×X + up×Y + dir×Z`。
 - 转换：只转轨迹加载已有 `BallisticCopy{id}.asset`，没有则失败，不再 `SampleBallisticCurves`。飞行秒写入 `Copy.Time`，水平距离沿用 Copy，不从 BallisticConfig 的 D 覆盖。不再写 `animDistance`（trunk r8924 已删该字段和 `useAnimDistance`）。轨迹技能未跑。（未验证）
 - 运行：`pos = 挂点 + rate×L×fwd + right×X + up×Y + L×Z×fwd`。定点几何（`useBallisticGeometry`）的长度是 `Copy.Distance`，时长是 `Copy.Time`（有 overrideSpeed 时用 Distance/speed）。没有这面几何时，怪物 L 仍是节点 speed × 子弹 Buff 秒，Time 与 Distance 都为 0 才用 Copy。采样点数 = OffsetPositions.Count，相邻点直线插值。阶段松开进轨会打开这面几何，姿态和位移共用拷贝上的秒（t073，用户核对）。调试器未读 totalTime。
-- 二阶段：`BTDelaySpellUnitAtPos` 挂在 OnEachLaunchChildren，当帧只盖章；进度到了摘掉 TrackMove、换 AI 移动，寿命/速度/命中/行为写在同一发上，原地不吸附。
+- 二阶段：`BTDelaySpellUnitAtPos` 未到进度时登记回调，到进度摘掉 TrackMove、换 AI 移动，仍是同一发。Trunk 已绑定执行载体的弹体交接成功后，由 `subflowOnly` VM 只推进该节点的子树，不重启主树。来源 Buff 自然到期不再中断这条等待（t124）。
+- 怪物分阶段创建代理用 `UseNodeSpellUnitIds` 保留本节点弹体列表，普通创建仍按表。握持 Track 的弹道播放时长与弹体存在寿命分开；按宿主完整时长从弹体创建起算，晚创建的弹体可比宿主晚到期（t124）。
 - 关键入口：`SpellUnitHelper.cs` 留公共类型和定点创建入口。`SpellUnitHelperDelay.cs` 到进度摘下，下一拍再追击。`SpellUnitHelperLaunch.cs` 算挂点位姿并握住。`SpellUnitHelperCreate.cs` 组装弹体、飞行时长和落地动画。`SpellUnitHelperLife.cs` 轨迹结束和寿命结束。另有 `SpellUnitTrackMoveComponentSystem.cs`、`BuffVMCreateBuffUnitHandler.cs`、`SpellUnitVisualAttach*`、Bridge `SpellConversionEngine.ConfigWriter.cs`。
 
 # 2. 坑和不变量
@@ -27,7 +28,8 @@
 - 出生点是挂点表在发射相位那一帧（帧号 = 出手秒 × 采样帧率），曲线第 0 帧必须 (0,0,0)；末点 Y 相对出生点，贴地 ≈ 负的出手高度，否则碰不到地不爆炸。
 - 枪口表按发射相位采样。子 Buff 复制父的 LaunchStartTimeMs 和 LaunchDurationMs，不复制 AlreadyRate。相位 = (现在 − 起点) / 时长，夹在 0 到 1。时长是这次根运动的 TotalDuration，不是表的帧数，也不是别的 Buff 的 Duration。等待只推迟创建。设置根运动成功才把起点改成这一刻；同动作还在播时默认不改。播放动画不改起点（t064，用户核对）。不要把表垫到 Timeline 帧数。
 - 骨架挂点轨道按 `RootMotionComponent.motionType` 现取，动作切换后还在飞的子弹会跟新轨道。
-- 二阶段：轨迹未 Awake / startTimeStamp=0 / totalTime 无效时进度「不可读」，只盖章，不能当成 1。进度 1 与 Buff 到期同帧，必须在结束分支 DelayDispose 之前处理；找到节点后再置 fired。节点 LifeTimeMs（检视器称作用时间）从摘下起算，到点只停 AI 位移，不销毁弹体，不延长创建 Buff 和根技能；宿主时长仍是到期时钟。它不决定子节点何时执行，子节点里的异步等待自己计时。拿作用时间跳过这段等待，取位置和特效会在摘下当帧发生。追击和子节点不放在 TrackMove 的更新栈里。带等待的子节点不要走 FireWaitChildren，那条路径不接受 Yield（t063 宿主不被拉长；t073 分时钟，用户核对）。进度未到时服务端 Buff 图要 Yield 到摘下再跑子节点；直接成功会拆掉图，子节点里的销毁弹体不会执行。BTDispatcher 没有 BTDestroySpellUnit 的处理器，客户端碰到它直接成功。宿主到期会收掉还在 Yield 的图，时长要盖住摘下后的等待。客户端取位置时单位可能已经没了，空单位不读 Position（t096，用户核对）。
+- 二阶段：轨迹未 Awake / startTimeStamp=0 / totalTime 无效时进度不可读，不能当成 1。进度 1 与 Buff 到期同帧，先于 DelayDispose 处理。LifeTimeMs 从摘下起算，到点只停 AI，不销毁弹体、不延长宿主；子树等待从节点执行起算，可差一帧。追击和子树不在 TrackMove 更新栈内执行，FireWaitChildren 不支持 Yield。交接前来源图要等到摘轨；未交接的等待仍受宿主到期限制。提前碰撞取消独立分支，主动销毁则保留后续节点的黑板；取点应在销毁之前（t063、t073、t096、t124）。
+- 排查双爆按执行 BuffId、UnitId、逻辑帧和 VM InstanceId 对照。服务端销毁一次不代表客户端表现只提交一次；同帧不同 VM 读到不同位置时，空间合并不能保证去重。t124 客户端重复表现待另单处理。
 - Buff 发射的弹体不走定点创建，转向速度是 0。追击会 TurnToUnit，角速度为 0 时不写旋转，弹体保持弹道朝向。摘下时若转向速度约等于 0，把 TurnSpeedBase 写成一圈每秒，与定点创建相同。不改 50_ai，不改 200017501。200017504 后来按用户要求改过阶段飞行和作用时间（t073，用户核对）。
 - 定点节点的 HitActions 不是空的时，摘下拆掉弹体上的 SpellUnitHitActionsComponent，再按该节点的列表新建。飞行命中在 BTCreateBuffUnit，摘下后的命中在 BTDelaySpellUnitAtPos，两份可以不是同一套。客户端预测也会换，新容器的同步 Id 和快照里的不一样（200017504，用户核对）。
 - 二阶段不新建技能体（重开动画会停顿一帧）；前面不要挂「等待轨迹结束」。客端寿命结束特效靠同步字段在移除/预测超时时补放，同配置同节点约 0.5 米 500ms 内只放一次；不改共用的 `50_ai` 超时。200017501 仍不因二阶段去改。200017504 的阶段飞行和作用时间是后来按用户要求改过的，不要再当成冻结（t073，用户核对）。

@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-21 15:48 UTC+8
-> 版本号：2.51.0
+> 最新修改时间：2026-12-24 20:59 UTC+8
+> 版本号：2.53.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -13,11 +13,13 @@
 
 - [`etctl.ps1`](./etctl.ps1)  
   职责：运行时调度入口（`check`、`status`、`packet`、`begin-implement`、`promote`、`interrupt`、`guard`、`idle`、`sync-ignores`、`hold-plan`、`restore-plan`、`next-id`、`audit-begin`、`audit-reopen`、`audit-rework`、`audit-end`、`audit-cancel`、`audit-status`）。  
-  副作用：不调 svn；`sync-ignores` 只写本机 svn 配置（先备份）。`packet` 只读导出活卡工作令。`begin-implement` 只升活卡。`promote <task_id>` 仅 idle 时把候选写入活卡。`interrupt <task_id>` 把活卡勾进 candidates，新号升活卡。这两条和 `idle` 写完后重写候选索引的候选行。  
+  副作用：开工与续改可按授权增量更新 SVN。`sync-ignores` 只写本机 svn 配置（先备份）。`packet` 只读导出活卡工作令。`promote <task_id>` 仅 idle 时把候选写入活卡。`interrupt <task_id>` 把活卡勾进 candidates，新号升活卡。这两条和 `idle` 写完后重写候选索引的候选行。
   入口：`powershell -File runtime/etctl.ps1 <command> [<task_id>]`
+- [`grant.py`](./grant.py)  
+  职责：开工和续改核对范围指纹、窗口租用及逐文件 SVN 更新；本地台账 `.et81-local/` 不入库。`release-implement` 释放窗口，`close-implement` 撤销授权但保留更新记录。
 - [`begin-implement.ps1`](./begin-implement.ps1)  
   职责：把活卡升到 implement，再导出 packet。菜单无效，或 `write_paths` 越出前缀且活卡不是 `profile_menu` 为 `task`，都在改状态前拒绝。  
-  副作用：写游标、`current.md`、`current_scope.json`。报告 `ready` 且 `land` 未开时把 `land` 写成 `open`。无 SVN。  
+  副作用：经 grant.py 预检及增量更新后写游标、`current.md`、`current_scope.json`。仅显式开工可打开 ready 报告的 land。
   非独立入口，由 `etctl.ps1 begin-implement` 调用。
 - [`promote.ps1`](./promote.ps1)  
   职责：活卡 idle 时把候选写入活卡。`parked` 包按原阶段提回（含 implement），卡上的 `resume_task_id` 一并提回。**活动槽** `commit_plan.json` 还有未交笔则拒绝（可先 `etctl hold-plan` 暂留）；每笔都已提交则先把活动槽重置为空。`held_commit_plan.json` **不挡** promote。提回时划掉这张卡 `write_paths` 里正好对上的 held 文件，目录项不拆。`-ParkedBy` 只认 `parked_by` 等于该号的一张候选；没有则不提，多张则拒绝。  
@@ -54,7 +56,11 @@
 - [`commit-units.py`](./commit-units.py)  
   职责：命令行列出每笔，输入编号回车提交，已提交变灰并留在窗口。`--unit` 只交点名的那一笔。`--held` 直接拒绝。路径命中目标 `local_only`（含 `.meta`）直接拒绝；未入库路径遇 svn `I` 拒绝，否则先 `svn add`。只检查正在交的那一笔是否还在 held：窗口确认后才提交，成功后划掉正好对上的文件；非交互遇重叠须 `--extract`。失败不改 held。说明写入 UTF-8 文件再 `svn commit -F --encoding utf-8`。每笔都已提交后按 `parked_by` 提回被插的候选；没有这张候选则不动。  
   副作用：可 `svn add` 并 `svn commit` 该笔路径。无 `--all`。`--dry-run` 不提交、不核销。  
-  入口：双击仓库根目录 `commit.cmd`。模型用 `py -3 runtime/commit-units.py --unit <id>`。窗口里 `r` 重新读取计划，`v` 验证 `Unity/Assets/Scripts` 是否还有漏提交或已标注文件。
+  入口：双击仓库根目录 `commit.cmd`。模型用 `py -3 runtime/commit-units.py --unit <id>`。窗口里 `r` 重新读取计划，`v` 验证 `Unity/Assets/Scripts` 是否还有漏提交或已标注文件，`d` 只读核对计划路径是否落后仓库。
+- [`check-commit-fresh.py`](./check-commit-fresh.py)
+  职责：只看待交笔路径。`svn status -u` 对照仓库；落后则打印 `BASE:HEAD` 差异并提示先更新再合并。未入库跳过。冲突单独报出。
+  副作用：无。不 `svn update`，不提交。
+  入口：`py -3 runtime/check-commit-fresh.py`。提交窗口 `d` 调用。
 - [`idle.ps1`](./idle.ps1)  
   职责：把活卡收成空闲。scope、游标任务段、契约一次写回最小形态。已是空闲则不写文件。不写版本历史。还有未交笔时不删活动槽；没有未交笔则收成空。不删候选、不 svn、不 promote。删掉这一张活卡的审计报告和同名 diff，不删其它任务的。有 `resume_task_id` 时打印后清掉。收成空闲后重写候选索引的候选行。收口账超过 125 行时删最旧的行留 100 行，活卡、`current.md` 与候选包（`task_id`/`parent_task_id`/`resume_task_id`）引用的号不删。  
   非独立入口，由 `etctl.ps1 idle` 调用。
@@ -101,8 +107,8 @@
 
 # 2. 版本历史
 
+- 2.53.0（2026-12-24）：同卡持续实施授权，SVN 按路径增量更新
+- 2.52.0（2026-12-24）：提交窗口可只读核对计划路径是否落后仓库
 - 2.51.0（2026-12-21）：仅在审计中按疑点参考 SVN 文档，独立核实后再提炼知识。
 - 2.50.0（2026-12-18）：按需读取知识，按正文变更维护文档版头和历史。
 - 2.49.0（2026-12-18）：开工对齐模块；提交按文件裁决；diagnose 诊断，finalize 记账收口。
-- 2.48.0（2026-12-14）：补进计划的新笔不代填工单号。
-- 2.47.0（2026-12-11）：`editor` 为 `other` 的目标不做 Unity 版本检查。

@@ -1,4 +1,5 @@
 ﻿# Non-entry. Invoked by etctl.ps1 begin-implement. Writes cursor/contract/scope then prints packet. No SVN.
+param([ValidateSet('begin','continue')][string]$Mode='begin')
 $ErrorActionPreference = 'Stop'
 $RuntimeRoot = $PSScriptRoot
 $WorkspaceRoot = Split-Path -Parent $RuntimeRoot
@@ -103,7 +104,7 @@ if ([string]::IsNullOrWhiteSpace([string]$targetObj.workspace_path)) {
 $round = 1
 if ($scope.PSObject.Properties.Name -contains 'implement_round') { $round = [int]$scope.implement_round }
 if ($round -lt 1) { $round = 1 }
-if ($phase -eq 'awaiting_verify') { $round = $round + 1 }
+if ($phase -eq 'awaiting_verify') { $round = [Math]::Min(3, $round + 1) }
 elseif ($phase -in @('discovery', 'awaiting_scope') -and $scope.PSObject.Properties.Name -notcontains 'implement_round') { $round = 1 }
 if ($round -gt 3) { Write-BeginError 'implement_round max 3; set phase blocked' }
 
@@ -122,6 +123,8 @@ if ($outsideMenu.Count -gt 0 -and $menuChoice -ne 'task') {
 $currentProfile = [string]$cursor['active_profile']
 if ($currentProfile -and $currentProfile -ne 'none' -and $currentProfile -ne $profileForMenu) { Write-BeginError 'active_profile conflicts with profile_id' }
 if ($cStatus -eq 'active' -and $contract['profile_ref'] -and $contract['profile_ref'] -ne ('profiles/' + $profileForMenu + '.json')) { Write-BeginError 'profile_ref conflicts with profile_id' }
+py -3 -X utf8 "$RuntimeRoot/grant.py" $Mode
+if ($LASTEXITCODE -ne 0) { Write-BeginError 'implementation authorization or SVN preflight failed' }
 $needWrite = -not (
     $currentProfile -eq $profileForMenu -and
     $cStatus -eq 'active' -and
@@ -140,9 +143,9 @@ if ($needWrite) {
     if ($menu.Errors.Count -gt 0) { Write-BeginError $menu.Errors[0] }
     $menu.Warnings | ForEach-Object { Write-Warning $_ }
 
-    $mode = [string]$contract['source_root_mode']
-    if (-not $mode) { $mode = [string]$cursor['source_root_mode'] }
-    if (-not $mode) { $mode = 'normal' }
+    $sourceMode = [string]$contract['source_root_mode']
+    if (-not $sourceMode) { $sourceMode = [string]$cursor['source_root_mode'] }
+    if (-not $sourceMode) { $sourceMode = 'normal' }
 
     $accept = [string]$contract['acceptance']
     if (-not $accept) {
@@ -157,7 +160,7 @@ if ($needWrite) {
     $contractText = Read-Utf8 $contractPath
     $contractText = Set-MdField $contractText 'contract_status' 'active'
     $contractText = Set-MdField $contractText 'profile_ref' $pref
-    $contractText = Set-MdField $contractText 'source_root_mode' $mode
+    $contractText = Set-MdField $contractText 'source_root_mode' $sourceMode
     $contractText = Set-MdField $contractText 'acceptance' $accept
     $contractText = Set-HeaderTime $contractText $stamp
     Write-Utf8 $contractPath $contractText
@@ -178,7 +181,7 @@ if ($taskId -and (Test-Path -LiteralPath $auditPath)) {
     $landNow = ''
     if ($auditObj.PSObject.Properties.Name -contains 'land') { $landNow = [string]$auditObj.land }
     # 只改 land。整份重写会打乱报告里的事实。
-    if ([string]$auditObj.status -eq 'ready' -and $landNow -ne 'open') {
+    if ($Mode -eq 'begin' -and [string]$auditObj.status -eq 'ready' -and $landNow -ne 'open') {
         $nl = "`n"
         if ($auditText.Contains("`r`n")) { $nl = "`r`n" }
         if ($landNow -eq 'closed') {

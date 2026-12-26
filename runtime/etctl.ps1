@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'status', 'packet', 'begin-implement', 'promote', 'interrupt', 'guard', 'idle', 'diagnose', 'finalize', 'context', 'docs', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-reference', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
+    [ValidateSet('check', 'status', 'packet', 'begin-implement','continue-implement','release-implement','close-implement', 'promote', 'interrupt', 'guard', 'idle', 'diagnose', 'finalize', 'context', 'docs', 'sync-ignores', 'hold-plan', 'restore-plan', 'next-id', 'audit-reference', 'audit-begin', 'audit-reopen', 'audit-rework', 'audit-end', 'audit-cancel', 'audit-status')]
     [string]$Command = 'check',
     [Parameter(Position = 1)]
     [string]$TaskId,
@@ -35,6 +35,11 @@ function Write-PacketError([string]$Msg) {
     exit 1
 }
 
+if ($Command -in 'audit-begin','audit-reopen','idle','interrupt','close-implement','release-implement') {
+    $op = if ($Command -eq 'release-implement') {'release'} else {'close'}
+    py -3 -X utf8 "$RuntimeRoot/grant.py" $op
+    if ($LASTEXITCODE -ne 0 -or $Command -in 'close-implement','release-implement') { exit $LASTEXITCODE }
+}
 switch ($Command) {
     'audit-reference' {
         $opts = @($TaskId)
@@ -160,8 +165,8 @@ switch ($Command) {
         $payload | ConvertTo-Json -Compress:$false -Depth 6
         exit 0
     }
-    'begin-implement' {
-        & (Join-Path $RuntimeRoot 'begin-implement.ps1')
+    { $_ -in 'begin-implement','continue-implement' } {
+        & (Join-Path $RuntimeRoot 'begin-implement.ps1') -Mode ($Command.Split('-')[0])
         exit $LASTEXITCODE
     }
     'promote' {

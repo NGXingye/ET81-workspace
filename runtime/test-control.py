@@ -104,6 +104,23 @@ class Control(unittest.TestCase):
             self.assertEqual(check.check_plan(args), 1)
         self.assertEqual(json.loads(self.plan.read_text(encoding='utf8'))['units'], [self.unit])
 
+    def test_fresh(self):
+        fresh = checker('check-commit-fresh.py')
+        rel = 'Unity/Assets/Scripts/A.cs'
+        self.plan.write_text(json.dumps(dict(task_id='t123', units=[self.unit])))
+        xml = '<status><target path="."><against revision="9"/></target></status>'
+        fresh.svn = lambda root, args: xml.encode() if args[0] == 'status' else b''
+        fresh.versioned = lambda root, path: True
+        self.assertEqual(fresh.check(self.plan), 0)
+        stale = ('<status><target path="."><against revision="9"/>'
+                 '<entry path="' + rel + '"><wc-status item="modified" revision="3"/>'
+                 '<repos-status item="modified"/></entry></target></status>')
+        fresh.svn = lambda root, args: stale.encode() if args[0] == 'status' else b'---\n+new\n'
+        self.assertEqual(fresh.check(self.plan), 1)
+        fresh.versioned = lambda root, path: False
+        fresh.svn = lambda root, args: xml.encode() if args[0] == 'status' else b''
+        self.assertEqual(fresh.check(self.plan), 0)
+
     def test_rollback(self):
         names = dict(CARDS=self.root, PLAN=self.plan, SCOPE=self.root/'scope', CURSOR=self.root/'cursor',
                      CONTRACT=self.root/'contract', LEDGER=self.root/'ledger')
@@ -123,6 +140,64 @@ class Control(unittest.TestCase):
                     finalize.main(argparse.Namespace(command='finalize', task='t123', changed=self.unit['paths'][0]))
             self.assertEqual(finalize.LEDGER.read_bytes(), b'')
             self.assertEqual(json.loads(finalize.SCOPE.read_text())['task_id'], 't123')
+
+
+class GrantTests(unittest.TestCase):
+    def test_incremental(self):
+        g = checker('grant.py')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(g, 'ROOT', Path(tmp)), patch.object(g, 'OWNER', 'a'):
+            root = Path(tmp)
+            (root/'targets').mkdir()
+            (root/'contracts/audit').mkdir(parents=True)
+            (root/'targets/test.json').write_text(json.dumps({'workspace_path':tmp}))
+            s = dict(task_id='t1', phase='implement', target_id='test', write_paths=['a'], svn_update='done')
+            card = root/'contracts/current_scope.json'
+            card.write_text(json.dumps(s))
+            with patch.object(g, 'status', return_value='normal') as status, patch.object(subprocess,'run') as svn:
+                g.run('begin'); g.run('guard'); g.run('continue')
+                self.assertEqual(svn.call_count, 1)
+                with patch.object(g,'OWNER','b'):
+                    self.assertRaises(ValueError,g.run,'continue')
+                g.run('release')
+                self.assertRaises(ValueError,g.run,'guard')
+                with patch.object(g,'OWNER','b'):
+                    g.run('continue'); g.run('release')
+                s['write_paths'].append('b')
+                card.write_text(json.dumps(s))
+                self.assertRaises(ValueError,g.run,'continue')
+                status.return_value = 'modified'
+                self.assertRaises(ValueError,g.run,'begin')
+                status.return_value = 'normal'
+                g.run('begin')
+                self.assertEqual(svn.call_count, 2)
+                (root/'contracts/audit/t1.json').write_text('{"status":"running"}')
+                self.assertRaises(ValueError,g.run,'continue')
+                g.run('close')
+                (root/'contracts/audit/t1.json').unlink()
+                self.assertRaises(ValueError,g.run,'continue')
+                s['svn_update']='skipped'
+                s['write_paths'].append('c')
+                card.write_text(json.dumps(s))
+                g.run('begin')
+                self.assertEqual(svn.call_count, 2)
+
+    def test_local_svn(self):
+        import shutil
+        if not shutil.which('svnadmin'):
+            self.skipTest('svnadmin unavailable')
+        g = checker('grant.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)/'repo'
+            src = Path(tmp)/'src'
+            src.mkdir()
+            (src/'a.cs').touch()
+            wc = Path(tmp)/'wc'
+            subprocess.check_call(['svnadmin','create',repo])
+            subprocess.check_call(['svn','import','-q',src,repo.as_uri(),'-m','fixture'])
+            subprocess.check_call(['svn','checkout','-q',repo.as_uri(),wc])
+            state = {}
+            g.sync([str(wc/'a.cs')],state,lambda:None,{})
+            self.assertEqual(state['updated'], [str(wc/'a.cs')])
 
 
 if __name__ == '__main__':

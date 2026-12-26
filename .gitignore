@@ -5,3 +5,4 @@
 runtime/check-output/
 runtime/__pycache__/
 local/
+.et81-local/
