@@ -1,4 +1,4 @@
-> 最新修改时间：2026-11-24 17:40 UTC+8
+> 最新修改时间：2026-12-29 12:05 UTC+8
 > 版本号：1.30.0
 > 文档状态：生效
 > 读取等级：L1（查找开工契约时读取）
@@ -17,9 +17,9 @@
   读取时机：进入 discovery 或填写 `current_scope.json` 前。
 - [`_template_commit_plan.json`](./_template_commit_plan.json)  
   职责：活动提交计划模板。笔数以 10 为参考；一笔最多 8 个 `.cs`。  
-  读取时机：`/harvests` 写活动槽 `commit_plan.json` 前。
+  读取时机：`/close-task` 写活动槽 `commit_plan.json` 前。
 - [`commit_plan.json`](./commit_plan.json)  
-  职责：**活动**提交计划槽。`/harvests` 写入；`commit-units` 默认读此文件；promote 只拦此槽未交笔。新开任务不手改本文件。没有未交笔且任务号不是当前非空闲活卡时，`next-id` 收成空；`idle` 在没有未交笔时也收成空。还有未交笔且活卡空闲或任务号对不上，`next-id` 拒绝。`omitted` 只记本槽真排除（不含 held 未交笔、不含 targets `local_only`）。  
+  职责：**活动**提交计划槽。`/close-task` 写入；`commit-units` 默认读此文件；promote 只拦此槽未交笔。新开任务不手改本文件。没有未交笔且任务号不是当前非空闲活卡时，`next-id` 收成空；`idle` 在没有未交笔时也收成空。还有未交笔且活卡空闲或任务号对不上，`next-id` 拒绝。`omitted` 只记本槽真排除（不含 held 未交笔、不含 targets `local_only`）。  
   读取时机：收口写计划、授权提交、promote 前。
 - [`held_commit_plan.json`](./held_commit_plan.json)  
   职责：按模块记还能以后提交、但这轮不进活动计划的文件。目标 `local_only` 已经不提交，不进本文件。被插的卡的 `write_paths` 不收；提回时划掉正好对上的文件，目录项不拆。对话点名留下的一块直接改本文件：同一目标且同一件事更新原模块，换目标或另一件事才新开。每模块有归属目标、路径、意图、阻碍、来源任务号。无总 `task_id`，无提交状态，不能直接提交。`hold-plan` 只在活动槽整单都不交时，按目标合并进同编号模块（路径取并集，保留原阻碍，跳过 `local_only`）并清空活动槽；未登记的工作副本按目录名分开编号。`restore-plan` 不整份还原。不拦 promote。活动槽 `--fill`/`--verify` 按工作区匹配：无符号交集视同已覆盖，有交集只报告不补进，退出码 1。提交成功后才划掉正好对上的文件，目录项不自动拆开。`--dry-run` 不核销。空骨架：`modules=[]`。  

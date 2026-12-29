@@ -1,4 +1,4 @@
-> 最新修改时间：2026-12-14 14:48 UTC+8
+> 最新修改时间：2026-12-29 12:05 UTC+8
 > 版本号：1.20.0
 > 文档状态：生效
 > 读取等级：L1（路径发现或登记变更时读取）
@@ -19,7 +19,7 @@
 
 - [`AGENTS.md`](./AGENTS.md) — L0；最高规范权威。
 - `.cursor/rules/et81-cold-start.mdc` — 无本任务上下文时的冷启动读序。
-- `.cursor/commands/implement.md`、`.cursor/commands/harvest.md`、`.cursor/commands/harvests.md`、`.cursor/commands/interrupt.md`、`.cursor/commands/audit.md`、`.cursor/commands/audit-apply.md` — 阶段升级口令。审计可选，报告在 `contracts/audit/`。`ready` 只表示报告可以处理。
+- `.cursor/commands/implement.md`、`.cursor/commands/harvest.md`、`.cursor/commands/close-task.md`、`.cursor/commands/interrupt.md`、`.cursor/commands/audit.md`、`.cursor/commands/audit-apply.md` — 阶段升级口令。审计可选，报告在 `contracts/audit/`。`ready` 只表示报告可以处理。
 - [`project_cursor.md`](./project_cursor.md) — L0；任务游标。
 - [`project_index.md`](./project_index.md) — L1；本文档。
 - [`active.code-workspace`](./active.code-workspace) — 多根工作区入口。
@@ -59,19 +59,19 @@
         │                                      ▼
         │                                   你验证 ──► 可选 /audit
         │                                              /harvest 不停卡
-        │                                              /harvests ──► idle
+        │                                              /close-task ──► idle
         │
         ├─ 需要你看范围 ──► awaiting_scope
         │                      ├─ /implement ──► implement ──► 你验证
-        │                      │                      ├─ 通过 ──► 可选 /audit；/harvest 不停卡；/harvests ──► idle
+        │                      │                      ├─ 通过 ──► 可选 /audit；/harvest 不停卡；/close-task ──► idle
         │                      │                      └─ 失败 ──► 仍 implement
-        │                      ├─ 你改配置/表 ──► 验证后 /harvests
+        │                      ├─ 你改配置/表 ──► 验证后 /close-task
         │                      └─ 目标或门禁变了 ──► 新开候选，不在本卡里换
         ├─ 要插队 ──► /interrupt（原卡勾回候选，新任务升活卡）
         └─ 继续提问 ──► 留在 discovery
 ```
 
-知识：每轮改代码前和遇到报错 / 新需求时，模型先查 `standards/` 的模块卡；`/harvest` 只把新的、可迁移的经验写进卡，不记账、不收回 idle。`/harvests` 才记账、写活动提交计划并收回 idle。准备交的进 `commit_plan.json`；不在 `local_only`、这轮又不交的，才改 `held_commit_plan.json`；整单都不交才 `etctl hold-plan`。授权后用 `commit.cmd` 一笔一笔交。idle 之后仍可改 `standards/`、活动提交计划和 held。
+知识：每轮改代码前和遇到报错 / 新需求时，模型先查 `standards/` 的模块卡；`/harvest` 只把新的、可迁移的经验写进卡，不记账、不收回 idle。`/close-task` 才记账、写活动提交计划并收回 idle。准备交的进 `commit_plan.json`；不在 `local_only`、这轮又不交的，才改 `held_commit_plan.json`；整单都不交才 `etctl hold-plan`。授权后用 `commit.cmd` 一笔一笔交。idle 之后仍可改 `standards/`、活动提交计划和 held。
 
 # 6. 版本历史
 

@@ -1,13 +1,13 @@
-> 最新修改时间：2026-12-21 15:48 UTC+8
-> 版本号：2.15.0
+> 最新修改时间：2026-12-29 12:05 UTC+8
+> 版本号：2.16.0
 > 文档状态：生效
-> 读取等级：L2（用户发出 /harvest 或 /harvests 时由 Cursor 注入）
+> 读取等级：L2（用户发出 /harvest 或 /close-task 时由 Cursor 注入）
 
 # 0. 职责定位
 
-用户本轮发出 `/harvest` 时，把可复用的工程知识提炼进 `standards/`。不要求活卡，不走冷启动，不必先 `/implement`。`/harvests` 只复用本文 §1，收口条件按其自身规则。
+用户本轮发出 `/harvest` 时，把可复用的工程知识提炼进 `standards/`。不要求活卡，不走冷启动，不必先 `/implement`。`/close-task` 只复用本文 §1，收口条件按其自身规则。
 
-`/harvest` 只收割知识，不写提交计划、不收回 idle。用户同时要求写提交计划或全量收口时，先说明应切换为 `/harvests`，待用户确认后按完整流程执行；不得只借用其中的提交计划步骤。
+`/harvest` 只收割知识，不写提交计划、不收回 idle。按口令原文执行，「通过了」「一次」「收尾」等附带说法不代表收口，不能据此改走 `/close-task`。用户同时明确要求写提交计划或全量收口时，先说明应切换为 `/close-task`，待用户确认后按完整流程执行；不得只借用其中的提交计划步骤。
 
 先按本轮要收的知识分流，不凭同模块推定同一任务：
 
@@ -41,18 +41,18 @@
 - **结构自查**：本单有没有让 trunk 或本地控制工程里的脚本结构变差？拆过或合过文件，就更新对应卡片「怎么运转」里的文件职责表；留下结构债，就在该卡「坑和不变量」加一行「待整理：…」（已有同义条目则不加）。
 - **技能规格**：技能流水线任务收尾时核对 [`skill_spec.md`](../../standards/skill_spec.md) 的补丁清单与覆盖范围，有变化原地更新（收掉的补丁删行），没变化不动。
 - **收紧活卡**（知识写进卡片后再做）：可动——`plan` 里被推翻或重复的行并进最新一条（原地改；不收「已完成」行，`plan` 同时是验收规格）；`evidence` 的 amend 记录压成一行「amend r2–rN 已并入 plan」，只留尚未写进 `plan` 的用户决定；`current.md` 的 `acceptance` 改成一句指向 `validation`（保留非空）；本次已用过的 `verify_feedback` 删除。不动：`write_paths`、goal、`target_id`、`profile_id`、`scope_revision`、`implement_round`、`validation` 条目。精简不是补活卡，不升 `scope_revision`。
-- **建议收尾（只提示）**：`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，在收割回复里建议用 `/harvests` 收尾、下批需求开新任务；用户决定。
+- **建议收尾（只提示）**：`scope_revision` 约超过 20 或 `plan` 约超过 30 行时，在收割回复里建议用 `/close-task` 收尾、下批需求开新任务；用户决定。
 - **自动维护版头**：有知识变更才执行。写前 `powershell -File runtime/etctl.ps1 docs 'standards/模块.md'` 取基线，多卡用 `|` 连接。新卡创建前取基线，按模板填初始版头；索引关键词仍按需编辑。只改正文后，同命令追加 `-Before <基线> -Note '一句知识摘要'`，按需指定 `-Bump patch|minor|major|time`。脚本同步卡片、索引版头及最多五条历史，卡片不设历史。只改索引则直接点名索引。失败先核对，不重复升版。
 - 新模块第一次收割：按 `standards/_index.md` 的卡片格式建 `standards/<模块>.md` 并在索引登记关键词；可写范围真的变了才改 `profiles/<id>.json`。只这一单的路径不改菜单。
 
 # 2. 不做的事
 
-不改 `task_id`、阶段、`write_paths`、游标。不写 `standards/records/task_outcomes.jsonl`，不写 `contracts/commit_plan.json`（都留给 `/harvests`）。不收回 idle。不 `promote`。不 `svn commit`。审计报告不进模块卡。只有能离开本单还成立的不变量才写进卡。
+不改 `task_id`、阶段、`write_paths`、游标。不写 `standards/records/task_outcomes.jsonl`，不写 `contracts/commit_plan.json`（都留给 `/close-task`）。不收回 idle。不 `promote`。不 `svn commit`。审计报告不进模块卡。只有能离开本单还成立的不变量才写进卡。
 
 # 3. 版本历史
 
+- 2.16.0（2026-12-29）：收口口令改为 /close-task，停用 /harvests，按口令原文区分收割与收口。
 - 2.15.0（2026-12-21）：仅在审计中按疑点参考 SVN 文档，独立核实后再提炼知识。
 - 2.14.0（2026-12-21）：允许无活卡或跨任务独立收割知识，全量收口仍需对应活卡。
 - 2.13.0（2026-12-18）：接入按需查卡和文档版头自动维护流程。
 - 2.12.0（2026-12-05）：可写范围变了才改 `profiles/<id>.json`。只这一单的路径不改菜单。
-- 2.11.0（2026-11-30）：结构自查覆盖 trunk 与本地控制工程。

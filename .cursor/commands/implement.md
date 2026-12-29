@@ -1,4 +1,4 @@
-> 最新修改时间：2026-12-24 21:41 UTC+8
+> 最新修改时间：2026-12-29 12:05 UTC+8
 > 版本号：1.36.0
 > 文档状态：生效
 > 读取等级：L2（用户发出 /implement 时由 Cursor 注入）
@@ -11,7 +11,7 @@
 
 本对话已有分析包或 packet 时：不要重读游标、契约、冷启动、蓝图。直接跑命令。
 
-拒绝并留在当前阶段：无活任务；任务只在 `contracts/candidates/`（先 `etctl promote`）；`write_paths` 或 `plan` 为空；target 或 profile 要变（换目标：新开候选，`/harvests` → idle → promote）；只改表（改走 `/harvests`）；`implement_round` 已 3 且 `blocked`。promote 后范围只在 `current_scope.json`（候选文件已删）；scope 只有 `task_id`、`phase`、`scope_revision` 三键是空闲形态，不是被重置。
+拒绝并留在当前阶段：无活任务；任务只在 `contracts/candidates/`（先 `etctl promote`）；`write_paths` 或 `plan` 为空；target 或 profile 要变（换目标：新开候选，`/close-task` → idle → promote）；只改表（改走 `/close-task`）；`implement_round` 已 3 且 `blocked`。promote 后范围只在 `current_scope.json`（候选文件已删）；scope 只有 `task_id`、`phase`、`scope_revision` 三键是空闲形态，不是被重置。
 
 禁止读取：`global_rules/`、`contracts/_template*`、`runtime/*.ps1` 源码、`runtime/schema/`、`profiles/`（门禁由脚本读）、`targets/*.json`。不要手改契约/游标/scope 来开工（补活卡除外，见下）。禁止重开 discovery。
 

@@ -1,5 +1,5 @@
 ---
-description: 仅新对话且无本任务上下文时使用。已有上下文或用户发出 /implement /harvest /harvests /interrupt /audit /audit-apply 时不要使用。
+description: 仅新对话且无本任务上下文时使用。已有上下文或用户发出 /implement /harvest /close-task /interrupt /audit /audit-apply 时不要使用。
 alwaysApply: false
 ---
 
@@ -11,7 +11,7 @@ alwaysApply: false
 
 - `/implement`：执行 `.cursor/commands/implement.md`。结束。
 - `/harvest`：执行 `.cursor/commands/harvest.md`。结束。
-- `/harvests`：执行 `.cursor/commands/harvests.md`。结束。
+- `/close-task`：执行 `.cursor/commands/close-task.md`。结束。
 - `/interrupt`：执行 `.cursor/commands/interrupt.md`。结束。
 - `/audit`：执行 `.cursor/commands/audit.md`。结束。
 - `/audit-apply`：执行 `.cursor/commands/audit-apply.md`。结束。

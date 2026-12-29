@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-26 18:23 UTC+8
-> 版本号：5.146.0
+> 最新修改时间：2026-12-29 12:05 UTC+8
+> 版本号：5.151.0
 > 文档状态：生效
 > 读取等级：L1（每轮 /implement 开头、报错或新需求出现时按关键词路由）
 
@@ -21,8 +21,8 @@
 - [`code_structure.md`](./code_structure.md) — trunk 与本地控制工程的拆 / 合 / 不动、先挪后改、注释。关键词：拆文件、合文件、巨石、大文件、partial、先挪后改、头注释、文件职责表、trunk、本地控制工程、行数。
 - [`monster_ai.md`](./monster_ai.md) — 怪物 AI、BuffVM 技能图、召唤/孵化/被动死亡、受击 Buff 四槽、怪物技能伤害与目标抗性。关键词：怪物、AI、NP树、NPBehave、老树、100002、current 为空、CharacterType、DetectionRange、ChaseRange、attack_range、min_attack_range、DistanceTrigger、MonsterSkillConfig、attack_distance、技能射程、base_damage、元素伤害、弹体均分、技能强度、目标过滤、火抗、全抗、BuffVM、BTRepeat、OnExit、AlreadyRate、攻击圈、召唤、孵化、出生施法、70006_ai_pet、脱离母体、被动死亡、BindPoint、受击特效、落点特效、BTCreateEffectOnPos、SpellHitActionAddBuff、BuffId_2、2000182、100282、2000178、槽登记、Current、姿态锁、时长钉住、宠物回人、lockBlend、TurnToUnitId、isAiming、普通宠物、MoveCommitVelocity、FightState、toRun、priorState、怪物召唤物、技能体追击、巡逻、追击、Norm_To_A、阶段进化、设置阶段、npPhase、npCastInPlace、阶段已过秒数、召唤位已满、写布尔黑板、移除单位。
 - [`root_motion.md`](./root_motion.md) — 技能根运动的片段绑定、曲线烘焙和出手姿态维持。关键词：根运动、RootMotion、BTSetRootMotion、AnimationClipConfig、片段绑定、RootMotionConfigId、SimpleFail、技能没有位移、attack_forma、烘焙 Id、MotionType、AttackPoseFollowsBuff、姿态维持、转身、重复刷新、发射起点、npOwned、观察样本、RootMotionObservation。
-- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、TowerView、Item_Stage、Item_Stage1、Item_RewardPreview、Item_RewardPreviewComponent、Comm_Item_BaseItem、Comm_Item_BaseItem_New、RedDotBind、RedDotBindDynamicItem、RedDotIdBind、TowerFloorRewardViewHelper、分页、楼梯背景、任务栏、已击杀、TowerWinView、死亡表现、离开倒计时、奖励 tip、Comm_Tip_BaseItem、TipClickDismiss、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、TowerCombatFloorId、TowerCombat、PrepareCombatKey、RewardKind、首通奖励、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量、TryFill、入口红点、Key17、StaminaCost、准备区、功能开启、OpenedFunctionIds、空气墙、有效阻挡、TowerPrepConfirmView、SmallPopUpPanel、Image_Musk、u_ComImage_MuskRectTransform、u_ComPanel_Window、点击开战、引导线、PathwayConfig、当日不再提示、宠物攻击、自由层、AllowReChallenge、上线续打、扫荡次数、u_DataSweepCount、u_ComSweepRewardList、Content_Retry、MapPrepareAreaClient、MapPrepareAreaComponent、PrepareActive、RestoreCombat、输入残留、ReleaseLeftMoveStick。
-- [`map_modification.md`](./map_modification.md) — 自由推图地图改造，复用准备区墙、休眠和放行。关键词：地图改造、MapDevicePanel、MapDeviceTracing、MapDeviceView、MapItemComon、CanRetrofit、MapRetrofit、MapRetrofitSlot、InstanceMode、不使用道具、Image_Select、Image_Grey、u_ComU_MapItemList、u_ComImageBgRectTransform、HasFirstClear、u_DataFirstclear、u_DataIconPath、ContentSizeFitter、ThisId、ItemThisId、PrepareCombatKey、FreePushCombat、FreePushPrepServer、FreePushRetrofitServer、FreePushAffixes、u_ComContentAffix、Content_Affix、Item_Affix、RecordId、TaskCell、开启中、SetPreviewCount、重开房间、deviceEffects、holdClose、launchpoint、item_c_103001、提交锁、StartDelayMs。
+- [`climbing_tower.md`](./climbing_tower.md) — 爬塔 UI、任务栏、胜利界面、三闸解锁、爬塔 GM、共用地图刷怪。关键词：爬塔、ClimbingTower、ClimbingTowerTaskTracing、TowerPrepClient、TowerView、Item_Stage、Item_Stage1、Item_RewardPreview、Item_RewardPreviewComponent、Comm_Item_BaseItem、Comm_Item_BaseItem_New、RedDotBind、RedDotBindDynamicItem、RedDotIdBind、TowerFloorRewardViewHelper、分页、楼梯背景、任务栏、已击杀、TowerWinView、死亡表现、离开倒计时、奖励 tip、Comm_Tip_BaseItem、TipClickDismiss、PreQuestID、PreStoryRaidID、MaxStoryRaidId、三闸、爬塔GM、CDE、UIDataBind、GuaranteedDrop、towerProgressFloorId、TowerCombatFloorId、TowerCombat、PrepareCombatKey、RewardKind、首通奖励、Panel_FirstClear、Panel_UnRetry、u_DataInfoState、childCde、刷怪、MonsterCount、召唤Id、共用地图、击杀变量、TryFill、入口红点、Key17、StaminaCost、准备区、功能开启、OpenedFunctionIds、空气墙、有效阻挡、TowerPrepConfirmView、SmallPopUpPanel、MessageTipsStyle1View、MessageTipsView、TipsHelper、Image_Musk、u_ComImage_MuskRectTransform、u_ComPanel_Window、点击开战、引导线、PathwayConfig、当日不再提示、宠物攻击、自由层、AllowReChallenge、上线续打、扫荡次数、u_DataSweepCount、u_ComSweepRewardList、Content_Retry、MapPrepareAreaClient、MapPrepareAreaComponent、PrepareActive、RestoreCombat、输入残留、ReleaseLeftMoveStick。
+- [`map_modification.md`](./map_modification.md) — 自由推图地图改造，复用准备区墙、休眠和放行。关键词：地图改造、MapDevicePanel、MapDeviceTracing、MapDeviceView、MapItemComon、CanRetrofit、MapRetrofit、MapRetrofitSlot、InstanceMode、不使用道具、Image_Select、Image_Grey、u_ComU_MapItemList、u_ComImageBgRectTransform、HasFirstClear、u_DataFirstclear、u_DataIconPath、ContentSizeFitter、ThisId、ItemThisId、PrepareCombatKey、FreePushCombat、FreePushPrepServer、FreePushRetrofitServer、FreePushAffixes、u_ComContentAffix、Content_Affix、Item_Affix、RecordId、TaskCell、开启中、SetPreviewCount、重开房间、deviceEffects、delayMs、holdClose、launchpoint、item_c_103001、提交锁、StartDelayMs。
 - [`guide.md`](./guide.md) — 战斗引导的武器轨迹预览，以及按住右摇杆时的抛射地面指引。关键词：战斗引导、BTGuide_FightGuide、弹道引导线、引导特效、InjuryTrajectoryType、GlobalCommonConfig、guide_spurt、guide_projection、fightguide、10005、抛射地面指引、ThrowGroundGuideEffect、Type 34、ProjectionFootGuide。
 - [`scene_load.md`](./scene_load.md) — 进图身份、场景 bytes、Unity 场景与寻路。关键词：场景加载、场景数据、SceneConfig、scene_config、ScenesConfig、进图、切场景、SceneName、_runtime、Recast、小地图、minimap、地图表、MapConfig、pending、动态物件、怪物批次、DynSceneObj。
 - [`phone_package.md`](./phone_package.md) — 真机 Client 包与本地服。关键词：打包、APK、真机、手机、HybridCLR、Prebuild、Bundles/Code、AssetBundle、StreamingAssets、BuildPackage、Build Tool、GameServerIp、Code Mode、Client、Build Type、Release、CompileDllsOnly、setup.cmd、phone-package、启动本地服、30300、未知错误、热更、打热更、8081、Host、baseline、Publish-win-x64-virtual、VIRTUAL_ENV、trunkvirtual、win-x64、启动服务器、StartMachine、AppVersionChannel、inner、15%、FunPlugin、RootMotion。
@@ -34,7 +34,7 @@
 
 # 2. 账与审计
 
-- [`records/task_outcomes.jsonl`](./records/task_outcomes.jsonl) — 收口账（占用）：一个 `task_id` 一行，只由 `/harvests` 写；字段仅 `task_id` / `changed_targets` / `changed_paths` / `recorded_at`。`changed_paths` 只留源码/配置路径，不含控制面。
+- [`records/task_outcomes.jsonl`](./records/task_outcomes.jsonl) — 收口账（占用）：一个 `task_id` 一行，只由 `/close-task` 写；字段仅 `task_id` / `changed_targets` / `changed_paths` / `recorded_at`。`changed_paths` 只留源码/配置路径，不含控制面。
 - [`audit/source_import_record.md`](./audit/source_import_record.md) — trunk Markdown 授权审计；discovery 用到 `editor_md_paths` 后登记。
 
 # 3. 跨模块的坑
@@ -61,14 +61,15 @@
 - **准备区整场休眠挡不住宠物攻击**：攻击入口要自己看场景 `MonsterGroupSleepComponent.Sleeping`。距离休眠和安全区都不是这道门。细则在 `climbing_tower`（t091，用户核对）。
 - **准备区启用不看门形状**：`HasArea` 只认爬塔图或 `RaidConfig.InstanceMode == 2`。按根形状或子形状判断时，多显示对象的门会让准备区起不来。藏地图和强制展开右侧功能栏只用于爬塔准备区。细则在 `climbing_tower` 与 `map_modification`（t126，用户核对）。
 - **准备区已开战键按玩法各留一份**：`PrepareCombatKey` 的写入、比对、清零可以共用，但爬塔 `TowerCombat` 和自由推图 `FreePushCombat` 不能合成一个槽。后一次开战会盖掉另一边，回去就会误判准备区。细则在 `climbing_tower` 与 `map_modification`（t126，用户核对）。
+- **TaskCell 追踪条不要一律套根高为 0**：`MapDeviceTracing` 根宽高保持 0。`ClimbingTowerTaskTracing` 根宽保持 0，但显示行后必须撑高，否则标题和任务行叠在一起。细则在 `map_modification` 与 `climbing_tower`（t126、t130，用户核对）。
 - **共享脚本的 using 以服务端工程为准**：Unity 能编过的 `using`，`dotnet publish` 仍会失败。服务端没有 MathNet，EPPlus 8 没有 `OfficeOpenXml.FormulaParsing.Excel.Functions.Math`，.NET 8 没有 `System.Runtime.Remoting.Contexts`。编辑器专用 using 放在 `#if UNITY_EDITOR`。只写不读的字段在 TreatWarningsAsErrors 下也是错误。不要为了消错误去加编辑器程序集引用。（用户核对）
-- **语言表换行是两个字符**：反斜杠和斜杠加 n 都要在写入文本前换成换行。只换反斜杠时，确认框仍显示斜杠和 n。`UIDataBindTextTMP` 在格式串为空时直接赋值。Wrapping 关掉只停自动折行，真正的换行仍会断行；Text Input 里还看得到这两个字符，就还没写进换行。确认框写在 `ConfirmationPopUpPanel`。（t109，用户核对）
+- **语言表换行是两个字符**：反斜杠和斜杠加 n 都要在写入文本前换成换行。只换反斜杠时，确认框仍显示斜杠和 n。`UIDataBindTextTMP` 在格式串为空时直接赋值。格式写成 `{}` 时 `string.Format` 失败，`SetValue` 后画面不刷新。Wrapping 关掉只停自动折行，真正的换行仍会断行；Text Input 里还看得到这两个字符，就还没写进换行。确认框写在 `ConfirmationPopUpPanel`。（t109、t129，用户核对）
 - **文本填充没有占位就不变**：`UIDataBindTextTMP` 的填充串里要有 `{0}`。写成字面数字时，`SetValue` 已经写入，画面仍是那个数字。扫荡次数的 `current` 填成 `1` 时，加减只改体力。（t109，用户核对）
 
 # 4. 版本历史
 
-- 5.146.0（2026-12-26）：自由推图提交锁管面板准入，进图不按 startClosed 保持 close，拆墙改为 3 秒
-- 5.145.0（2026-12-26）：自由推图装置 close 不跳帧，改造芯片改挂装置根，ClientServer 读 cs 表
-- 5.144.0（2026-12-26）：自由推图提交须落库成功，面板合并相同道具，追踪条显示全部词条；补 YIUI Source 与 Prefabs 分工
-- 5.143.0（2026-12-25）：自由推图装置确认接入改造效果，追踪条只读锁定词条且 Content_Affix 绑定不能指到行模板
-- 5.142.0（2026-12-25）：自由推图追踪根节点保持零尺寸，激活绑定参考值为真，离开后恢复任务栏，无动画时确认后等5秒再拆墙
+- 5.151.0（2026-12-29）：普通局装置启动后保持 open，仅改造局闭合；装置特效支持 delayMs 延迟
+- 5.150.0（2026-12-28）：选关页首通后按 InfoState 切首通或重新挑战，扫荡页不激活
+- 5.149.0（2026-12-28）：爬塔任务追踪独立挂到 TaskCell，开战确认改由 TowerPrepClient 打开 Style1
+- 5.148.0（2026-12-28）：爬塔开战与退出确认改走 MessageTipsStyle1View，Tips 只开 View，文本格式留空
+- 5.147.0（2026-12-28）：准备区开着时装置不认上一间开战键，服务端只推当前房间开战键

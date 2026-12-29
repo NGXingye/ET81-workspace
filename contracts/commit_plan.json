@@ -1,100 +1,22 @@
 {
-  "task_id": "t127",
-  "summary": "自由推图启动图走装置面板，确认后播 close 并按表挂特效，拆墙改为 3 秒。",
+  "task_id": "t131",
+  "summary": "地图改造装置表现优化：普通局保持打开，改造局才闭合，特效支持延迟挂出",
   "units": [
     {
       "id": "u1",
-      "title": "装置视图按准备区和提交锁播 close、挂特效和芯片",
-      "hook_task": "100416",
+      "title": "地图改造装置表现优化，普通局保持打开且特效支持延迟挂出",
+      "hook_task": "",
       "workspace_path": "C:\\myProject\\trunk",
       "paths": [
-        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs",
-        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs.meta",
         "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/MapDeviceViewComponentSystem.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/MapDeviceViewComponentSystem.cs.meta",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/DynSceneObjViewComponentSystem.cs",
-        "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/DynSceneObj/DynSceneObjComponentSystem.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/Unit/DynSceneObj/DynSceneObjComponent.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/Config/ExcelJsonTypes.cs"
-      ],
-      "status": "committed",
-      "committed_rev": "11623"
-    },
-    {
-      "id": "u2",
-      "title": "自由推图启动图打开装置面板，提交锁管准入和追踪刷新",
-      "hook_task": "100416",
-      "workspace_path": "C:\\myProject\\trunk",
-      "paths": [
+        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs",
         "Unity/Assets/Scripts/HotfixView/Client/Module/MapPrepareArea/MapPrepareAreaClient.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/DynBlockComponentSystemView.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/MapModification/MapDevicePanelComponentSystem.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/YIUISystem/Main/MainPanelComponentSystem.MapDeviceTracing.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Map/MapPrepareAreaUpdated_RefreshHandler.cs"
+        "Unity/Assets/Scripts/Model/Share/Module/Config/ExcelJsonTypes.cs",
+        "Unity/Assets/Scripts/Model/Share/Module/Unit/DynSceneObj/DynSceneObjComponent.cs",
+        "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/DynSceneObj/DynSceneObjComponentSystem.cs"
       ],
-      "status": "committed",
-      "committed_rev": "11624"
-    },
-    {
-      "id": "u3",
-      "title": "自由推图启动图确认后提交并延迟 3 秒拆墙",
-      "hook_task": "100416",
-      "workspace_path": "C:\\myProject\\trunk",
-      "paths": [
-        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/FreePushPrepServer.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/FreePushRetrofitServer.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/MapModification/MapPrepareAreaEnded_FreePushHandler.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Unit/Bag/MapRetrofitItemUseHelper.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMResetFreePushPrepareHandler.cs",
-        "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRebuildFreePushRoomHandler.cs"
-      ],
-      "status": "committed",
-      "committed_rev": "11625"
+      "status": "pending"
     }
   ],
-  "omitted": [],
-  "reviewed_exclusions": [
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "9a73e21a8184cf1fa5dad30798b9fff74b4ba39609fbb286613138b2c5feb3b5"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Hotfix/Server/Module/ServerGM/ServerGMRightStickHandler.cs.meta",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "76e4264adddf91f98a746ad9abb9982ddf73fd1e558e072eef7ca2ca6bff8a0b"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "c8f29f241d7f460a780b116b5999bafe9fdf4a0d335de1c153a6e187427e0bd7"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Hotfix/Share/Demo/HybridLS/HLSMoveComponentSystem.RightStick.cs.meta",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "a3a4ab4aaa2a05479de22d8c22100d6ea870c4dfda95bf8b785d67cac54c6d9f"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "17cf78264ff7add174ebbb389819bd11fec8121bf1457eb8379bee9a4403d0d9"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/HotfixView/Client/Module/GM/ServerGMRightStick.cs.meta",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "0ca459f4afeec9aac35e2cbc789f63cfc4fffab0dbba04917c4cee741b9e8126"
-    },
-    {
-      "workspace_path": "C:\\myProject\\trunk",
-      "path": "Unity/Assets/Scripts/Model/Share/Module/ServerGM/ServerGMRightStick.cs.meta",
-      "note": "用户确认排除 t101 暂留脚本，只提交 t127",
-      "fingerprint": "b2d73b1fcb4ccd7296faa6c51bd2fc5792d1ffb8f6f1a528972e2f4cfb5524f7"
-    }
-  ]
+  "omitted": []
 }

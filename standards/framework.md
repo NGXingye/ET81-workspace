@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-26 18:23 UTC+8
-> 版本号：1.8.0
+> 最新修改时间：2026-12-28 17:00 UTC+8
+> 版本号：1.9.0
 > 文档状态：生效
 > 读取等级：L1（需要框架、程序集、放置或验证事实时读取）
 
@@ -30,6 +30,8 @@
 - 编辑器 ClientServer 从 `../Config/Excel/cs` 读表。`cs` 缺字段或 bytes 为空时，运行时用默认值，不要先改玩法判断。只改一张表时用局部导出，不要全量导表：全量会清空 `Config/Excel`、`Config/Json` 和 Generate 配置脚本。（t127，用户核对）
 - `ExcelExporter.DynamicBuild` 用 `Directory.GetFiles` 的全路径做 `StartsWith("ExcelJsonTypes")`，`ExcelJsonTypes.cs` 编不进去，全量导表会报类型找不到。局部导出不走这次动态编译。（t127，读码核对）
 - YIUI 的 `Source` 空着不等于缺界面。没有要拆出去的 View 时，单张面板、列表行和追踪条继续放在 `Prefabs`。用菜单新建面板必须在 `包名/Source` 下创建 `XxxPanelSource`。
+- Tips 宿主只打开 View。实例上要有 `YIUIViewComponent`，组件要实现 `IYIUIOpen<ParamVo>`。根节点名不以 `View` 结尾时，CDE 自动检查会把类型改回 Common，Tips 打不开。（t129，用户核对）
+- `UIDataBindTextTMP` 格式留空才直接显示数据。写成 `{}` 时 `string.Format` 失败，`SetValue` 后画面不刷新。（t129，用户核对）
 - 不在 `DotNet/Model`、`DotNet/Hotfix` 下新增 `.cs`。
 - Hotfix 程序集不能声明实例字段，也不要可变 static；必须的静态字段加 `[StaticField]`，实例数据放 Model / ModelView 组件。静态类里带实例字段的嵌套类也会被 ET0005 / ET0004 拒绝，这类状态改用静态字典。
 - 实体类不能在类内部声明方法（ET0006）。迁移、比对这类逻辑放对应 System 或 Helper。
