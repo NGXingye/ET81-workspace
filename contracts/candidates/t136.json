@@ -1,0 +1,87 @@
+{
+  "task_id": "t136",
+  "phase": "awaiting_scope",
+  "scope_revision": 1,
+  "intent": "refactor",
+  "size": "large",
+  "route": "normal",
+  "target_id": "trunk",
+  "profile_id": "control",
+  "svn_update": "skipped",
+  "seed_paths": [],
+  "read_paths": [],
+  "write_paths": [
+    "C:/myProject/ET81-workspace/AGENTS.md",
+    "C:/myProject/ET81-workspace/.cursor/rules/et81-cold-start.mdc",
+    "C:/myProject/ET81-workspace/.cursor/commands/implement.md",
+    "C:/myProject/ET81-workspace/.cursor/commands/harvest.md",
+    "C:/myProject/ET81-workspace/.cursor/commands/review.md",
+    "C:/myProject/ET81-workspace/.cursor/commands/audit.md",
+    "C:/myProject/ET81-workspace/global_rules/md_governance.md",
+    "C:/myProject/ET81-workspace/standards/_index.md",
+    "C:/myProject/ET81-workspace/standards/climbing_tower.md",
+    "C:/myProject/ET81-workspace/standards/map_modification.md",
+    "C:/myProject/ET81-workspace/runtime/_index.md",
+    "C:/myProject/ET81-workspace/runtime/knowledge.py",
+    "C:/myProject/ET81-workspace/runtime/check-helpers.ps1",
+    "C:/myProject/ET81-workspace/runtime/test-control.py"
+  ],
+  "editor_md_paths": [],
+  "evidence": [
+    {
+      "path": "user",
+      "status": "observed",
+      "note": "以模型为主要读者，优先让新对话理解为什么、何时适用及如何判断，避免用更多禁令和固定表单代替推理。用户同意首批双领域试点，先写活卡，SVN 跳过，未授权实施。"
+    },
+    {
+      "path": "standards/_index.md",
+      "status": "observed",
+      "note": "只读 context 实测，按输出行以 LF 拼接计字符：自由推图 重进 任务栏 仅爬塔 13179，未含 t134；地图改造 重进 任务栏 两卡 19178；世界地图 传送 4060，其中公共段 3647。"
+    },
+    {
+      "path": "standards/spell_unit_bt_phase.md",
+      "status": "observed",
+      "note": "分阶段 接入轨迹 命中该卡但返回第 2 节时钟，漏掉第 3 节 TrackSeekMs。旧卡章节号不能代替语义。"
+    },
+    {
+      "path": "standards/climbing_tower.md",
+      "status": "observed",
+      "note": "卡内已有职责、局内状态和生命周期；验证集中在一行 1843 字符。与地图改造卡及索引都有 TaskCell 约束。仅确认文档记载，Unity 当前运行事实 unverified。"
+    },
+    {
+      "path": "runtime/_index.md",
+      "status": "observed",
+      "note": "登记的 context 与 docs 共用 knowledge.py；本轮只测公开入口，内部实现与机检接线 unverified。控制面仅限本工作区，trunk 为登记目标，不授权任何目标工程路径。"
+    }
+  ],
+  "risks": [
+    "为缩短输出删掉反例、验证条件或低频高风险约束；把推断理由写成历史决策或把设计方向当现状。",
+    "共享机制泛化过度会混淆玩法状态；按字面匹配或硬编码测试问句会让其他说法失效。",
+    "试点涉及已有本地变更，按开工时内容增量处理，保留无关修改；不改门禁、SVN、审计权限或命令语义。"
+  ],
+  "uncertain": [
+    "开工核对 control 的工作区绝对路径与运行入口兼容性；如需扩大写集或修改权限，停下确认，不借目标工程绕行。"
+  ],
+  "validation": [
+    "对同一批问题逐条比较前后命中、关键依据、无关内容和字符数。自由推图 重进 任务栏 与 地图改造 重进 任务栏 均给出开战键、首次 5 秒与重进区别，输出均比基线短；换一种自然表述复测。",
+    "分阶段 接入轨迹 可见 TrackSeekMs 和取表时钟；世界地图 传送 保留入口及出生地例外，短于 4060 字符且不带 TaskCell、弹体伤害；玩家不掉血 提供有条件的排查方向，不断言唯一根因。",
+    "同一领域分别问设计、落点、故障和验证，返回不同重点及可追查出处；无命中或歧义说明缺口，不全量倾倒公共段。所有旧卡逐张可发现，异形章节、无匹配及 docs 版头维护有回归覆盖。",
+    "逐条对照两张试点旧卡和索引，已验证约束、反例、证据及回归场景均可找回；明确区分设计、现状、限制和未知，不凭历史卡新增已验证结论。",
+    "独立盲测：无前文、不给计划和答案，仅给常规知识入口及问题。问爬塔新增第三种模式、追踪条重挂后进度丢失、新玩法复用准备区；分别核对能否指出待确认的续打和结算语义、显示与战斗生命周期差异、共用机制与玩法独立开战状态，并给核实点。未实测标待验，不用检索通过替代。",
+    "以重复知识、旧结论被推翻、仅有设计约定三例演练收割，分别不追加、原位修正、不冒充已实现；不增加用户填报或日常必答步骤。",
+    "etctl check 无 ERROR，隔离回归通过，原 context 调用兼容；确认没有目标工程写入、SVN 操作、门禁放宽或非试点卡改写。"
+  ],
+  "plan": [
+    "runtime/test-control.py：先在隔离测试中固定真实问题与旧卡基线，覆盖同义表述、反例、明确符号、未知问题及不同意图；对比关键知识是否可用，不以字数代替质量。",
+    "global_rules/md_governance.md、standards/_index.md：以问题和用途组织领域概念、设计依据、实现入口、诊断与验证，保留版头和旧卡兼容；不要求每卡同构，不新增文件或逐条元数据表。",
+    "standards/climbing_tower.md：按楼层、长期进度、单局和展示的生命周期组织主线与自由层差异；设计取舍与现行实现分开，按主题关联源码入口、判别证据和验证场景。",
+    "standards/map_modification.md、climbing_tower.md、_index.md：准备区、开战恢复、TaskCell 等共用机制各留一个解释来源，双向可发现；玩法局部例外就近保留。按适用问题取共享条目，不因跨两模块就全局加载。",
+    "runtime/knowledge.py：沿用 context 单参数入口，结合自然表述、领域别名、源码符号和问题意图优先返回相关片段、适用边界与出处；支持按需追查、歧义和缺节回退。旧卡按实际标题识别，避免固定节号；保留 docs 与索引更新兼容。",
+    "runtime/check-helpers.ps1、runtime/_index.md：复用已有索引检查与脚本登记，核查链接和知识可达性，检索行为由隔离测试验证。保留现有脚本职责，不拆出平行解析器，不改调度和权限。",
+    "AGENTS.md、.cursor/rules/et81-cold-start.mdc、.cursor/commands/implement.md：仅同步知识定位和查阅时机，首次先理解领域，设计看理由、实施查落点、故障找判据、验证取场景；复用已知上下文，不强迫固定输出。",
+    ".cursor/commands/review.md、audit.md：仅明确如何使用设计意图、现状与历史限制，允许有依据地质疑旧方案；不改变证据优先级、审计裁决或授权。",
+    ".cursor/commands/harvest.md：按未来能改善的判断选择知识归属，保留有依据的原因、边界和反例，允许合并、替换和淘汰；沿用现有收割授权与无新增分支，不自动收割。",
+    "runtime/test-control.py 与两张试点卡：执行回归及迁移核对，交付前逐块复核关键中文注释；另做隔离上下文盲测，分别报告检索与模型判断结果，技能流水线迁移留后续任务。"
+  ],
+  "goal": "以爬塔与地图改造为试点，让新对话模型按问题理解工程概念、状态归属和设计取舍，能独立判断扩展边界、定位与验证问题，降低重复理解架构的成本。"
+}

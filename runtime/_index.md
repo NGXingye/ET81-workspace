@@ -1,5 +1,5 @@
-> 最新修改时间：2026-12-24 20:59 UTC+8
-> 版本号：2.53.0
+> 最新修改时间：2026-12-29 16:41 UTC+8
+> 版本号：2.54.0
 > 文档状态：生效
 > 读取等级：L1（新增或修改 runtime 下脚本前必读）
 
@@ -16,7 +16,7 @@
   副作用：开工与续改可按授权增量更新 SVN。`sync-ignores` 只写本机 svn 配置（先备份）。`packet` 只读导出活卡工作令。`promote <task_id>` 仅 idle 时把候选写入活卡。`interrupt <task_id>` 把活卡勾进 candidates，新号升活卡。这两条和 `idle` 写完后重写候选索引的候选行。
   入口：`powershell -File runtime/etctl.ps1 <command> [<task_id>]`
 - [`grant.py`](./grant.py)  
-  职责：开工和续改核对范围指纹、窗口租用及逐文件 SVN 更新；本地台账 `.et81-local/` 不入库。`release-implement` 释放窗口，`close-implement` 撤销授权但保留更新记录。
+  职责：开工和续改核对范围指纹、窗口租用及逐文件 SVN 更新。本地已修改的已入库文件也更新并合并，合并后仍为已修改则继续；冲突或其它异常状态停手。本地台账 `.et81-local/` 不入库。`release-implement` 释放窗口，`close-implement` 撤销授权但保留更新记录。
 - [`begin-implement.ps1`](./begin-implement.ps1)  
   职责：把活卡升到 implement，再导出 packet。菜单无效，或 `write_paths` 越出前缀且活卡不是 `profile_menu` 为 `task`，都在改状态前拒绝。  
   副作用：经 grant.py 预检及增量更新后写游标、`current.md`、`current_scope.json`。仅显式开工可打开 ready 报告的 land。
@@ -107,8 +107,8 @@
 
 # 2. 版本历史
 
+- 2.54.0（2026-12-29）：开工更新本地已修改文件并由 SVN 合并，冲突才停手。
 - 2.53.0（2026-12-24）：同卡持续实施授权，SVN 按路径增量更新
 - 2.52.0（2026-12-24）：提交窗口可只读核对计划路径是否落后仓库
 - 2.51.0（2026-12-21）：仅在审计中按疑点参考 SVN 文档，独立核实后再提炼知识。
 - 2.50.0（2026-12-18）：按需读取知识，按正文变更维护文档版头和历史。
-- 2.49.0（2026-12-18）：开工对齐模块；提交按文件裁决；diagnose 诊断，finalize 记账收口。

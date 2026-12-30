@@ -1,22 +1,5 @@
 {
-  "task_id": "t131",
-  "summary": "地图改造装置表现优化：普通局保持打开，改造局才闭合，特效支持延迟挂出",
-  "units": [
-    {
-      "id": "u1",
-      "title": "地图改造装置表现优化，普通局保持打开且特效支持延迟挂出",
-      "hook_task": "",
-      "workspace_path": "C:\\myProject\\trunk",
-      "paths": [
-        "Unity/Assets/Scripts/HotfixView/Client/Demo/Unit/MapDeviceViewComponentSystem.cs",
-        "Unity/Assets/Scripts/ModelView/Client/Demo/Unit/MapDeviceViewComponent.cs",
-        "Unity/Assets/Scripts/HotfixView/Client/Module/MapPrepareArea/MapPrepareAreaClient.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/Config/ExcelJsonTypes.cs",
-        "Unity/Assets/Scripts/Model/Share/Module/Unit/DynSceneObj/DynSceneObjComponent.cs",
-        "Unity/Assets/Scripts/Hotfix/Share/Module/Unit/DynSceneObj/DynSceneObjComponentSystem.cs"
-      ],
-      "status": "pending"
-    }
-  ],
-  "omitted": []
+  "task_id": "none",
+  "summary": "",
+  "units": []
 }

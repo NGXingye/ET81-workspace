@@ -166,10 +166,13 @@ class GrantTests(unittest.TestCase):
                 card.write_text(json.dumps(s))
                 self.assertRaises(ValueError,g.run,'continue')
                 status.return_value = 'modified'
-                self.assertRaises(ValueError,g.run,'begin')
-                status.return_value = 'normal'
                 g.run('begin')
                 self.assertEqual(svn.call_count, 2)
+                status.return_value = 'conflicted'
+                s['write_paths'].append('d')
+                card.write_text(json.dumps(s))
+                self.assertRaises(ValueError,g.run,'begin')
+                status.return_value = 'normal'
                 (root/'contracts/audit/t1.json').write_text('{"status":"running"}')
                 self.assertRaises(ValueError,g.run,'continue')
                 g.run('close')
@@ -198,6 +201,19 @@ class GrantTests(unittest.TestCase):
             state = {}
             g.sync([str(wc/'a.cs')],state,lambda:None,{})
             self.assertEqual(state['updated'], [str(wc/'a.cs')])
+            other = Path(tmp)/'other'
+            subprocess.check_call(['svn','checkout','-q',repo.as_uri(),other])
+            (wc/'a.cs').write_text('kept\n')
+            kept = {}
+            g.sync([str(wc/'a.cs')],kept,lambda:None,{})
+            self.assertEqual((wc/'a.cs').read_text(), 'kept\n')
+            self.assertEqual(g.status(wc/'a.cs'), 'modified')
+            (wc/'a.cs').write_text('local\n')
+            (other/'a.cs').write_text('remote\n')
+            subprocess.check_call(['svn','commit','-q',other,'-m','remote'])
+            with self.assertRaises(ValueError):
+                g.sync([str(wc/'a.cs')],{},lambda:None,{})
+            self.assertEqual(g.status(wc/'a.cs'), 'conflicted')
 
 
 if __name__ == '__main__':

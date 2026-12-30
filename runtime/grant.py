@@ -63,10 +63,12 @@ def sync(files, state, save, scope):
         if kind in ('unversioned', 'ignored', 'added', 'absent'):
             require(kind != 'absent' or 'add_file' in scope.get('edit_ops', []), f'missing: {p}')
             continue
-        require(kind == 'normal', f'check ownership/status {kind}: {p}')
+        # 本地已改也更新：仓库没再改这个文件时 SVN 只推版本并保留本地内容；两边都改过则合并。冲突不自动选边，留给用户处理。
+        require(kind in ('normal', 'modified'), f'check ownership/status {kind}: {p}')
         subprocess.run(['svn', 'update', '--non-interactive', '--depth', 'empty', '--', p.name + '@'],
                        cwd=p.parent, check=True, stdout=sys.stderr)
-        require(status(p) == 'normal', f'check after update: {p}')
+        after = status(p)
+        require(after in ('normal', 'modified'), f'check after update {after}: {p}')
         done.append(name)
         save()
 

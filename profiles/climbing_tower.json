@@ -12,6 +12,7 @@
     "Unity/Assets/Scripts/HotfixView/Client/Module/MapPrepareArea/MapPrepareAreaClient.cs",
     "Unity/Assets/Scripts/ModelView/Client/YIUIComponent/Main/",
     "Unity/Assets/Scripts/Hotfix/Server/Demo/Map/Tower/",
+    "Unity/Assets/Scripts/Model/Share/Module/Tower/",
     "Unity/Assets/Scripts/Hotfix/Server/Module/Unit/",
     "Unity/Assets/Scripts/HotfixView/Client/RedDot/",
     "Unity/Assets/Scripts/HotfixView/Client/Module/GM/",

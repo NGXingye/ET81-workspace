@@ -9,6 +9,8 @@ alwaysApply: false
 
 # 1. 口令短路
 
+- `/review` 或 `/review t编号`：执行 `.cursor/commands/review.md`。参数不合法先问，不进入 discovery。结束。
+
 - `/implement`：执行 `.cursor/commands/implement.md`。结束。
 - `/harvest`：执行 `.cursor/commands/harvest.md`。结束。
 - `/close-task`：执行 `.cursor/commands/close-task.md`。结束。
